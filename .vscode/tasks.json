@@ -1,0 +1,14 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run JWT demo",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": ["/d", "/c", "Run-JWT.cmd"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": "$msCompile",
+            "presentation": { "reveal": "always", "panel": "dedicated" }
+        }
+    ]
+}

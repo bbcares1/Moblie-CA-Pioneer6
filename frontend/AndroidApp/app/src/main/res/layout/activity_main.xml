@@ -12,4 +12,13 @@
         android:layout_height="wrap_content"
         android:text="@string/hello_android"
         android:textSize="22sp" />
+
+    <!-- Ryan | A shortcut for testing before the group login is ready. -->
+    <Button
+        android:id="@+id/jwtDemoButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/open_jwt_demo"
+        android:visibility="gone" />
 </LinearLayout>
