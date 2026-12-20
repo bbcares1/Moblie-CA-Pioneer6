@@ -1,47 +1,13 @@
-package com.example.androidapp
+package com.example.androidapp                                        // Ryan | XML version of Owen's starter.
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.androidapp.ui.theme.AndroidAppTheme
+import android.app.Activity                                           // Standard Android activity.
+import android.os.Bundle                                              // Saved screen state.
+import com.example.androidapp.databinding.ActivityMainBinding         // Generated from activity_main.xml.
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            AndroidAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    AndroidAppTheme {
-        Greeting("Android")
-    }
-}
+class MainActivity : Activity() {                                     // Keep the team's existing launcher.
+    override fun onCreate(savedInstanceState: Bundle?) {              // Display the starter layout.
+        super.onCreate(savedInstanceState)                            // Restore Android state.
+        val binding = ActivityMainBinding.inflate(layoutInflater)     // Inflate the XML once.
+        setContentView(binding.root)                                  // Show the bound view.
+    }                                                                 // End of onCreate.
+}                                                                     // End of MainActivity.
