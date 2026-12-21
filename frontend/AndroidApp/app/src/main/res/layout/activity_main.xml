@@ -1,24 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ryan | Same welcome message as Owen's Android starter. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="28dp">
+<!-- Ryan | Select a day and view sleep and exercise independently. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:background="#EFF7F5" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/hello_android"
-        android:textSize="22sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/dashboard" android:textSize="28sp" android:textStyle="bold"
+            android:layout_marginTop="12dp" android:textColor="#17384A" />
+        <TextView android:id="@+id/previewNotice" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/preview_notice" android:textColor="#405C68" android:textSize="15sp"
+            android:layout_marginTop="6dp" android:visibility="gone" />
 
-    <!-- Ryan | A shortcut for testing before the group login is ready. -->
-    <Button
-        android:id="@+id/jwtDemoButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/open_jwt_demo"
-        android:visibility="gone" />
-</LinearLayout>
+        <TextView android:id="@+id/date" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:gravity="center" android:accessibilityLiveRegion="polite"
+            android:textColor="#17384A" android:textSize="20sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <Button android:id="@+id/previous" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1.35" android:textAllCaps="false" android:minHeight="52dp"
+                android:text="@string/previous" android:backgroundTint="#D8ECE6" />
+            <Button android:id="@+id/today" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:textAllCaps="false" android:minHeight="52dp"
+                android:text="@string/today" android:backgroundTint="#D8ECE6" />
+            <Button android:id="@+id/next" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1.35" android:textAllCaps="false" android:minHeight="52dp"
+                android:text="@string/next" android:backgroundTint="#D8ECE6" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="20dp" android:layout_marginTop="16dp"
+            android:background="@drawable/dashboard_panel">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/sleep" android:textColor="#096F65" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:id="@+id/sleep" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:textColor="#17384A" android:textSize="26sp" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="20dp" android:layout_marginTop="16dp"
+            android:background="@drawable/dashboard_panel">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/exercise" android:textColor="#096F65" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:id="@+id/exercise" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:textColor="#17384A" android:textSize="26sp" android:textStyle="bold" />
+            <TextView android:id="@+id/activity" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textColor="#405C68" android:textSize="16sp" />
+        </LinearLayout>
+
+        <Button android:id="@+id/jwtDemoButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:backgroundTint="#096F65" android:textColor="#FFFFFF"
+            android:minHeight="56dp" android:textAllCaps="false" android:text="@string/open_jwt_demo" android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

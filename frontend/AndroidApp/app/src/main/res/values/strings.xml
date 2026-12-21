@@ -1,5 +1,17 @@
 <resources>
     <string name="app_name">AndroidApp</string>
-    <string name="hello_android">Hello Android!</string>
     <string name="open_jwt_demo">Open JWT demo</string>
+    <string name="dashboard">Wellness dashboard</string>
+    <string name="preview_notice">Preview with sample data. Choose a previous day to see other examples.</string>
+    <string name="previous">Previous day</string>
+    <string name="next">Next day</string>
+    <string name="today">Today</string>
+    <string name="sleep">Sleep</string>
+    <string name="exercise">Exercise</string>
+    <string name="sleep_duration">%1$d h %2$02d min</string>
+    <string name="exercise_duration">%1$d min</string>
+    <string name="no_sleep">No sleep recorded</string>
+    <string name="no_exercise">No exercise recorded</string>
+    <string name="walk">Brisk walk</string>
+    <string name="cycle">Cycling</string>
 </resources>
