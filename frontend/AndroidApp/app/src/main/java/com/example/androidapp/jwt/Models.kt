@@ -1,19 +1,19 @@
-package com.example.androidapp.jwt            // Author: Ryan. Adapted from workshop 6, Models.kt.
+package com.example.androidapp.jwt
 
-data class LoginRequest(                      // Temporary sign-in form for testing JWT.
-    val username: String,                     // Demo account name.
-    val password: String                      // Send once and never store.
-)                                             // End of request.
+data class LoginRequest(  // Author: Ryan
+    val username: String,
+    val password: String
+)
 
-data class LoginResponse(                     // Shared with the login feature.
-    val token: String                         // Raw JWT, without the Bearer prefix.
-)                                             // End of response.
+data class LoginResponse(  // Author: Ryan
+    val token: String
+)
 
-data class Profile(                           // Protected test response in place of workshop products.
-    val profileId: Int,                       // Authenticated account ID.
-    val username: String,                     // Name verified by the server.
-    val role: String,                         // For display only.
-    val expiresAt: String                     // Server expiry in UTC.
-)                                             // End of profile.
+data class Profile(  // Author: Ryan
+    val profileId: Int,
+    val username: String,
+    val role: String,
+    val expiresAt: String
+)
 
-data class AdminResult(val message: String)   // Returned only to administrators.
+data class AdminResult(val message: String)  // Author: Ryan

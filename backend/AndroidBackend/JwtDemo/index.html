@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Author: Ryan. Local test client for the JWT feature. -->
+
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -97,11 +97,11 @@
 </main>
 <script>
     const get = id => document.getElementById(id)
-    let token = ""                                                                  // Only this tab holds the token.
+    let token = ""
     const fields = ["username", "profileId", "role", "expiresAt"]
 
     function statusText(message, error = false) {
-        get("statusText").textContent = message                                     // Never render server text as HTML.
+        get("statusText").textContent = message
         get("statusText").classList.toggle("error", error)
     }
 
@@ -121,7 +121,7 @@
 
     async function request(path, bearer = "", credentials = null) {
         const headers = {}
-        if (bearer) headers.Authorization = "Bearer " + bearer                      // Use the same header as Android.
+        if (bearer) headers.Authorization = "Bearer " + bearer
         if (credentials) headers["Content-Type"] = "application/json"
         return fetch("/api/auth/" + path, {
             method: credentials || path === "logout" ? "POST" : "GET",
@@ -131,7 +131,7 @@
     }
 
     async function run(action) {
-        get("controls").disabled = true                                             // Keep requests in order.
+        get("controls").disabled = true
         statusText("Waiting for the API…")
         try {
             await action()
@@ -159,7 +159,7 @@
         get("loginForm").hidden = true
         get("session").hidden = false
         get("profileButton").disabled = get("adminButton").disabled = false
-        await checkAccess("me")                                                     // Retrieve the signed-in user's profile.
+        await checkAccess("me")
     }
 
     async function checkAccess(path) {
@@ -184,12 +184,12 @@
 
     async function logout() {
         const previous = token
-        clearSession()                                                              // Clear this tab even if the API is offline.
+        clearSession()
         try {
             const response = await request("logout", previous)
             if (response.status === 401) return statusText("401 · The session was already invalid.")
             if (response.status !== 204) return statusText("Signed out here. Server logout failed. HTTP " + response.status, true)
-            const check = await request("me", previous)                             // Test the revoked token exactly once.
+            const check = await request("me", previous)
             showCode("logoutCode", check.status, 401)
             statusText(check.status === 401 ? "204 · Logged out. The API rejected the old token with 401."
                 : "Logout returned 204 but the old token check returned " + check.status + ".", check.status !== 401)
@@ -203,7 +203,7 @@
         run(login)
     }
     get("anonymousButton").onclick = () => run(async () => {
-        const response = await request("me")                                        // Omit the header even when signed in.
+        const response = await request("me")
         showCode("anonymousCode", response.status, 401)
         statusText(response.status === 401 ? "401 · Correctly rejected without a token."
             : "Expected 401 without a token. Received " + response.status + ".", response.status !== 401)

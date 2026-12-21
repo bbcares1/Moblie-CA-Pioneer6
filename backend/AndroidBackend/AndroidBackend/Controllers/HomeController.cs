@@ -5,9 +5,9 @@ using System.Diagnostics;
 
 namespace AndroidBackend.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController : Controller  // Author: Ryan
     {
-        [AllowAnonymous] // Ryan | Only the existing MVC landing pages are public.
+        [AllowAnonymous]
         public IActionResult Index()
         {
             return View();

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>                                                                           <!-- Author: Ryan. UI labels and responses for the JWT demo. -->
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="jwt_brand">WELLNESS  /  JWT DEMO</string>
     <string name="jwt_welcome">Sign in</string>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>                  <!-- Author: Ryan. Release builds require HTTPS. -->
+<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />   <!-- Only the debug file permits local HTTP. -->
+    <base-config cleartextTrafficPermitted="false" />
 </network-security-config>

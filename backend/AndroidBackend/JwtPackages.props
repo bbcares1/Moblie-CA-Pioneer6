@@ -1,5 +1,5 @@
 <Project>
-  <!-- Ryan | The application and the isolated demo build against the same libraries. -->
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <PackageReference Include="MySqlConnector" Version="2.6.1" />

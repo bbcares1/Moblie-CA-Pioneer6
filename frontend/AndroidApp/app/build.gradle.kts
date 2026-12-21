@@ -32,7 +32,7 @@ android {
     }
     buildFeatures {
         buildConfig = true
-        viewBinding = true // Ryan | Bind the XML layouts.
+        viewBinding = true
     }
 }
 
