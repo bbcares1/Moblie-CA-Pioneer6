@@ -1,0 +1,15 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="315" android:startColor="#085A57" android:endColor="#108A7B" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item>
+        <vector android:width="280dp" android:height="120dp"
+            android:viewportWidth="376" android:viewportHeight="168">
+            <path android:fillColor="#0DFFFFFF" android:pathData="M157,0 H352 Q376,0 376,24 V168 A228,228 0,0 1,157 0Z" />
+            <path android:fillColor="#0FFFFFFF" android:pathData="M219,0 H352 Q376,0 376,24 V109 A168,168 0,0 1,219 0Z" />
+        </vector>
+    </item>
+</layer-list>
