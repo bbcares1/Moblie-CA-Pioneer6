@@ -20,3 +20,12 @@ __pycache__/
 # Environment variables and secrets
 .env
 .env.*
+
+# Local backend configuration
+**/appsettings.Local.json
+**/appsettings.Development.local.json
+
+# Private keys and certificates
+*.pfx
+*.p12
+*.key

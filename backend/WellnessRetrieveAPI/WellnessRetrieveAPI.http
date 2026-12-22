@@ -1,0 +1,6 @@
+@WellnessRetrieveAPI_HostAddress = http://localhost:5047
+
+GET {{WellnessRetrieveAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

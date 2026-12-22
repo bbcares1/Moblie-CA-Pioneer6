@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="page_margin">12dp</dimen>
+    <dimen name="gap">8dp</dimen>
+    <dimen name="profile_height">136dp</dimen>
+    <dimen name="avatar_size">46dp</dimen>
+    <dimen name="metric_height">90dp</dimen>
+    <dimen name="metric_padding">14dp</dimen>
+    <dimen name="metric_icon">42dp</dimen>
+    <dimen name="metric_ring">64dp</dimen>
+    <dimen name="metric_size">26sp</dimen>
+    <dimen name="button_height">48dp</dimen>
+</resources>
