@@ -1,8 +1,73 @@
 # Team handover · dv
 
-**Temporary document.** Remove it and its README link once all eight owners can locate and test their work. [Android conventions](FRONTEND.md) and [backend contracts](BACKEND.md) stay in the repository.
+**Temporary document.** Remove it and the links in README.md and OVERVIEW.md once all eight owners can locate and test their work. Update the overview file count at that point. [Android conventions](FRONTEND.md) and [backend contracts](BACKEND.md) stay in the repository.
 
-The eight sections below are areas of responsibility. Names credit commits, not unconfirmed future assignments. Some members have no distinct source changes in the fetched branches. Keep class or method credits current as you work.
+## Find your branch
+
+[Project overview](OVERVIEW.md) · [Feature file map](#where-to-look) · [How to continue safely](#continue-safely-after-dv-is-published)
+
+All eight team branches are listed individually below. The names identify published work. The team still needs to confirm the new category assignments. A branch with no changes can still contain all the starter files.
+
+| Your branch on GitHub | Tip checked | What reached local dv | Your handover |
+|---|---|---|---|
+| [owen](https://github.com/bbcares1/Moblie-CA-Pioneer6/tree/owen) | `ee3052e` | XML login and initial API through the newer login branch | [Owen · form](#owen) |
+| [Owen_loginAndSignup](https://github.com/bbcares1/Moblie-CA-Pioneer6/tree/Owen_loginAndSignup) | `147fef8` | Database login, account model and migrations | [Owen · account](#owen_loginandsignup) |
+| [ryan-jwt](https://github.com/bbcares1/Moblie-CA-Pioneer6/tree/ryan-jwt) | `fdf7baa` | Signed sessions, protected API, account and logout | [Ryan](#ryan-jwt) |
+| [feature/dashboard](https://github.com/bbcares1/Moblie-CA-Pioneer6/tree/feature/dashboard) | `05268ac` | Original dv base, cards, navigation, profile and service scaffolds | [bbcares1](#featuredashboard) |
+| [fan_retrieve](https://github.com/bbcares1/Moblie-CA-Pioneer6/tree/fan_retrieve) | `23b0b3c` | Five read routes, history sheets and data models | [Retrieval](#fan_retrieve) |
+| [jia_update](https://github.com/bbcares1/Moblie-CA-Pioneer6/tree/jia_update) | `f3b3f06` | Starter tree. Jialu's changes are on v2 | [Jialu · original](#jia_update) |
+| [jia_update_v2](https://github.com/bbcares1/Moblie-CA-Pioneer6/tree/jia_update_v2) | `9278545` | Three commits, 14 changed files covering Android, .NET and tests | [Jialu · edits](#jia_update_v2) |
+| [feature/delete_junie](https://github.com/bbcares1/Moblie-CA-Pioneer6/tree/feature/delete_junie) | `f3b3f06` | Starter tree. No separate delete changes visible in this snapshot | [Junie](#featuredelete_junie) |
+
+### owen
+
+**Owen**, your original [login form](frontend/AndroidApp/app/src/main/res/layout/activity_login.xml), [LoginActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/LoginActivity.kt) and [LoginRepository](frontend/AndroidApp/app/src/main/java/com/example/androidapp/Login/LoginRepository.kt) are still the sign-in path. The original `Login/RetrofitClient.kt` joined [the shared client](frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/RetrofitClient.kt) so the login and records screens reach the same server. Start with `performLogin`. Check a blank form, an incorrect password and the transition to Home. Keep View Binding IDs in sync with the form. Continue in the newer account code below.
+
+### Owen_loginAndSignup
+
+**Owen**, follow [LoginController.Login](backend/AndroidBackend/AndroidBackend/Controllers/LoginController.cs) → [AuthService.LoginAsync](backend/AndroidBackend/AndroidBackend/Services/AuthService.cs) → [User](backend/AndroidBackend/AndroidBackend/Models/User.cs). Your account number and password hash checks run before Ryan issues a token. Both login URLs share this handler. Check an existing database account and an incorrect password. A successful login should return the same user ID used by the records API. Coordinate any new fields with the token and profile owners. The published implementation ends at login, so registration remains open.
+
+### ryan-jwt
+
+**Ryan**, your original security screen is [AccountActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/AccountActivity.kt) under **Profile → Account and sign out**. MainActivity hosts Home. Your [bearer helper](frontend/AndroidApp/app/src/main/java/com/example/androidapp/jwt/ApiService.kt), [encrypted storage](frontend/AndroidApp/app/src/main/java/com/example/androidapp/jwt/TokenStorage.kt), [validation](backend/AndroidBackend/AndroidBackend/Security/JwtAuthenticationFilter.cs) and [session table](backend/AndroidBackend/database/jwt.sql) connect the shared login to the feature endpoints. Run `python tests/check_jwt.py`. Check that a USER gets 403 on the admin route and stays signed in, then log out and verify the old token gets 401. Use the shared [Android profile](BACKEND.md#start-the-api) to run the backend.
+
+### feature/dashboard
+
+**bbcares1**, [MainActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/MainActivity.kt) still owns the [navigation graph](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml). [DashboardFragment.loadToday](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardFragment.kt) reads the signed-in user's lists and sends today's totals to [DashboardViewModel](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardViewModel.kt). Preview and profile edits stay local. Test card → filtered list → edit → Home, then rotate the device. Work with the three record owners on refresh and with the account owner on persistent profile fields. The existing [FastAPI entry point](backend/AIService/main.py) is still available for the AI owners.
+
+### fan_retrieve
+
+**Retrieval contributor (f11620196-cell)**, your [history sheets](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) use `loadHistory` and `applyFilters`. [WellnessRepository](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/WellnessRepository.kt) calls [RecordsController](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs) for sleep and exercise and [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) for nutrition. Both controllers now use the account ID from the token. Your shared WellnessRecord model and GetRecord detail action remain in the integrated backend. Your standalone API project was folded into the shared host. Its template weather endpoints and development OpenAPI page were retired. Test both accounts, date sorting, search and each category's detail route. Keep IDs stable for Jialu's editor.
+
+### jia_update
+
+**Jialu**, your original branch points to the shared starting commit. Your [three update commits](https://github.com/bbcares1/Moblie-CA-Pioneer6/compare/jia_update...jia_update_v2) are on the v2 branch below. Both branch tips are already in the local integration. Check for any unpublished edits before starting from the published baseline. Replaying the three existing commits would duplicate the work.
+
+### jia_update_v2
+
+**Jialu**, your [UpdateActivity.validateAndUpdate](frontend/AndroidApp/app/src/main/java/com/example/androidapp/UpdateActivity.kt) (`614063d`) still runs the date picker and validation. [UpdateRepository.save](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/UpdateRepository.kt) and [UpdateApiService](frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/UpdateApiService.kt) (`9278545`) send the selected ID, the bearer token and your typed request. [UpdateController](backend/AndroidBackend/AndroidBackend/Controllers/UpdateController.cs) → [UpdateService](backend/AndroidBackend/AndroidBackend/Services/UpdateService.cs) (`9c786a2`) apply the change to the signed-in owner's row. Ten files were adapted in place and three retained as-is. The fourteenth, `Data/UpdateDbContext.cs`, is represented by the [shared context](backend/AndroidBackend/AndroidBackend/Data/WellnessDbContext.cs) and the [record](backend/AndroidBackend/AndroidBackend/Models/WellnessRecord.cs) and [meal](backend/AndroidBackend/AndroidBackend/Models/Meal.cs) models. Run [UpdateRepositoryTest](frontend/AndroidApp/app/src/test/java/com/example/androidapp/UpdateRepositoryTest.kt), edit each type and reopen the list. Agree on the shared record date with the category owners.
+
+### feature/delete_junie
+
+**Junie**, I checked the [published branch](https://github.com/bbcares1/Moblie-CA-Pioneer6/tree/feature/delete_junie) directly. Its tip and file tree match `f3b3f06`. There were zero additional commits and zero file changes relative to that starting point. The existing `Deleted` filter came from retrieval. It does not remove data. There is no separate deletion endpoint or Android delete action to merge from this snapshot.
+
+If you have code locally, run these read-only checks from your own clone before moving to the new baseline. A different current branch may explain why the published branch lacks the changes.
+
+```powershell
+git status -sb
+git branch -vv
+git remote -v
+git log --oneline origin/feature/delete_junie..HEAD
+git diff --stat origin/feature/delete_junie
+```
+
+Keep unpublished work on its current branch. Commit intended files there and share the branch name or commit link once published. If your code uses the old retrieval project, compare it with [RecordsController](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs), [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) and [the history rows](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheets.kt). Coordinate how a shared sleep/exercise row and meals should be handled before wiring deletion. After integration, check that removing one category keeps the other intact and a second user cannot remove the first user's entries.
+
+### Work without a distinct published branch
+
+**Chatbot owner**, [start with the existing service boundary](#6-chatbot). Agree the request and response format with Android and test an actual model response when available.
+
+**Agent owner**, [start with the tool and approval decisions](#7-agentic-ai). Agree with the record and JWT owners how each tool will use the signed-in identity. No published branch identifies either AI owner.
 
 ## Where to look
 
@@ -120,7 +185,7 @@ The eight sections below are areas of responsibility. Names credit commits, not 
 | Overlapping design resources | Retained dashboard styles and both device sizes, merged history and account strings, and set a blue palette. Shared strings, form validation and edit results remain in their feature files. |
 | Git ignores and local configuration | Merged ignore rules. No personal connection strings, local SDK files, database files or compiled apps belong in the shared baseline. |
 
-### Reverse lookup by source branch
+### Published commits checked against local dv
 
 | Branch at inspection | Tip | Where the work went |
 |---|---|---|
@@ -133,6 +198,8 @@ The eight sections below are areas of responsibility. Names credit commits, not 
 | jia_update_v2 | 9278545 | Android activity and tests, PUT endpoints and repository in 2–4. |
 | jia_update | f3b3f06 | Base only. Use v2. |
 | feature/delete_junie | f3b3f06 | No feature-specific delta in the fetched branch. No deletion operation was added. Coordinate with category owners. |
+
+A fresh fetch and a comparison against GitHub verified all ten branch tips, including main and dv. Each had **zero commits missing** from local dv. The eight team branches include two for Owen and two for Jialu. A branch name alone cannot establish eight distinct authors. The file maps above also cover code that was moved or combined during integration.
 
 Pull request heads checked through Git refs were #1 5f7b677, #2 ee3052e, #3 fdf7baa and #4 05268ac. They were already represented in the branch histories. No separate develop head was present.
 
@@ -148,15 +215,28 @@ Pull request heads checked through Git refs were #1 5f7b677, #2 ee3052e, #3 fdf7
 | 8cf87cd | Connected the Android flows, session handling, theme and Android tests. |
 | fa13d17 | Aligned credits with contributor history and cleaned Gradle formatting. |
 | 21deb51 | Added frontend, backend and eight feature handovers with run and test instructions. |
+| da32f81 | Kept Android build output outside Windows OneDrive sync. |
+| c20b923 | Replaced the Windows launcher with the Android launch profile and separate VS Code tasks for the API and device. |
 
 ### Test evidence
 
+- Rechecked after removing the Windows batch launcher. Plain `dotnet run` started the Android profile on port 5288. Tested both login routes and revocation. The named profile passed the fresh MySQL setup, two-account API checks, Android sign-in and all seven device tests on an isolated emulator. Forward the device port separately as described in [FRONTEND.md](FRONTEND.md#run-the-app).
 - Restored and built the .NET solution. A fresh local MySQL 8.0.46 test instance ran the account migrations, integration migration and JWT table script. Confirmed auto-increment, created two isolated test accounts and verified independent ownership.
 - Checked both sign-in routes, invalid credentials, missing or expired JWTs, USER and ADMIN checks, logout, no-database responses, two sessions and two accounts. GET list/detail checks excluded other owners and deleted records. Each category passed 400, 401, 404 and successful read/update cases.
 - Synced Android Studio. Built debug and test APKs, compiled release Kotlin, passed 11 JVM tests and 7 instrumentation tests. Lint finished with 0 errors and 15 warnings covering dependency versions, plural suggestions and numeric formatting.
 - After changing the Windows build directory, two consecutive runs of the debug APK, test APK, JVM tests, release Kotlin and lint tasks succeeded. Both APK paths were verified. The device tests below ran before this output-only change.
 - In a Pixel 9 emulator, signed in and edited three test entries. Confirmed 7 hours, 42 minutes and 640 kcal in history, on Home and directly in MySQL. Checked filters, Back, session restoration, profile, a 403, logout and a cold restart. Also checked a 360 × 640 dp viewport.
 - The local Python environment imported the FastAPI application and exposed no business routes. The pinned Python environment, a physical phone, deployment and actual model calls were not verified.
+
+### Verify any later branch updates
+
+Run from local dv. Review any lines printed by the last two commands before calling a newer snapshot integrated. A clean history check proves commit coverage. Inspect changed functions separately when resolving merge conflicts.
+
+```powershell
+git fetch origin
+git branch -r --no-merged dv
+git log --oneline dv..origin/feature/delete_junie
+```
 
 ### Team decisions still open
 

@@ -2,10 +2,20 @@
 
 **SA4108 · dv integration baseline** — One Kotlin/XML Android app, one ASP.NET Core 10 API and one MySQL schema. The FastAPI folder is a scaffold.
 
+**[Project overview and file guide](OVERVIEW.md)** · **[Find my branch and handover](INTEGRATION_HANDOVER.md#find-your-branch)**
+
+## Run locally
+
+1. Start an emulator or connect a USB debugging device. Open this repository in VS Code and [frontend/AndroidApp](frontend/AndroidApp) in Android Studio.
+2. In VS Code choose **Terminal → Run Task → Run Android backend**. In a terminal the equivalent is `dotnet run --project backend/AndroidBackend/AndroidBackend --launch-profile Android`. Keep it running.
+3. Run **Connect Android device** from the same task menu, then run **app** in Android Studio. See [device setup](FRONTEND.md#run-the-app) for a custom SDK path or multiple devices.
+
+## Quick links
+
 | I want to… | Start here |
 |---|---|
-| Check login without MySQL | Start one Android emulator, run `.\Run-JWT.cmd` from the root, then run **app** in Android Studio using the temporary credentials. |
-| Read and edit records | Follow [fresh MySQL setup](BACKEND.md#fresh-isolated-mysql-setup). Set the database connection in the same terminal used to start the API. |
+| Check login without MySQL | Use the accounts printed by the development API. Saved records require MySQL. |
+| Read and edit records | Follow [fresh MySQL setup](BACKEND.md#fresh-isolated-mysql-setup). Start the API from the same terminal where you set the connection. |
 | Work on an Android screen | [Frontend guide](FRONTEND.md) · [Android Studio project](frontend/AndroidApp) |
 | Work on the API or database | [Backend guide](BACKEND.md) · [.NET solution](backend/AndroidBackend/AndroidBackend.slnx) |
 | Find existing team contributions | [Temporary handover](INTEGRATION_HANDOVER.md) |
