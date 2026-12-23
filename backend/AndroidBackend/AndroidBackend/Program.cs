@@ -1,7 +1,19 @@
+using AndroidBackend.Data;
+using AndroidBackend.Services;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+var connection = builder.Configuration.GetConnectionString("DefaultConnection");
+if (!string.IsNullOrWhiteSpace(connection))
+{
+    builder.Services.AddDbContext<UpdateDbContext>(options =>
+        options.UseMySql(connection, new MySqlServerVersion(new Version(8, 0, 0))));
+    builder.Services.AddScoped<UpdateService>();
+}
 
 var app = builder.Build();
 
@@ -18,6 +30,7 @@ app.UseRouting();
 
 app.UseAuthorization();
 
+app.MapControllers();
 app.MapStaticAssets();
 
 app.MapControllerRoute(
