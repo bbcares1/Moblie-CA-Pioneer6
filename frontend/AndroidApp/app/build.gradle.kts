@@ -19,7 +19,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "API_URL", "\"http://127.0.0.1:5288/\"")
+        }
         release {
+            val url = providers.gradleProperty("wellnessApiUrl").getOrElse("https://127.0.0.1/")
+            buildConfigField("String", "API_URL", "\"$url\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -31,46 +36,24 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
-        compose = true
+        buildConfig = true
         viewBinding = true
     }
 }
 
-
 dependencies {
-
-    implementation(platform(libs.androidx.compose.bom))
-
-    // AndroidX
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.activity.ktx)
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.constraintlayout)
-
-    // Material
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.material)
-
-    // Compose UI (keep for existing team dependencies)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-
-    // Navigation
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.androidx.activity)
     implementation(libs.androidx.navigation.fragment)
     implementation(libs.androidx.navigation.ui)
-
-    // Retrofit
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
-
-    // Unit Testing
-    testImplementation(libs.junit)
-
-    // Instrumentation Testing
     androidTestImplementation(libs.androidx.test.core)
+    implementation(libs.material)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.constraintlayout)
+    testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }

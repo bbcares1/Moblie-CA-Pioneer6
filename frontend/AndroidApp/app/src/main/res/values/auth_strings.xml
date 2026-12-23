@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="jwt_brand">WELLNESS</string>
+    <string name="show_password">Show</string>
+    <string name="hide_password">Hide</string>
+    <string name="jwt_missing_login">Enter your username and password.</string>
+    <string name="jwt_invalid_login">Incorrect username or password. Try again.</string>
+    <string name="jwt_login_error">Could not start a secure session. Please try again.</string>
+    <string name="jwt_connection_error">Start the emulator or connect USB, then run Run-JWT.cmd on the PC.</string>
+    <string name="jwt_profile">Protected profile</string>
+    <string name="jwt_profile_id">Profile ID  %1$d</string>
+    <string name="jwt_role">Account role</string>
+    <string name="jwt_expiry">Token expiry (UTC)</string>
+    <string name="jwt_verified">200 · The API accepted your token.</string>
+    <string name="jwt_check_admin">Check admin access</string>
+    <string name="jwt_checking_admin">Checking your role…</string>
+    <string name="jwt_checking">Checking your session…</string>
+    <string name="jwt_allowed">200 · %1$s</string>
+    <string name="jwt_forbidden">403 · Admin access denied. You are still signed in.</string>
+    <string name="jwt_expired">Session no longer valid. Please sign in again.</string>
+    <string name="jwt_request_error">Could not read the response. Try again.</string>
+    <string name="jwt_api_error">The request failed (HTTP %1$d). Try again.</string>
+    <string name="jwt_reload">Refresh profile</string>
+    <string name="jwt_logout">Log out</string>
+    <string name="jwt_logging_out">Ending session…</string>
+    <string name="jwt_logged_out">Logged out.</string>
+    <string name="jwt_logout_failed">Could not confirm logout. Try again when connected.</string>
+    <string name="jwt_local_warning">The server session may still be active. Log out on this device only?</string>
+    <string name="jwt_local_logout">Log out here</string>
+    <string name="jwt_local_done">Logged out on this device only.</string>
+    <string name="jwt_cancel">Cancel</string>
+    <string name="welcome">Welcome Back!</string>
+    <string name="subtitle">Sign in to continue your wellness journey.</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="username_hint">Enter your username</string>
+    <string name="password_hint">Enter your password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="logo">Wellness Logo</string>
+</resources>

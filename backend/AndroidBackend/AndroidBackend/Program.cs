@@ -1,66 +1,51 @@
-using AndroidBackend.Data;
+using AndroidBackend.Security;
 using AndroidBackend.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
-using AndroidBackend.Models;
+using Microsoft.Extensions.Caching.Memory;
+using System.Security.Cryptography;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args);  // Author: Ryan
 
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
-builder.Services.AddAuthorization();
+var port = builder.Configuration.GetValue<int?>("JWT_DEMO_PORT");
+var demo = builder.Environment.IsDevelopment() && port.HasValue;
+if (demo)
+    builder.WebHost.ConfigureKestrel(options => options.Listen(System.Net.IPAddress.Loopback, port.GetValueOrDefault()));
 
-var connectionString = builder.Configuration.GetConnectionString("Wellness");
-builder.Services.AddDbContext<WellnessDbContext>(options =>
-{
-    if (string.IsNullOrWhiteSpace(connectionString))
-        options.UseMySQL();
-    else
-        options.UseMySQL(connectionString);
-});
+builder.Services.AddSingleton(new AuthService(demo));
+var secret = demo ? null : builder.Configuration["JWT_SECRET"];
+var mysql = builder.Configuration[demo ? "JWT_DEMO_MYSQL" : "JWT_MYSQL"];
+if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(secret))
+    secret = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+if (string.IsNullOrWhiteSpace(secret))
+    throw new InvalidOperationException("Configure JWT_SECRET on the server.");
+if (!builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(mysql))
+    throw new InvalidOperationException("Configure JWT_MYSQL for persistent sessions.");
 
-builder.Services.AddHttpClient("OpenRouter", client =>
-    client.BaseAddress = new Uri("https://openrouter.ai/api/v1/"));
-builder.Services.AddHttpClient("FastAPI", client =>
-    client.BaseAddress = new Uri(builder.Configuration["AI:FastApiUrl"]!));
-
-
-builder.Services.AddScoped<
-    IPasswordHasher<User>,
-    PasswordHasher<User>
->();
-builder.Services.AddScoped<AuthService>();
-builder.Services.AddScoped<DashboardService>();
-builder.Services.AddScoped<ProfileService>();
-builder.Services.AddScoped<SleepService>();
-builder.Services.AddScoped<ExerciseService>();
-builder.Services.AddScoped<NutritionService>();
-builder.Services.AddScoped<RecordsService>();
-builder.Services.AddScoped<GoalsService>();
-builder.Services.AddScoped<ChatService>();
-builder.Services.AddScoped<SessionService>();
-builder.Services.AddScoped<RefreshTokenService>();
-builder.Services.AddScoped<PromptService>();
+using var cache = new MemoryCache(new MemoryCacheOptions());
+IJwtSessions sessions = string.IsNullOrWhiteSpace(mysql)
+    ? new MemorySessions(cache)
+    : new MySqlJwtSessions(mysql);
+var seconds = demo ? builder.Configuration.GetValue("JWT_DEMO_SECONDS", 1800) : 1800;
+builder.Services.AddWellnessJwt(secret, sessions, seconds);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (!demo) app.UseHttpsRedirection();
 app.UseRouting();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapStaticAssets().AllowAnonymous();
 app.MapControllers();
-app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
@@ -68,5 +53,3 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
-
-
