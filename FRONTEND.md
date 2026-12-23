@@ -8,9 +8,19 @@ The first screen asks for an account number. After sign-in, Home shows today's s
 
 1. Install Android Studio with the Android 37.0 SDK platform, platform-tools and a full JDK. The tested setup uses Studio's bundled JBR 25, AGP 9.5.3 and the repository Gradle wrapper. Use an emulator or a phone on Android 11 or later (minimum API 30). For USB, enable USB debugging and authorise the PC on the phone.
 2. Open [frontend/AndroidApp](frontend/AndroidApp) as the Android Studio project and sync Gradle. Select **app** and **debug**. Do not open the outer frontend directory as a Gradle project.
-3. Choose [the API mode](BACKEND.md#run-locally). Start one device, then run `.\Run-JWT.cmd` from the repository root. Keep the terminal open. With no DB, use the temporary student1, student2 or admin credentials printed at startup. With MySQL, use an account from that database.
-4. Run **app**. If several devices are connected, run `adb devices` followed by `adb -s SERIAL reverse tcp:5288 tcp:5288` for the chosen serial. Repeat after reconnecting. For a phone, keep the USB connection active.
-5. To sign out, open **Profile → Account and sign out → Log out**. Android clears the task. Back should not reveal the account.
+3. [Start the API](BACKEND.md#start-the-api) from the repository root. In VS Code, **Terminal → Run Task → Run Android backend** starts the .NET Android profile. If using a connection string set in PowerShell, start the API from that same shell. Keep it running.
+4. With one device connected, choose **Terminal → Run Task → Connect Android device** in VS Code. On Windows this task uses the default SDK. Alternatively, use the following in a second PowerShell terminal. Adjust `$sdk` for a custom install. With multiple devices, insert `-s SERIAL` before `reverse` for the chosen device.
+
+```powershell
+$sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA\Android\Sdk" }
+$adb = "$sdk\platform-tools\adb.exe"
+& $adb devices
+& $adb reverse tcp:5288 tcp:5288
+& $adb reverse --list
+```
+
+5. Run **app** in Android Studio. With no database, use the temporary student1, student2 or admin credentials printed at startup. With MySQL, use a database test account. Repeat port forwarding after reconnecting. For a phone, keep the USB connection active.
+6. To sign out, open **Profile → Account and sign out → Log out**. Android clears the task. Back should not reveal the account.
 
 The debug API URL is `http://127.0.0.1:5288/` through ADB reverse. The release variant reads the Gradle property `wellnessApiUrl` and requires an accessible HTTPS server with a trailing slash. Its loopback default is a placeholder. Keep local SDK paths and credentials out of Git.
 
@@ -142,20 +152,20 @@ The login repository uses `POST api/account/login`. `TokenStorage` stores cipher
 
 ## Verify a change
 
-Run these commands from `frontend/AndroidApp` on Windows.
+Run these commands from `frontend/AndroidApp` on Windows. Use the device terminal from [Run the app](#run-the-app) so that `$adb` is set.
 
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:compileReleaseKotlin :app:lintDebug
 .\gradlew.bat :app:assembleDebugAndroidTest
 $out = (.\gradlew.bat -q :app:properties --property buildDir | Select-String '^buildDir: ').Line -replace '^buildDir: ', ''
-adb install -r "$out/outputs/apk/debug/app-debug.apk"
+& $adb install -r "$out/outputs/apk/debug/app-debug.apk"
 ```
 
 Open the installed app, sign in to the local test API, then use the same terminal to install the test APK **without clearing app data**. The dashboard tests require a signed-in session. Select your serial when several devices are connected.
 
 ```powershell
-adb install -r "$out/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
-adb shell am instrument -w com.example.androidapp.test/androidx.test.runner.AndroidJUnitRunner
+& $adb install -r "$out/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+& $adb shell am instrument -w com.example.androidapp.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 Check small screens, keyboard, failed login, app restart, date/search filters, each edit, profile changes, Back and logout. Repeat the edit after refreshing to verify persistence. Preview values should never create history rows.

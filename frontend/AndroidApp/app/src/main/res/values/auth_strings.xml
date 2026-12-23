@@ -6,7 +6,7 @@
     <string name="jwt_missing_login">Enter your account number and password.</string>
     <string name="jwt_invalid_login">Incorrect account number or password. Try again.</string>
     <string name="jwt_login_error">Could not start a secure session. Please try again.</string>
-    <string name="jwt_connection_error">Start the emulator or connect USB, then run Run-JWT.cmd on the PC.</string>
+    <string name="jwt_connection_error">Cannot reach the server. Check the backend and device connection, then try again.</string>
     <string name="jwt_profile">Account and session</string>
     <string name="jwt_profile_id">Profile ID  %1$d</string>
     <string name="jwt_role">Account role</string>

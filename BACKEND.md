@@ -13,13 +13,23 @@ dotnet restore backend/AndroidBackend/AndroidBackend.slnx
 dotnet build backend/AndroidBackend/AndroidBackend.slnx
 ```
 
-| Mode | Start | What works |
+### Start the API
+
+From the repository root, run the integrated project and keep its terminal open.
+
+```powershell
+dotnet run --project backend/AndroidBackend/AndroidBackend --launch-profile Android
+```
+
+The [Android launch profile](backend/AndroidBackend/AndroidBackend/Properties/launchSettings.json) is first, so plain `dotnet run` in `backend/AndroidBackend/AndroidBackend` also works. Select **Android** in Visual Studio or **Terminal → Run Task → Run Android backend** in VS Code. JWT runs inside the same API. **Ctrl+C** stops it.
+
+| Mode | What to do | Expected behaviour |
 |---|---|---|
-| Quick login demo | Start one Android device. In a fresh shell with no `JWT_DEMO_MYSQL` set, run `.\Run-JWT.cmd` or the VS Code **Run JWT demo** task. | Temporary student1, student2 and admin passwords print once per run. Login, profile claims, roles, preview and logout work. History and writes explicitly return 503. |
-| Development with MySQL | Follow the setup below. Run `.\Run-JWT.cmd` from the **same** PowerShell session that holds the connection string. | Real database account verification, database sessions, authenticated lists, details and edits. Only database users can sign in. |
+| Quick login | Use a fresh development terminal with no `JWT_DEMO_MYSQL`. | The API prints temporary credentials for student1, student2 and admin. Login, profile claims, roles, preview and logout work. Authenticated history and writes return 503. |
+| Development with MySQL | Configure the test database below. Run the command above in the **same PowerShell session**. A VS Code task launched separately does not inherit variables set only inside a terminal. | Only database users can sign in. Database sessions, lists, details and edits are available. |
 | Configured normal host | Omit `JWT_DEMO_PORT`. Supply `ConnectionStrings__Wellness` and `JWT_SECRET` and configure HTTPS. Run `dotnet run --project backend/AndroidBackend/AndroidBackend --no-launch-profile`. | No temporary accounts. Configure Android's release URL separately. Deployment has not been tested. |
 
-The Windows launcher calls `adb reverse tcp:5288 tcp:5288` and starts the development host on loopback. The API can run before the device connects. Repeat the ADB command after connecting. Stop with Ctrl+C.
+The Android profile listens on `127.0.0.1:5288`. Follow [device setup](FRONTEND.md#run-the-app) once per connection. Starting the API alone does not forward the port.
 
 ### Fresh isolated MySQL setup
 
@@ -50,12 +60,12 @@ dotnet ef database update --project AndroidBackend
 mysql -h 127.0.0.1 -P 3306 -u pioneer6_dev -p pioneer6_dv_test -e "source database/jwt.sql"
 ```
 
-3. If there are no user accounts, the following opt-in development command hashes and inserts two test users. It refuses a non-empty users table. Record the two temporary passwords locally when printed. They are not printed again by the database-backed launcher. This is a developer fixture. Signup remains pending.
+3. If there are no user accounts, the following opt-in development command hashes and inserts two test users. It refuses a non-empty users table. Record the two temporary passwords locally when printed. They are not printed again by the database-backed API. This is a developer fixture. Signup remains pending.
 
 ```powershell
 dotnet run --project AndroidBackend --no-launch-profile -- --seed-test-users
 Set-Location ../..
-.\Run-JWT.cmd
+dotnet run --project backend/AndroidBackend/AndroidBackend --launch-profile Android
 ```
 
 4. Sign in as STUDENT1 or STUDENT2. Fresh history is empty. To exercise the existing edit screens before creation is implemented, the following **optional test fixtures** are for the new disposable schema only. Run once after seeding, using the correct test date for the device. The app does not auto-populate records.
@@ -70,7 +80,7 @@ INSERT INTO Meals (ProfileId, Date, Name, Calories)
 SELECT UserId, CURRENT_DATE(), 'Test lunch', 475 FROM users WHERE AccountNumber = 'STUDENT1';
 ```
 
-Sign out, then sign in as STUDENT2. The first account's entries should be absent. In a future shell set the environment again, omit seeding and run the launcher. Never commit local connection values, passwords, access tokens, provider keys or Android SDK paths.
+Sign out, then sign in as STUDENT2. The first account's entries should be absent. In a future shell set the environment again, omit seeding and [start the API](#start-the-api). Never commit local connection values, passwords, access tokens, provider keys or Android SDK paths.
 
 ## Application flow
 
@@ -199,7 +209,7 @@ A sleep update accepts 0–24 hours, exercise requires an activity and at least 
 | Setting | Meaning |
 |---|---|
 | DOTNET_ENVIRONMENT / ASPNETCORE_ENVIRONMENT | Development plus a demo port activates the loopback demo |
-| JWT_DEMO_PORT | 5288 in Run-JWT.cmd, 0 for isolated API checks |
+| JWT_DEMO_PORT | 5288 in the Android launch profile, 0 for isolated API checks |
 | JWT_DEMO_MYSQL | Optional dedicated test database. If supplied, the demo uses database accounts and sessions exclusively. |
 | JWT_DEMO_SECONDS | Optional demo lifetime override, default 1800 |
 | ConnectionStrings__Wellness | Normal host database configuration |
