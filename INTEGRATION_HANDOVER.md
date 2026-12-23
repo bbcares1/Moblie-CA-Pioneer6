@@ -6,7 +6,7 @@
 
 [Remaining CA work by developer](CA_CHECKLIST.md) · [Project overview](OVERVIEW.md) · [Feature file map](#where-to-look) · [How to continue safely](#continue-from-the-published-dv-branch)
 
-All eight team branches are listed individually below. The names identify published work. The team still needs to confirm the new category assignments. A branch with no changes can still contain all the starter files.
+All eight team branches are listed individually below. The branch table records past contributions. For current assignments see [the developer checklist](CA_CHECKLIST.md#who-starts-where). A branch with no changes can still contain all the starter files.
 
 | Your branch on GitHub | Tip checked | What reached local dv | Your handover |
 |---|---|---|---|
@@ -33,7 +33,7 @@ All eight team branches are listed individually below. The names identify publis
 
 ### feature/dashboard
 
-**bbcares1**, [MainActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/MainActivity.kt) still owns the [navigation graph](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml). [DashboardFragment.loadToday](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardFragment.kt) reads the signed-in user's lists and sends today's totals to [DashboardViewModel](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardViewModel.kt). Preview and profile edits stay local. Test card → filtered list → edit → Home, then rotate the device. Work with the three record owners on refresh and with the account owner on persistent profile fields. The existing [FastAPI entry point](backend/AIService/main.py) is still available for the AI owners.
+**bbcares1**, you own [chatbot and dashboard](CA_CHECKLIST.md#5-chatbot-and-dashboard). [MainActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/MainActivity.kt) still owns the [navigation graph](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml). [DashboardFragment.loadToday](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardFragment.kt) reads the signed-in user's lists and sends today's totals to [DashboardViewModel](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardViewModel.kt). Preview and profile edits stay local. Test card → filtered list → edit → Home, then rotate the device. Coordinate refresh with the record developers and the profile card with the [integration and user profile developer](#8-integration-and-user-profile). The [FastAPI entry point](backend/AIService/main.py) is available for chatbot work.
 
 ### fan_retrieve
 
@@ -63,11 +63,11 @@ git diff --stat origin/feature/delete_junie
 
 Keep unpublished work on its current branch. Commit intended files there and share the branch name or commit link once published. If your code uses the old retrieval project, compare it with [RecordsController](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs), [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) and [the history rows](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheets.kt). Coordinate how a shared sleep/exercise row and meals should be handled before wiring deletion. After integration, check that removing one category keeps the other intact and a second user cannot remove the first user's entries.
 
-### Work without a distinct published branch
+### Other developer handovers
 
-**Chatbot owner**, [start with the existing service boundary](#6-chatbot). Agree the request and response format with Android and test an actual model response when available.
+**Agent developer**, [start with the tool and approval decisions](#6-agentic-ai). Agree with bbcares1 on chat integration and with the profile developer on how the agent receives goals.
 
-**Agent owner**, [start with the tool and approval decisions](#7-agentic-ai). Agree with the record and JWT owners how each tool will use the signed-in identity. No published branch identifies either AI owner.
+**Integration and user profile developer**, [start with shared navigation and the profile form](#8-integration-and-user-profile). Coordinate the Home handoff with bbcares1. The developer's name is still to be confirmed.
 
 ## Where to look
 
@@ -129,9 +129,11 @@ Keep unpublished work on its current branch. Commit intended files there and sha
 
 **Continue here.** Select Exercise, change the activity or minutes, then compare History and Home. A combined row shares its date with Sleep. Agree the creation and deletion behaviour before adding either operation.
 
-## 5. Dashboard, integration and user profile
+## 5. Chatbot and dashboard
 
-**bbcares1** · `feature/dashboard` ea64cc0 and 05268ac, also the starting `dv`. Retrieval sheets from `fan_retrieve` 23b0b3c.
+**bbcares1** owns the chatbot and dashboard. The original `feature/dashboard` work (ea64cc0 and 05268ac) included the profile UI and navigation. Retrieval sheets came from `fan_retrieve` 23b0b3c. The [integration and user profile developer](#8-integration-and-user-profile) now coordinates navigation and profile changes.
+
+### Dashboard
 
 | Original | Integrated | Action and reason |
 |---|---|---|
@@ -140,11 +142,11 @@ Keep unpublished work on its current branch. Commit intended files there and sha
 | K/dashboard/DashboardSheetFragments.kt and DashboardSheets.kt | Same paths | Combined profile and preview editors with the retrieval branch's history and the update branch's activity result. |
 | R/layout/sheet_editor.xml, sheet_history.xml, row_history.xml | Same paths | Account link in Profile, searchable history and tappable records. Shared colours and dimensions retain compact and tall variants. |
 
-**Continue here.** Test rotation, Back, editing a profile, all card links and logout. Profile and goals are session-local. Preview never writes to MySQL. Account and sign out opens the authenticated identity. Decide whether to persist profile/goals and how to refresh the dashboard after adding future features.
+**Continue here.** Verify each card link and today's totals after record changes. Coordinate the profile display with the editor owner. Add an entry point to chat on Home.
 
-## 6. Chatbot
+### Chatbot
 
-**Scaffold by bbcares1 · 05268ac.** No independently implemented chatbot branch was available in this snapshot.
+**bbcares1** contributed the scaffold in 05268ac. A working chat route and Android chat destination remain open.
 
 | Original | Integrated | Action and reason |
 |---|---|---|
@@ -153,13 +155,13 @@ Keep unpublished work on its current branch. Commit intended files there and sha
 
 **Continue here.** Agree on the request, response, prompt or RAG approach and authenticated chat history. Verify an actual model call when implemented. For now the imported Python app has an empty path list. There is no Android chat destination yet.
 
-## 7. Agentic AI
+## 6. Agentic AI
 
 **No distinct agent implementation or verifiable contributor in this snapshot.** No agent file was removed or renamed. The existing AI scaffold above is the shared starting point.
 
 **Continue here.** Coordinate with chat and the three record owners. The CA calls for at least two retrieval tools, an action, two decision paths, an invocation mode and approval controls. Agree the owner-scoped API contract and confirm actions before adding them. There is no runnable agent test yet.
 
-## 8. JWT authentication and security
+## 7. JWT authentication and security
 
 **Ryan · ryan-jwt fdf7baa**, including earlier JWT work 0b724ee. Account handoff from yxhzg.
 
@@ -172,6 +174,17 @@ Keep unpublished work on its current branch. Commit intended files there and sha
 | JWT.md and backend/README.md | FRONTEND.md and BACKEND.md | Consolidated run instructions and replaced obsolete statements about empty controllers and absent migrations. |
 
 **Continue here.** Run `python tests/check_jwt.py`. Test owner isolation and revocation in MySQL mode. Confirm the production role policy before assigning elevated roles. All database accounts currently have USER privileges.
+
+## 8. Integration and user profile
+
+**Developer to confirm** · Continue from the shared files below. The original dashboard branch supplied the starting profile UI. See the [integration checklist](CA_CHECKLIST.md#8-integration-and-user-profile) for verification steps.
+
+| Area | Start here | Coordinate with |
+|---|---|---|
+| Shared navigation | K/MainActivity.kt, R/navigation/dashboard_graph.xml and R/menu/dashboard_navigation.xml | bbcares1 owns the Home and chat screens. Agree on the profile, record and agent destinations with each developer. |
+| User profile | K/dashboard/DashboardSheetFragments.kt (ProfileFragment), DashboardSheets.kt and R/layout/sheet_editor.xml | Update profile fields and goals through DashboardViewModel. Ask bbcares1 to verify how Home displays them. |
+| Account and goals | K/AccountActivity.kt and K/dashboard/DashboardData.kt | Owen and Ryan handle sign-in and session changes. Agree how the agent will receive the current goal. |
+| Integration checks | [MySQL setup](BACKEND.md#fresh-isolated-mysql-setup) and [Android tests](FRONTEND.md#verify-a-change) | Coordinate migrations and test all features together on a clean checkout. |
 
 ## 9. Shared infrastructure and conflict decisions
 
@@ -189,12 +202,12 @@ Keep unpublished work on its current branch. Commit intended files there and sha
 
 | Branch at inspection | Tip | Where the work went |
 |---|---|---|
-| feature/dashboard | 05268ac | Original dv base. See 5, 6 and 9. |
-| dv | f7638a1 | Published integration baseline used for the [CA checklist](CA_CHECKLIST.md). |
+| feature/dashboard | 05268ac | Original dv base. See 5, 8 and 9. |
+| dv | 3d9387f | Published [CA checklist](CA_CHECKLIST.md) for the f7638a1 application baseline. |
 | main | 4ee24ad | Already includes the dashboard merge. Included through the account ancestry. No direct changes to main. |
 | owen | ee3052e | Superseded by the account branch below. See 1. |
 | Owen_loginAndSignup | 147fef8 | Includes 711016f and ee3052e. Account form, API and migrations in 1 and 9. |
-| ryan-jwt | fdf7baa | Login, token and protected account in 1 and 8. |
+| ryan-jwt | fdf7baa | Login, token and protected account in 1 and 7. |
 | fan_retrieve | 23b0b3c | Android history, DTOs and queries distributed across 2–5. |
 | jia_update_v2 | 9278545 | Android activity and tests, PUT endpoints and repository in 2–4. |
 | jia_update | f3b3f06 | Base only. Use v2. |
@@ -242,7 +255,7 @@ git log --oneline dv..origin/feature/delete_junie
 
 ### Team decisions still open
 
-- [ ] Confirm individual owners for the three categories and verify authorship credits before final submission.
+- [ ] Confirm the sleep, nutrition, exercise, agent and integration/user profile developers. Verify authorship before submission.
 - [ ] Agree how to treat a combined sleep/exercise record when editing the date or deleting one category.
 - [ ] Choose a migration plan for existing personal schemas before importing any real data.
 - [ ] Decide profile and goal persistence, registration, and account role policy.
