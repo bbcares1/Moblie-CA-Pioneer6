@@ -30,3 +30,5 @@ __pycache__/
 *.aab
 .kotlin/
 appsettings.Local.json
+**/appsettings.Development.local.json
+*.p12

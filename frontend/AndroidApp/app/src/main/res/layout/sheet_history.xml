@@ -1,12 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
     <LinearLayout style="@style/SheetContent">
-        <TextView android:id="@+id/title" style="@style/SheetTitle" />
-        <TextView android:id="@+id/subtitle" style="@style/SheetSubtitle" />
 
+        <TextView
+            android:id="@+id/title"
+            style="@style/SheetTitle" />
+
+        <TextView
+            android:id="@+id/subtitle"
+            style="@style/SheetSubtitle" />
+
+        <!-- Search records -->
+        <EditText
+            android:id="@+id/searchInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Search records..."
+            android:singleLine="true"
+            android:inputType="text"
+            android:padding="12dp" />
+
+        <!-- Date filters -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/startDate"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="From date" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/endDate"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="To date" />
+
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/clearFilters"
+            style="@style/ActionButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Clear filters" />
+
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sortOrder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Newest First"
+            style="@style/ActionButton" />
+
+        <!-- History records -->
         <LinearLayout
             android:id="@+id/rows"
             android:layout_width="match_parent"
@@ -19,5 +75,7 @@
             android:id="@+id/editToday"
             style="@style/ActionButton"
             android:text="@string/edit_today" />
+
     </LinearLayout>
+
 </androidx.core.widget.NestedScrollView>
