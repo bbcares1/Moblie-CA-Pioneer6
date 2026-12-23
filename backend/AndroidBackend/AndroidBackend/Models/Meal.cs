@@ -1,7 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace WellnessRetrieveAPI.Models
+namespace AndroidBackend.Models
 {
+    // Author: f11620196-cell
     public class Meal
     {
         public int Id { get; set; }
@@ -9,7 +10,7 @@ namespace WellnessRetrieveAPI.Models
         public int ProfileId { get; set; }
 
         [Column(TypeName = "date")]
-        public DateTime Date { get; set; }
+        public DateOnly Date { get; set; }
 
         public string Name { get; set; } = string.Empty;
 

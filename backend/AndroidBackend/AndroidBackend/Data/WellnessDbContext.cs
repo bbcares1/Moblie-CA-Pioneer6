@@ -1,11 +1,17 @@
 using AndroidBackend.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace AndroidBackend.Data;
 
+// Authors: Owen, f11620196-cell and Jia
 public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users { get; set; }
+    public DbSet<WellnessRecord> Records { get; set; }
+    public DbSet<Meal> Meals { get; set; }
+
+    public bool IsConfigured => !string.IsNullOrWhiteSpace(Database.GetConnectionString());
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -14,5 +20,20 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
         modelBuilder.Entity<User>()
             .HasIndex(u => u.AccountNumber)
             .IsUnique();
+
+        // MySQL returns DATE as DateTime. Keep calendar dates in the API.
+        var mysqlDate = new ValueConverter<DateOnly, DateTime>(
+            date => date.ToDateTime(TimeOnly.MinValue),
+            value => DateOnly.FromDateTime(value));
+        modelBuilder.Entity<WellnessRecord>().Property(r => r.Date).HasConversion(mysqlDate);
+        modelBuilder.Entity<Meal>().Property(m => m.Date).HasConversion(mysqlDate);
+
+        modelBuilder.Entity<WellnessRecord>()
+            .HasOne<User>().WithMany().HasForeignKey(r => r.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Meal>()
+            .HasOne<User>().WithMany().HasForeignKey(m => m.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -20,7 +20,13 @@ if errorlevel 1 (
 )
 
 set "DOTNET_ENVIRONMENT=Development"
-echo The passwords appear below after the build. Press Ctrl+C to stop.
+if defined JWT_DEMO_MYSQL (
+    echo Using the configured development database. Sign in with an existing test account.
+) else (
+    echo Session demo only. The temporary passwords appear below after the build.
+    echo Connect a test database as described in BACKEND.md to view or edit records.
+)
+echo Press Ctrl+C to stop.
 set "JWT_DEMO_PORT=5288"
 set "ASPNETCORE_ENVIRONMENT=Development"
 dotnet run --project "backend\AndroidBackend\AndroidBackend\AndroidBackend.csproj" --no-launch-profile

@@ -1,22 +1,36 @@
+using AndroidBackend.DTOs;
+using AndroidBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using AndroidBackend.Services;
 
 namespace AndroidBackend.Controllers;
 
 [ResponseCache(NoStore = true)]
 [ApiController, Route("api/auth")]
-public class LoginController(AuthService authService, JwtService jwtService) : ControllerBase  // Author: Ryan
+public class LoginController(AuthService authService, JwtService jwtService) : ControllerBase  // Authors: Owen and Ryan
 {
-    public record LoginRequest(string Username, string Password);  // Author: Ryan
-    public record LoginResponse(string Token);  // Author: Ryan
-
-    [AllowAnonymous, HttpPost("login")]
-    public async Task<IActionResult> Login(LoginRequest request)
+    [AllowAnonymous, HttpPost("login"), HttpPost("~/api/account/login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        var token = await authService.Login(request.Username, request.Password, jwtService);
-        if (token == null) return Unauthorized();
-        return Ok(new LoginResponse(token));
+        if (string.IsNullOrWhiteSpace(request.AccountNumber))
+            request.AccountNumber = request.Username;
+        if (string.IsNullOrWhiteSpace(request.AccountNumber))
+            return BadRequest("Enter an account number.");
+
+        if (!authService.IsConfigured)
+            return Problem(statusCode: 503, title: "Database connection is not configured.");
+
+        var result = await authService.LoginAsync(request);
+        if (result == null)
+        {
+            return Unauthorized(new LoginResponse
+            {
+                Success = false,
+                Message = "Invalid account number or password"
+            });
+        }
+
+        return Ok(result);
     }
 
     [Authorize, HttpPost("logout")]

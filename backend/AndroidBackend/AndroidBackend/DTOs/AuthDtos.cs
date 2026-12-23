@@ -2,15 +2,19 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AndroidBackend.DTOs;
 
+// Authors: Owen and Ryan
 public sealed class LoginRequest {
-    [Required]
     [MaxLength(20)]
     public string AccountNumber { get; set; } = string.Empty;
+
+    [MaxLength(20)]
+    public string Username { get; set; } = string.Empty;
 
     [Required]
     public string Password { get; set; } = string.Empty;
 }
 public sealed class LoginResponse {
+    public string Token { get; set; } = string.Empty;
     public bool Success { get; set; }
 
     public string Message { get; set; } = string.Empty;

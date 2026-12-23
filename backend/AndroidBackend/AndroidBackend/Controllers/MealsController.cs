@@ -1,13 +1,16 @@
+using AndroidBackend.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using WellnessRetrieveAPI.Data;
-using WellnessRetrieveAPI.Models;
-using WellnessRetrieveAPI.DTOs;
+using AndroidBackend.Data;
+using AndroidBackend.Models;
+using AndroidBackend.DTOs;
 
-namespace WellnessRetrieveAPI.Controllers
+namespace AndroidBackend.Controllers
 {
+    // Author: f11620196-cell
     [Route("api/[controller]")]
     [ApiController]
+    [ResponseCache(NoStore = true)]
     public class MealsController : ControllerBase
     {
         private readonly WellnessDbContext _context;
@@ -16,16 +19,12 @@ namespace WellnessRetrieveAPI.Controllers
         {
             _context = context;
         }
-        // GET: api/meals?profileId=1
+        // GET: api/meals
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MealDto>>> GetMeals(
-            [FromQuery] int profileId)
+        public async Task<ActionResult<IEnumerable<MealDto>>> GetMeals()
         {
-            if (profileId <= 0)
-            {
-                return BadRequest("Invalid ProfileId.");
-            }
-
+            if (!_context.IsConfigured) return Problem(statusCode: 503, title: "Database connection is not configured.");
+            var profileId = User.ProfileId();
             var meals = await _context.Meals
                 .Where(m => m.ProfileId == profileId)
                 .OrderByDescending(m => m.Date)
@@ -41,11 +40,12 @@ namespace WellnessRetrieveAPI.Controllers
 
             return Ok(meals);
         }
-        // GET: api/meals/1?profileId=1
+        // GET: api/meals/1
         [HttpGet("{id:int}")]
-        public async Task<ActionResult<Meal>> GetMeal(
-            int id, [FromQuery] int profileId)
+        public async Task<ActionResult<Meal>> GetMeal(int id)
         {
+            if (!_context.IsConfigured) return Problem(statusCode: 503, title: "Database connection is not configured.");
+            var profileId = User.ProfileId();
             var meal = await _context.Meals
                 .FirstOrDefaultAsync(m =>
                     m.Id == id &&

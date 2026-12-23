@@ -1,13 +1,16 @@
 using AndroidBackend.Data;
+using AndroidBackend.Models;
 using AndroidBackend.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace AndroidBackend.Services;
 
 // Author: Jia
-public sealed class UpdateService(UpdateDbContext db)
+public sealed class UpdateService(WellnessDbContext db)
 {
-    private IQueryable<UpdateRecord> OwnedRecord(int id, int profileId) =>
+    public bool IsConfigured => db.IsConfigured;
+
+    private IQueryable<WellnessRecord> OwnedRecord(int id, int profileId) =>
         db.Records.Where(r => r.Id == id && r.ProfileId == profileId && !r.Deleted);
 
     public Task<int> UpdateSleepAsync(int id, int profileId, UpdateSleepRequest data, CancellationToken ct) =>

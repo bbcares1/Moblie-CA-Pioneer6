@@ -16,7 +16,8 @@ def check(port, method, path, expected, token=None, data=None):
     body = json.dumps(data) if data else None
     connection = HTTPConnection("127.0.0.1", port, timeout=10)
     try:
-        connection.request(method, "/api/auth/" + path, body, headers)
+        url = path if path.startswith("/") else "/api/auth/" + path
+        connection.request(method, url, body, headers)
         response = connection.getresponse()
         raw = response.read()
         if response.status != expected:
@@ -51,6 +52,16 @@ def run_tests(port, passwords, expiry):
     admin = login("admin")
     check(port, "GET", "admin", 200, admin)
     print("PASS  Student 403, student still signed in, admin 200")
+
+    account = check(port, "POST", "/api/account/login", 200,
+                    data={"accountNumber": "student1", "password": passwords["student1"]})
+    if not account["success"] or account["userId"] != 1:
+        raise AssertionError("Account login contract changed")
+    for route in ("/api/records/sleep", "/api/records/exercise", "/api/meals"):
+        check(port, "GET", route, 401)
+        check(port, "GET", route, 503, account["token"])
+    check(port, "POST", "logout", 204, account["token"])
+    print("PASS  Android login route and explicit no-database responses")
 
     other = login("student2")
     if check(port, "GET", "me", 200, other)["profileId"] != 2:

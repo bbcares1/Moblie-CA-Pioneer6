@@ -1,8 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AndroidBackend.Models
 {
+    // Author: Owen
     [Table("users")]
     public class User
     {

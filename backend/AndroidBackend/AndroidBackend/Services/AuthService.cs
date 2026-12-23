@@ -6,17 +6,26 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AndroidBackend.Services;
 
+// Authors: Owen and Ryan
 public class AuthService
 {
     private readonly WellnessDbContext _context;
     private readonly IPasswordHasher<User> _passwordHasher;
 
+    private readonly DemoAccounts? _demo;
+    private readonly JwtService _jwtService;
+    public bool IsConfigured => _demo != null || _context.IsConfigured;
+
     public AuthService(
         WellnessDbContext context,
-        IPasswordHasher<User> passwordHasher)
+        IPasswordHasher<User> passwordHasher,
+        JwtService jwtService,
+        DemoAccounts? demo = null)
     {
         _context = context;
         _passwordHasher = passwordHasher;
+        _jwtService = jwtService;
+        _demo = demo;
     }
 
     public async Task<LoginResponse?> LoginAsync(LoginRequest request)
@@ -24,9 +33,9 @@ public class AuthService
         // Normalize account number
         var accountNumber = request.AccountNumber.Trim().ToUpperInvariant();
 
-        // Find user from MySQL
-        var user = await _context.Users
-            .FirstOrDefaultAsync(u => u.AccountNumber == accountNumber);
+        var user = _demo == null
+            ? await _context.Users.FirstOrDefaultAsync(u => u.AccountNumber == accountNumber)
+            : _demo.Find(accountNumber);
 
         // Check whether user exists
         if (user == null)
@@ -46,10 +55,12 @@ public class AuthService
             return null;
         }
 
-        // Return login information
+        var role = _demo != null && user.AccountNumber == "admin" ? "ADMIN" : "USER";
+        var token = await _jwtService.GenerateToken(user.UserId, user.AccountNumber, role);
         return new LoginResponse
         {
             Success = true,
+            Token = token,
             Message = "Login successful",
             UserId = user.UserId,
             AccountNumber = user.AccountNumber
