@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dashboard_graph"
+    app:startDestination="@id/home">
+
+    <!-- Replace the history sheet so Back returns directly to the dashboard. -->
+    <action
+        android:id="@+id/editTodayFromHistory"
+        app:destination="@id/logRecordSheet"
+        app:popUpTo="@id/home" />
+
+    <fragment
+        android:id="@+id/home"
+        android:name="com.example.androidapp.dashboard.DashboardFragment"
+        android:label="@string/home"
+        tools:layout="@layout/fragment_dashboard" />
+
+    <dialog
+        android:id="@+id/records"
+        android:name="com.example.androidapp.dashboard.RecordsFragment"
+        android:label="@string/records"
+        tools:layout="@layout/sheet_history" />
+
+    <dialog
+        android:id="@+id/meals"
+        android:name="com.example.androidapp.dashboard.MealsFragment"
+        android:label="@string/meals"
+        tools:layout="@layout/sheet_history" />
+
+    <dialog
+        android:id="@+id/profile"
+        android:name="com.example.androidapp.dashboard.ProfileFragment"
+        android:label="@string/profile"
+        tools:layout="@layout/sheet_editor" />
+
+    <dialog
+        android:id="@+id/logRecordSheet"
+        android:name="com.example.androidapp.dashboard.LogRecordFragment"
+        android:label="@string/log_record"
+        tools:layout="@layout/sheet_editor" />
+</navigation>

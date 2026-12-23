@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/contentScroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/page_margin">
+
+        <include android:id="@+id/profileCard" layout="@layout/card_profile" />
+
+        <include android:id="@+id/sleepCard" layout="@layout/card_metric" />
+
+        <include android:id="@+id/exerciseCard" layout="@layout/card_metric" />
+
+        <include android:id="@+id/nutritionCard" layout="@layout/card_metric" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/logRecord"
+            style="@style/ActionButton"
+            android:text="@string/log_record"
+            app:icon="@drawable/ic_plus"
+            app:iconGravity="textStart"
+            app:iconSize="22dp" />
+    </LinearLayout>
+</ScrollView>
