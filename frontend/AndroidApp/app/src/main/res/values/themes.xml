@@ -1,5 +1,17 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
     <style name="Theme.AndroidApp" parent="Theme.AppCompat.Light.NoActionBar" />
+</resources>
+    <style name="Theme.AndroidApp" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/secondary_text</item>
+        <item name="colorSecondaryContainer">@color/selected_tab</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
 </resources>

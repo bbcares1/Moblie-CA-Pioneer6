@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout style="@style/SheetContent">
+        <TextView android:id="@+id/title" style="@style/SheetTitle" />
+        <TextView android:id="@+id/subtitle" style="@style/SheetSubtitle" />
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="?android:attr/listDivider"
+            android:showDividers="middle" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/editToday"
+            style="@style/ActionButton"
+            android:text="@string/edit_today" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
