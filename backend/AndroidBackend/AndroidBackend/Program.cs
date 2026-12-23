@@ -2,6 +2,8 @@ using AndroidBackend.Data;
 using AndroidBackend.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using AndroidBackend.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +26,11 @@ builder.Services.AddHttpClient("OpenRouter", client =>
 builder.Services.AddHttpClient("FastAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["AI:FastApiUrl"]!));
 
+
+builder.Services.AddScoped<
+    IPasswordHasher<User>,
+    PasswordHasher<User>
+>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<ProfileService>();
@@ -61,3 +68,5 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+

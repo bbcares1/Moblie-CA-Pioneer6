@@ -9,6 +9,11 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.androidapp.databinding.ActivityLoginBinding
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import com.example.androidapp.Login.LoginRepository
+import com.example.androidapp.model.LoginRequest
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
 
@@ -16,7 +21,8 @@ class LoginActivity : AppCompatActivity() {
 
     private var isPasswordVisible = false
 
-    private var status: Boolean = true
+
+    private lateinit var loginRepo : LoginRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,6 +31,8 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
+
+        loginRepo = LoginRepository()
 
         initComponent()
 
@@ -40,7 +48,7 @@ class LoginActivity : AppCompatActivity() {
     private fun initComponent(){
         binding.btnLogin.setOnClickListener {
                 login()
-            setLoading(status)
+
         }
 
         binding.btnshow.setOnClickListener {
@@ -57,6 +65,13 @@ class LoginActivity : AppCompatActivity() {
             binding.textError.text = "Please enter account number and password"
         }else{
             binding.textError.visibility = View.GONE
+
+            val request = LoginRequest(
+                accountNumber = account,
+                password = password
+            )
+
+            performLogin(request)
 
         }
     }
@@ -92,6 +107,58 @@ class LoginActivity : AppCompatActivity() {
 
         binding.progressBarLogin.visibility = if(isloading) View.VISIBLE else View.GONE
 
+    }
+
+    private fun performLogin(request: LoginRequest){
+
+        lifecycleScope.launch {
+
+            setLoading(true)
+
+            try {
+
+                val response = loginRepo.login(request)
+
+                if(response.isSuccessful){
+
+                    val result = response.body()
+
+                    if(result != null && result.success){
+
+                        binding.textError.visibility = View.GONE
+
+                        // Login successful
+                        Log.d("LOGIN", "Login successful")
+                        Log.d("LOGIN", "User ID: ${result.userId}")
+                        Log.d("LOGIN", "Account: ${result.accountNumber}")
+
+                    }else{
+
+                        binding.textError.visibility = View.VISIBLE
+                        binding.textError.text =
+                            result?.message ?: "Login failed"
+                    }
+
+                }else{
+
+                    binding.textError.visibility = View.VISIBLE
+                    binding.textError.text =
+                        "Invalid account number or password"
+                }
+
+            }catch(e: Exception){
+
+                binding.textError.visibility = View.VISIBLE
+                binding.textError.text =
+                    "Unable to connect to server"
+
+                Log.e("LOGIN", "Login error", e)
+
+            }finally{
+
+                setLoading(false)
+            }
+        }
     }
 
 }
