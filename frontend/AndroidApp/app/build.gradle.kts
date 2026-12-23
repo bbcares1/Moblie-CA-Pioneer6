@@ -2,6 +2,14 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// Keep generated Java and resources out of OneDrive's synced file placeholders.
+val localData = providers.environmentVariable("LOCALAPPDATA").orNull
+val synced = rootDir.toPath().any { it.toString().startsWith("OneDrive", ignoreCase = true) }
+if (synced && localData != null) {
+    val checkout = rootDir.absolutePath.hashCode().toUInt().toString(16)
+    layout.buildDirectory.set(file("$localData/Pioneer6/$checkout/app"))
+}
+
 android {
     namespace = "com.example.androidapp"
     compileSdk {

@@ -14,7 +14,9 @@ The first screen asks for an account number. After sign-in, Home shows today's s
 
 The debug API URL is `http://127.0.0.1:5288/` through ADB reverse. The release variant reads the Gradle property `wellnessApiUrl` and requires an accessible HTTPS server with a trailing slash. Its loopback default is a placeholder. Keep local SDK paths and credentials out of Git.
 
-**Troubleshooting** If Gradle mentions `jlink.exe`, select a full JDK under Gradle settings and set `JAVA_HOME` for command-line builds. A VS Code extension's embedded runtime may lack JDK tools. If Windows reports read-only generated files, pause sync for that build or use a local checkout outside OneDrive. A 503 on history in the no-database demo is expected.
+**Troubleshooting** If Gradle mentions `jlink.exe`, select a full JDK under Gradle settings and set `JAVA_HOME` for command-line builds. A VS Code extension's embedded runtime may lack JDK tools. A 503 on history in the no-database demo is expected.
+
+**Build output** On Windows, Gradle writes generated files for OneDrive checkouts to `%LOCALAPPDATA%\Pioneer6\<checkout-id>\app`. This avoids file locks and unreadable synced placeholders. Other checkouts use `app/build`. After pulling the change, sync Gradle in Android Studio. The commands under [Verify a change](#verify-a-change) locate the current APKs.
 
 ## Navigation and screen ownership
 
@@ -145,12 +147,14 @@ Run these commands from `frontend/AndroidApp` on Windows.
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:compileReleaseKotlin :app:lintDebug
 .\gradlew.bat :app:assembleDebugAndroidTest
+$out = (.\gradlew.bat -q :app:properties --property buildDir | Select-String '^buildDir: ').Line -replace '^buildDir: ', ''
+adb install -r "$out/outputs/apk/debug/app-debug.apk"
 ```
 
-Install the debug APK, sign in to the local test API, then install the test APK **without clearing app data**. The dashboard tests require a signed-in session. Select your serial when several devices are connected.
+Open the installed app, sign in to the local test API, then use the same terminal to install the test APK **without clearing app data**. The dashboard tests require a signed-in session. Select your serial when several devices are connected.
 
 ```powershell
-adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb install -r "$out/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
 adb shell am instrument -w com.example.androidapp.test/androidx.test.runner.AndroidJUnitRunner
 ```
 

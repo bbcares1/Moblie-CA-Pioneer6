@@ -116,6 +116,7 @@ The eight sections below are areas of responsibility. Names credit commits, not 
 | F/Data/WellnessDbContext, B/Data/UpdateDbContext and account context | One B/Data/WellnessDbContext. Reused Users, Records and Meals. Preserved the account migration chain, added IntegrateWellnessRecords, retained database/jwt.sql. The old independent InitialCreate remains in Git history. |
 | Date mapping and identifiers | EF now converts DateOnly for the MySQL provider. The integrated migration restores UserId auto-increment. No existing group DB was upgraded. |
 | AndroidManifest.xml, Gradle and libraries | Login launches the app. Main, Account and Update are internal. Reconciled navigation, Material, Retrofit, test libraries, View Binding and API URL. Removed Compose dependencies and the daemon selector that chose an incomplete JRE. Use a full JDK. |
+| OneDrive build failures | Synced generated files occasionally stopped Gradle from reading BuildConfig.java. For Windows OneDrive checkouts, app/build.gradle.kts sets a local output directory per checkout. See [build instructions](FRONTEND.md#verify-a-change). |
 | Overlapping design resources | Retained dashboard styles and both device sizes, merged history and account strings, and set a blue palette. Shared strings, form validation and edit results remain in their feature files. |
 | Git ignores and local configuration | Merged ignore rules. No personal connection strings, local SDK files, database files or compiled apps belong in the shared baseline. |
 
@@ -146,12 +147,14 @@ Pull request heads checked through Git refs were #1 5f7b677, #2 ee3052e, #3 fdf7
 | 2e7e755 | Consolidated API, authentication, MySQL model, migration and demo modes. |
 | 8cf87cd | Connected the Android flows, session handling, theme and Android tests. |
 | fa13d17 | Aligned credits with contributor history and cleaned Gradle formatting. |
+| 21deb51 | Added frontend, backend and eight feature handovers with run and test instructions. |
 
 ### Test evidence
 
 - Restored and built the .NET solution. A fresh local MySQL 8.0.46 test instance ran the account migrations, integration migration and JWT table script. Confirmed auto-increment, created two isolated test accounts and verified independent ownership.
 - Checked both sign-in routes, invalid credentials, missing or expired JWTs, USER and ADMIN checks, logout, no-database responses, two sessions and two accounts. GET list/detail checks excluded other owners and deleted records. Each category passed 400, 401, 404 and successful read/update cases.
 - Synced Android Studio. Built debug and test APKs, compiled release Kotlin, passed 11 JVM tests and 7 instrumentation tests. Lint finished with 0 errors and 15 warnings covering dependency versions, plural suggestions and numeric formatting.
+- After changing the Windows build directory, two consecutive runs of the debug APK, test APK, JVM tests, release Kotlin and lint tasks succeeded. Both APK paths were verified. The device tests below ran before this output-only change.
 - In a Pixel 9 emulator, signed in and edited three test entries. Confirmed 7 hours, 42 minutes and 640 kcal in history, on Home and directly in MySQL. Checked filters, Back, session restoration, profile, a 403, logout and a cold restart. Also checked a 360 × 640 dp viewport.
 - The local Python environment imported the FastAPI application and exposed no business routes. The pinned Python environment, a physical phone, deployment and actual model calls were not verified.
 
