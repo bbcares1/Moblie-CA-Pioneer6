@@ -182,6 +182,13 @@
 
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tvUpdateStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="#9B1C1C"
+            android:visibility="gone" />
         <Button
             android:id="@+id/btnSave"
             android:layout_width="match_parent"

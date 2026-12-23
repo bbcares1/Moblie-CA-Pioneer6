@@ -1,17 +1,20 @@
 package com.example.androidapp
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import com.example.androidapp.model.UpdateRecordDto
+import com.example.androidapp.repository.UpdateRepository
+import com.example.androidapp.repository.UpdateResult
+import kotlinx.coroutines.launch
 import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import com.example.androidapp.databinding.ActivityUpdateBinding
 import java.time.LocalDate
 
-/**
- * Author: Jia
- * Update wellness records
- */
+// Author: Jia
 class UpdateActivity : ComponentActivity() {
 
     private lateinit var binding: ActivityUpdateBinding
@@ -163,93 +166,97 @@ class UpdateActivity : ComponentActivity() {
     }
 
     private fun validateAndUpdate() {
-
+        binding.tvUpdateStatus.visibility = View.GONE
         val date = binding.etDate.text.toString().trim()
-
         if (recordId <= 0) {
-            Toast.makeText(
-                this,
-                "Invalid record ID",
-                Toast.LENGTH_SHORT
-            ).show()
+            showStatus("Invalid record ID.")
             return
         }
-
         if (runCatching { LocalDate.parse(date) }.isFailure) {
             binding.etDate.error = "Please select a valid date"
             return
         }
 
-        when (recordType) {
-
+        val data = when (recordType) {
             "sleep" -> {
-
-                val hours = binding.etSleepHours.text
-                    .toString().toDoubleOrNull()
-
-                if (hours == null || !hours.isFinite()
-                    || hours < 0 || hours > 24) {
-
-                    binding.etSleepHours.error =
-                        "Enter a value between 0 and 24"
-
+                val hours = binding.etSleepHours.text.toString().toDoubleOrNull()
+                if (hours == null || !hours.isFinite() || hours !in 0.0..24.0) {
+                    binding.etSleepHours.error = "Enter a value between 0 and 24"
                     return
                 }
+                UpdateRecordDto.Sleep(date, hours)
             }
-
             "exercise" -> {
-
-                val activity = binding.etActivity.text
-                    .toString().trim()
-
-                val minutes = binding.etExerciseMinutes.text
-                    .toString().toIntOrNull()
-
-                if (activity.isEmpty()) {
-                    binding.etActivity.error =
-                        "Please enter an activity"
-
+                val activity = binding.etActivity.text.toString().trim()
+                val minutes = binding.etExerciseMinutes.text.toString().toIntOrNull()
+                if (activity.isBlank()) {
+                    binding.etActivity.error = "Please enter an activity"
                     return
                 }
-
                 if (minutes == null || minutes <= 0) {
-                    binding.etExerciseMinutes.error =
-                        "Enter a valid duration"
-
+                    binding.etExerciseMinutes.error = "Enter a valid duration"
                     return
                 }
+                UpdateRecordDto.Exercise(date, activity, minutes)
             }
-
             "nutrition" -> {
-
-                val name = binding.etFoodName.text
-                    .toString().trim()
-
-                val calories = binding.etCalories.text
-                    .toString().toIntOrNull()
-
-                if (name.isEmpty()) {
-                    binding.etFoodName.error =
-                        "Please enter a food name"
-
+                val name = binding.etFoodName.text.toString().trim()
+                val calories = binding.etCalories.text.toString().toIntOrNull()
+                if (name.isBlank()) {
+                    binding.etFoodName.error = "Please enter a food name"
                     return
                 }
-
                 if (calories == null || calories < 0) {
-                    binding.etCalories.error =
-                        "Enter valid calories"
-
+                    binding.etCalories.error = "Enter valid calories"
                     return
                 }
+                UpdateRecordDto.Meal(date, name, calories)
             }
-
             else -> return
         }
 
-        Toast.makeText(
-            this,
-            "Validation passed. API not connected yet.",
-            Toast.LENGTH_SHORT
-        ).show()
+        val repository = UpdateRepository.current
+        if (repository == null) {
+            showStatus("Update service is not configured. Changes were not saved.")
+            return
+        }
+
+        lifecycleScope.launch {
+            setSaving(true)
+            try {
+                when (repository.save(recordId, data)) {
+                    UpdateResult.SAVED -> {
+                        setResult(RESULT_OK, Intent().apply {
+                            putExtra("recordId", recordId)
+                            putExtra("recordType", recordType)
+                        })
+                        Toast.makeText(applicationContext, "Changes saved.", Toast.LENGTH_SHORT).show()
+                        finish()
+                    }
+                    UpdateResult.INVALID -> showStatus("Check the date and values.")
+                    UpdateResult.SIGN_IN -> showStatus("Please sign in again.")
+                    UpdateResult.FORBIDDEN -> showStatus("You cannot edit this record.")
+                    UpdateResult.NOT_FOUND -> showStatus("Record unavailable. Refresh the list.")
+                    UpdateResult.CONFLICT -> showStatus("This record changed. Refresh the list.")
+                    UpdateResult.NETWORK_ERROR -> showStatus("Could not confirm the update. Check your connection and refresh.")
+                    UpdateResult.SERVER_ERROR -> showStatus("The server did not confirm the update.")
+                }
+            } finally {
+                setSaving(false)
+            }
+        }
+    }
+
+    private fun setSaving(saving: Boolean) {
+        with(binding) {
+            listOf(btnSave, btnCancel, etDate, etSleepHours, etActivity,
+                etExerciseMinutes, etFoodName, etCalories).forEach { it.isEnabled = !saving }
+            btnSave.text = if (saving) "Saving..." else "Save Changes"
+        }
+    }
+
+    private fun showStatus(message: String) {
+        binding.tvUpdateStatus.text = message
+        binding.tvUpdateStatus.visibility = View.VISIBLE
     }
 }
