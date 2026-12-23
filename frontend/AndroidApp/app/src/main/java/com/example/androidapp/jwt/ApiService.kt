@@ -1,21 +1,14 @@
 package com.example.androidapp.jwt
 
-import com.example.androidapp.BuildConfig
+import com.example.androidapp.api.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import retrofit2.Response
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 
 interface ApiService {  // Author: Ryan
-    @POST("api/auth/login")
-    suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
-
     @GET("api/auth/me")
     suspend fun getProfile(@Header("Authorization") authorization: String): Response<Profile>
 
@@ -26,15 +19,7 @@ interface ApiService {  // Author: Ryan
     suspend fun logout(@Header("Authorization") authorization: String): Response<Unit>
 }
 
-fun createApiService(baseUrl: String = BuildConfig.API_URL): ApiService {
-    val client = OkHttpClient.Builder().followRedirects(false).build()
-    return Retrofit.Builder()
-        .baseUrl(baseUrl)
-        .client(client)
-        .addConverterFactory(GsonConverterFactory.create())
-        .build()
-        .create(ApiService::class.java)
-}
+fun createApiService(): ApiService = RetrofitClient.retrofit.create(ApiService::class.java)
 
 suspend fun <T> authorizedCall(
     storage: JwtSession,

@@ -1,25 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Default colors -->
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
 
     <!-- Dashboard colors -->
-    <color name="primary">#08776E</color>
+    <color name="primary">#1565C0</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="page">#F5F8FA</color>
+    <color name="page">#F5F9FF</color>
     <color name="surface">#FFFFFF</color>
-    <color name="ink">#182D45</color>
-    <color name="secondary_text">#587083</color>
-    <color name="outline">#E0E8ED</color>
-    <color name="selected_tab">#DFF1ED</color>
-    <color name="sleep">#7061DE</color>
-    <color name="exercise">#16986D</color>
-    <color name="nutrition">#EC8B32</color>
-    <color name="profile_label">#D4F4EF</color>
+    <color name="ink">#172B4D</color>
+    <color name="secondary_text">#52657A</color>
+    <color name="outline">#D7E3F4</color>
+    <color name="selected_tab">#E3F2FD</color>
+    <color name="sleep">#4959B3</color>
+    <color name="exercise">#087365</color>
+    <color name="nutrition">#AC580E</color>
+    <color name="profile_label">#E3F2FD</color>
+    <color name="dark_blue">#0D47A1</color>
+    <color name="secondary_blue">#1976D2</color>
+    <color name="success">#2E7D32</color>
+    <color name="error">#C62828</color>
 </resources>

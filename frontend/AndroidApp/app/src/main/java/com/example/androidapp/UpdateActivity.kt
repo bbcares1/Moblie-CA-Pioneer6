@@ -3,19 +3,31 @@ package com.example.androidapp
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.androidapp.api.RetrofitClient
+import com.example.androidapp.api.UpdateApiService
+import com.example.androidapp.databinding.ActivityUpdateBinding
+import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.model.UpdateRecordDto
 import com.example.androidapp.repository.UpdateRepository
 import com.example.androidapp.repository.UpdateResult
-import kotlinx.coroutines.launch
-import android.view.View
-import android.widget.Toast
-import androidx.activity.ComponentActivity
-import com.example.androidapp.databinding.ActivityUpdateBinding
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 // Author: Jia
-class UpdateActivity : ComponentActivity() {
+class UpdateActivity : AppCompatActivity() {
+
+    private val repository by lazy {
+        UpdateRepository(
+            RetrofitClient.retrofit.create(UpdateApiService::class.java),
+            TokenStorage(this)
+        )
+    }
 
     private lateinit var binding: ActivityUpdateBinding
 
@@ -27,6 +39,11 @@ class UpdateActivity : ComponentActivity() {
 
         binding = ActivityUpdateBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val edges = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(edges.left, edges.top, edges.right, edges.bottom)
+            insets
+        }
 
         recordId = intent.getIntExtra("recordId", -1)
         recordType = intent.getStringExtra("recordType")
@@ -60,24 +77,24 @@ class UpdateActivity : ComponentActivity() {
         when (recordType) {
 
             "sleep" -> {
-                binding.tvTitle.text = "Edit Sleep Record"
+                binding.tvTitle.setText(R.string.record_sleep_title)
                 binding.layoutSleep.visibility = View.VISIBLE
             }
 
             "exercise" -> {
-                binding.tvTitle.text = "Edit Exercise Record"
+                binding.tvTitle.setText(R.string.record_exercise_title)
                 binding.layoutExercise.visibility = View.VISIBLE
             }
 
             "nutrition" -> {
-                binding.tvTitle.text = "Edit Nutrition Record"
+                binding.tvTitle.setText(R.string.record_nutrition_title)
                 binding.layoutNutrition.visibility = View.VISIBLE
             }
 
             else -> {
                 Toast.makeText(
                     this,
-                    "Invalid record type",
+                    R.string.record_invalid,
                     Toast.LENGTH_SHORT
                 ).show()
 
@@ -169,19 +186,19 @@ class UpdateActivity : ComponentActivity() {
         binding.tvUpdateStatus.visibility = View.GONE
         val date = binding.etDate.text.toString().trim()
         if (recordId <= 0) {
-            showStatus("Invalid record ID.")
+            showStatus(R.string.record_id_error)
             return
         }
         if (runCatching { LocalDate.parse(date) }.isFailure) {
-            binding.etDate.error = "Please select a valid date"
+            binding.etDate.error = getString(R.string.record_date_error)
             return
         }
 
         val data = when (recordType) {
             "sleep" -> {
-                val hours = binding.etSleepHours.text.toString().toDoubleOrNull()
+                val hours = binding.etSleepHours.text.toString().replace(',', '.').toDoubleOrNull()
                 if (hours == null || !hours.isFinite() || hours !in 0.0..24.0) {
-                    binding.etSleepHours.error = "Enter a value between 0 and 24"
+                    binding.etSleepHours.error = getString(R.string.record_sleep_error)
                     return
                 }
                 UpdateRecordDto.Sleep(date, hours)
@@ -190,11 +207,11 @@ class UpdateActivity : ComponentActivity() {
                 val activity = binding.etActivity.text.toString().trim()
                 val minutes = binding.etExerciseMinutes.text.toString().toIntOrNull()
                 if (activity.isBlank()) {
-                    binding.etActivity.error = "Please enter an activity"
+                    binding.etActivity.error = getString(R.string.record_activity_error)
                     return
                 }
                 if (minutes == null || minutes <= 0) {
-                    binding.etExerciseMinutes.error = "Enter a valid duration"
+                    binding.etExerciseMinutes.error = getString(R.string.record_duration_error)
                     return
                 }
                 UpdateRecordDto.Exercise(date, activity, minutes)
@@ -203,22 +220,16 @@ class UpdateActivity : ComponentActivity() {
                 val name = binding.etFoodName.text.toString().trim()
                 val calories = binding.etCalories.text.toString().toIntOrNull()
                 if (name.isBlank()) {
-                    binding.etFoodName.error = "Please enter a food name"
+                    binding.etFoodName.error = getString(R.string.record_food_error)
                     return
                 }
                 if (calories == null || calories < 0) {
-                    binding.etCalories.error = "Enter valid calories"
+                    binding.etCalories.error = getString(R.string.record_calorie_error)
                     return
                 }
                 UpdateRecordDto.Meal(date, name, calories)
             }
             else -> return
-        }
-
-        val repository = UpdateRepository.current
-        if (repository == null) {
-            showStatus("Update service is not configured. Changes were not saved.")
-            return
         }
 
         lifecycleScope.launch {
@@ -230,16 +241,17 @@ class UpdateActivity : ComponentActivity() {
                             putExtra("recordId", recordId)
                             putExtra("recordType", recordType)
                         })
-                        Toast.makeText(applicationContext, "Changes saved.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(applicationContext, R.string.record_saved, Toast.LENGTH_SHORT).show()
                         finish()
                     }
-                    UpdateResult.INVALID -> showStatus("Check the date and values.")
-                    UpdateResult.SIGN_IN -> showStatus("Please sign in again.")
-                    UpdateResult.FORBIDDEN -> showStatus("You cannot edit this record.")
-                    UpdateResult.NOT_FOUND -> showStatus("Record unavailable. Refresh the list.")
-                    UpdateResult.CONFLICT -> showStatus("This record changed. Refresh the list.")
-                    UpdateResult.NETWORK_ERROR -> showStatus("Could not confirm the update. Check your connection and refresh.")
-                    UpdateResult.SERVER_ERROR -> showStatus("The server did not confirm the update.")
+                    UpdateResult.INVALID -> showStatus(R.string.record_check)
+                    UpdateResult.SIGN_IN -> returnToLogin(R.string.jwt_expired)
+                    UpdateResult.UNAVAILABLE -> showStatus(R.string.records_unavailable)
+                    UpdateResult.FORBIDDEN -> showStatus(R.string.record_forbidden)
+                    UpdateResult.NOT_FOUND -> showStatus(R.string.record_not_found)
+                    UpdateResult.CONFLICT -> showStatus(R.string.record_conflict)
+                    UpdateResult.NETWORK_ERROR -> showStatus(R.string.record_connection_error)
+                    UpdateResult.SERVER_ERROR -> showStatus(R.string.record_server_error)
                 }
             } finally {
                 setSaving(false)
@@ -251,12 +263,12 @@ class UpdateActivity : ComponentActivity() {
         with(binding) {
             listOf(btnSave, btnCancel, etDate, etSleepHours, etActivity,
                 etExerciseMinutes, etFoodName, etCalories).forEach { it.isEnabled = !saving }
-            btnSave.text = if (saving) "Saving..." else "Save Changes"
+            btnSave.setText(if (saving) R.string.record_saving else R.string.record_save)
         }
     }
 
-    private fun showStatus(message: String) {
-        binding.tvUpdateStatus.text = message
+    private fun showStatus(message: Int) {
+        binding.tvUpdateStatus.setText(message)
         binding.tvUpdateStatus.visibility = View.VISIBLE
     }
 }

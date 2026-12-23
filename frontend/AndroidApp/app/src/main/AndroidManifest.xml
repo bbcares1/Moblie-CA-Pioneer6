@@ -3,8 +3,6 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <uses-permission android:name="android.permission.INTERNET" />
-
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -26,7 +24,6 @@
         <activity
             android:name=".AccountActivity"
             android:exported="false"
-            android:theme="@style/Theme.WellnessJwt"
             android:windowSoftInputMode="adjustResize" />
 
         <activity

@@ -9,9 +9,9 @@ import android.view.inputmethod.EditorInfo
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.androidapp.databinding.ActivityLoginBinding
-import com.example.androidapp.jwt.LoginRequest
+import com.example.androidapp.model.LoginRequest
 import com.example.androidapp.jwt.TokenStorage
-import com.example.androidapp.jwt.createApiService
+import com.example.androidapp.Login.LoginRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -21,7 +21,7 @@ import java.io.IOException
 class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
     private lateinit var binding: ActivityLoginBinding
     private lateinit var storage: TokenStorage
-    private val api = createApiService()
+    private val loginRepo = LoginRepository()
     private var isPasswordVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,15 +55,19 @@ class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
             return
         }
 
+        performLogin(LoginRequest(accountNumber = account, password = password))
+    }
+
+    private fun performLogin(request: LoginRequest) {
         binding.textError.visibility = View.GONE
         setLoading(true)
         lifecycleScope.launch {
             try {
-                val response = api.login(LoginRequest(account, password))
+                val response = loginRepo.login(request)
                 val token = response.body()?.token
                 when {
                     response.code() == 401 -> showError(R.string.jwt_invalid_login)
-                    !response.isSuccessful || token.isNullOrBlank() -> showError(R.string.jwt_login_error)
+                    !response.isSuccessful || response.body()?.success != true || token.isNullOrBlank() -> showError(R.string.jwt_login_error)
                     else -> {
                         withContext(Dispatchers.IO) { storage.saveToken(token) }
                         binding.editTextPassword.text.clear()

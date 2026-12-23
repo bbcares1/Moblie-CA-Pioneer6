@@ -1,17 +1,30 @@
 package com.example.androidapp.repository
 
 import com.example.androidapp.api.RetrofitClient
+import com.example.androidapp.api.WellnessApiService
+import com.example.androidapp.jwt.JwtSession
+import com.example.androidapp.jwt.authorizedCall
+import java.io.IOException
+import retrofit2.HttpException
+import retrofit2.Response
 
-class WellnessRepository {
+// Authors: f11620196-cell
+class SessionExpiredException : IOException()
 
-    private val apiService = RetrofitClient.apiService
+// Author: f11620196-cell
+class WellnessRepository(
+    private val storage: JwtSession,
+    private val apiService: WellnessApiService = RetrofitClient.retrofit.create(WellnessApiService::class.java)
+) {
+    suspend fun getSleepRecords() = retrieve(apiService::getSleepRecords)
 
-    suspend fun getSleepRecords(profileId: Int) =
-        apiService.getSleepRecords(profileId)
+    suspend fun getExerciseRecords() = retrieve(apiService::getExerciseRecords)
 
-    suspend fun getExerciseRecords(profileId: Int) =
-        apiService.getExerciseRecords(profileId)
+    suspend fun getMeals() = retrieve(apiService::getMeals)
 
-    suspend fun getMeals(profileId: Int) =
-        apiService.getMeals(profileId)
+    private suspend fun <T> retrieve(request: suspend (String) -> Response<List<T>>): List<T> {
+        val response = authorizedCall(storage, request) ?: throw SessionExpiredException()
+        if (!response.isSuccessful) throw HttpException(response)
+        return response.body() ?: throw IOException("Missing record list")
+    }
 }

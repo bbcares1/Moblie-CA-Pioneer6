@@ -11,12 +11,12 @@
     <string name="metric_value">%1$s %2$s</string>
     <string name="metric_goal">Goal · %1$s %2$s</string>
     <string name="percentage">%1$d%%</string>
-    <string name="log_record">Log record</string>
+    <string name="log_record">Preview daily totals</string>
     <string name="home">Home</string>
     <string name="records">Records</string>
     <string name="meals">Meals</string>
     <string name="profile">Profile</string>
-    <string name="your_profile">Your profile</string>
+    <string name="your_profile">Profile for this session</string>
     <string name="first_name">First name</string>
     <string name="height_cm">Height (cm)</string>
     <string name="weight_kg">Weight (kg)</string>
@@ -24,13 +24,10 @@
     <string name="sleep_hours">Sleep (hours)</string>
     <string name="exercise_minutes">Exercise (minutes)</string>
     <string name="nutrition_kcal">Nutrition (kcal)</string>
-    <string name="record_hint">Update today’s totals for this session.</string>
-    <string name="save_profile">Save profile</string>
-    <string name="save_record">Save record</string>
-    <string name="calorie_totals">Daily calorie totals</string>
-    <string name="sleep_and_exercise">Sleep and exercise</string>
-    <string name="record_summary">%1$s h  ·  %2$d min</string>
-    <string name="edit_today">Edit today’s record</string>
+    <string name="record_hint">Preview only. Changes here do not update your saved records.</string>
+    <string name="save_profile">Apply for this session</string>
+    <string name="save_record">Apply preview</string>
+    <string name="edit_today">Preview daily totals</string>
     <string name="invalid_range">Enter a value from %1$s to %2$s</string>
     <string name="name_required">Enter a name</string>
     <string name="loading_records">Loading records…</string>
@@ -39,21 +36,18 @@
     <string name="from_date">From date</string>
     <string name="to_date">To date</string>
     <string name="sleep_keyword">Sleep</string>
-    <string name="nutrition_history">Nutrition history</string>
-    <string name="sleep_exercise_history">Sleep and Exercise history</string>
-    <string name="unable_to_load_records">Unable to load records: %1$s</string>
     <!-- History -->
     <string name="no_records_found">No records found</string>
     <string name="sleep_label">Sleep</string>
     <string name="exercise_label">Exercise</string>
     <!-- Units -->
-    <string name="hours_unit">%1$s hours</string>
-    <string name="minutes_unit">%1$d minutes</string>
+    <string name="hours_unit">%1$s h</string>
+    <string name="minutes_unit">%1$d min</string>
     <string name="kcal_unit">%1$d kcal</string>
     <!-- Sleep Goal -->
-    <string name="daily_sleep_summary">Daily Sleep: %1$s / %2$s hours\nGoal achieved: %3$d%%</string>
+    <string name="daily_sleep_summary">Daily Sleep: %1$s / %2$s h\nGoal achieved: %3$d%%</string>
     <!-- Exercise Goal -->
-    <string name="daily_exercise_summary">Daily Exercise: %1$d / %2$d minutes\nGoal achieved: %3$d%%</string>
+    <string name="daily_exercise_summary">Daily Exercise: %1$d / %2$d min\nGoal achieved: %3$d%%</string>
     <!-- Nutrition Goal -->
     <string name="daily_total">Daily Total: %1$d kcal</string>
     <string name="daily_goal">Daily Goal: %1$d kcal</string>
@@ -62,4 +56,10 @@
     <string name="goal_exceeded">Goal exceeded: %1$d%%</string>
     <string name="remaining_calories">Remaining: %1$d kcal</string>
     <string name="exceeded_calories">Exceeded by: %1$d kcal</string>
+    <string name="today_saved">Today · Tap a card for history</string>
+    <string name="preview_only">Preview only · Refresh to reset</string>
+    <string name="no_store">Demo · No record database connected</string>
+    <string name="today_failed">Could not load today’s records</string>
+    <string name="unset">—</string>
+    <string name="refresh_today">Refresh</string>
 </resources>

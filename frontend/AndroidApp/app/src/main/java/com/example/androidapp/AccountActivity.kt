@@ -1,6 +1,7 @@
 package com.example.androidapp
 
 import android.app.AlertDialog
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -52,6 +53,7 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
                 binding.expiryText.text = profile.expiresAt
                 binding.profilePanel.visibility = View.VISIBLE
                 binding.statusText.setText(R.string.jwt_verified)
+                binding.statusText.setTextColor(getColor(R.color.success))
             } else handleError(response.code())
         }
     }
@@ -68,7 +70,7 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
     private fun logout() {
         request(R.string.jwt_logging_out, api::logout, signingOut = true) { response ->
             if (response.isSuccessful) {
-                returnToLogin(R.string.jwt_logged_out, clear = true)
+                endSession(R.string.jwt_logged_out)
             } else offerLocalLogout()
         }
     }
@@ -81,6 +83,7 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
     ) {
         if (!binding.reloadButton.isEnabled) return
         setButtonsEnabled(false)
+        binding.statusText.setTextColor(getColor(R.color.ink))
         binding.statusText.setText(status)
         lifecycleScope.launch {
             try {
@@ -113,7 +116,7 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
         AlertDialog.Builder(this)
             .setMessage(R.string.jwt_local_warning)
             .setNegativeButton(R.string.jwt_cancel, null)
-            .setPositiveButton(R.string.jwt_local_logout) { _, _ -> returnToLogin(R.string.jwt_local_done, clear = true) }
+            .setPositiveButton(R.string.jwt_local_logout) { _, _ -> endSession(R.string.jwt_local_done) }
             .show()
     }
 
@@ -123,12 +126,17 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
         binding.logoutButton.isEnabled = enabled
     }
 
-    private fun returnToLogin(message: Int, clear: Boolean = false) {
-        if (clear) tokenStorage.clearSession()
-        Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
-        val intent = Intent(this, LoginActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
-        startActivity(intent)
-        finish()
+    private fun endSession(message: Int) {
+        tokenStorage.clearSession()
+        returnToLogin(message)
     }
+}
+
+fun Activity.returnToLogin(message: Int) {
+    if (isFinishing) return
+    Toast.makeText(applicationContext, message, Toast.LENGTH_LONG).show()
+    val intent = Intent(this, LoginActivity::class.java)
+    intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+    startActivity(intent)
+    finish()
 }

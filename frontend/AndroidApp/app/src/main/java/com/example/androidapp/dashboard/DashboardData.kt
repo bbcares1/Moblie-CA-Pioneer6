@@ -7,32 +7,24 @@ import com.example.androidapp.R
 import java.io.Serializable
 import java.util.Locale
 
+// Authors: bbcares1 and Ryan
 internal data class DailyTotals(
     val sleepHours: Double,
     val exerciseMinutes: Int,
     val calories: Int
 ) : Serializable
 
+// Authors: bbcares1 and Ryan
 internal data class Profile(
-    val name: String = "Alex",
-    val heightCm: Double = 175.0,
-    val weightKg: Double = 68.0,
+    val name: String = "",
+    val heightCm: Double = 0.0,
+    val weightKg: Double = 0.0,
     val goals: DailyTotals = DailyTotals(8.0, 30, 2000)
 ) : Serializable {
-    val bmi get() = weightKg / (heightCm / 100) / (heightCm / 100)
+    val bmi get() = if (heightCm > 0) weightKg / (heightCm / 100) / (heightCm / 100) else 0.0
 }
 
-// Sample daily totals, oldest first. The final entry is editable during this session.
-internal val sampleWeek = listOf(
-    DailyTotals(6.5, 25, 1850),
-    DailyTotals(8.0, 45, 2150),
-    DailyTotals(7.0, 20, 1720),
-    DailyTotals(8.5, 60, 1940),
-    DailyTotals(6.0, 15, 2080),
-    DailyTotals(8.0, 35, 1870),
-    DailyTotals(7.5, 42, 1450)
-)
-
+// Authors: bbcares1 and Ryan
 internal enum class Metric(
     @get:StringRes val title: Int,
     val unit: String,

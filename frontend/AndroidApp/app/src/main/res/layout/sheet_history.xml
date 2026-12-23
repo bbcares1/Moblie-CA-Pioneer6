@@ -14,53 +14,67 @@
             android:id="@+id/subtitle"
             style="@style/SheetSubtitle" />
 
-        <!-- Search records -->
-        <EditText
-            android:id="@+id/searchInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Search records..."
-            android:singleLine="true"
-            android:inputType="text"
-            android:padding="12dp" />
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/InputLayout"
+            android:hint="@string/record_search">
 
-        <!-- Date filters -->
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/searchInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:imeOptions="actionDone"
+                android:inputType="text" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_marginTop="@dimen/gap"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/startDate"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="From date" />
+                android:paddingHorizontal="4dp"
+                android:text="@string/from_date" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/endDate"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="To date" />
-
+                android:layout_marginStart="@dimen/gap"
+                android:paddingHorizontal="4dp"
+                android:text="@string/to_date" />
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/clearFilters"
-            style="@style/ActionButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Clear filters" />
+            android:orientation="horizontal">
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/clearFilters"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/record_clear" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/sortOrder"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Newest First"
-            style="@style/ActionButton" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sortOrder"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingHorizontal="4dp"
+                android:text="@string/newest_first" />
+        </LinearLayout>
 
         <!-- History records -->
         <LinearLayout

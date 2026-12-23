@@ -1,6 +1,7 @@
 package com.example.androidapp
 
 import com.example.androidapp.api.UpdateApiService
+import com.example.androidapp.jwt.JwtSession
 import com.example.androidapp.model.UpdateRecordDto
 import com.example.androidapp.repository.UpdateRepository
 import com.example.androidapp.repository.UpdateResult
@@ -30,7 +31,11 @@ class UpdateRepositoryTest {
             .baseUrl(server.url("/"))
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-        repository = UpdateRepository(retrofit.create(UpdateApiService::class.java)) { token }
+        val storage = object : JwtSession {
+            override fun readToken() = token
+            override fun clearSession() { token = "" }
+        }
+        repository = UpdateRepository(retrofit.create(UpdateApiService::class.java), storage)
     }
 
     @After
@@ -68,10 +73,13 @@ class UpdateRepositoryTest {
     fun handlesRejectedUpdates() = runBlocking {
         val cases = mapOf(400 to UpdateResult.INVALID, 401 to UpdateResult.SIGN_IN,
             403 to UpdateResult.FORBIDDEN, 404 to UpdateResult.NOT_FOUND,
-            409 to UpdateResult.CONFLICT, 500 to UpdateResult.SERVER_ERROR)
+            409 to UpdateResult.CONFLICT, 500 to UpdateResult.SERVER_ERROR,
+            503 to UpdateResult.UNAVAILABLE)
         for ((status, expected) in cases) {
+            token = "test-only"
             server.enqueue(MockResponse().setResponseCode(status))
             assertEquals(expected, repository.save(12, UpdateRecordDto.Sleep(date, 8.0)))
+            assertEquals(if (status == 401) "" else "test-only", token)
         }
     }
 }

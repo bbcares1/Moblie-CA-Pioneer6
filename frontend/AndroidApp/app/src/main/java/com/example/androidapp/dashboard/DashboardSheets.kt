@@ -14,13 +14,16 @@ import com.example.androidapp.model.Meal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
+// History: f11620196-cell, profile and daily editor: bbcares1
 // Retrieve Sleep and Exercise records
 internal fun SheetHistoryBinding.bindRecordHistory(
     records: List<WellnessRecord>,
     sleepGoal: Double,
     exerciseGoal: Int,
-    newestFirst: Boolean = true
+    newestFirst: Boolean = true,
+    onEdit: (WellnessRecord) -> Unit
 ) {
     val context = root.context
 
@@ -28,9 +31,6 @@ internal fun SheetHistoryBinding.bindRecordHistory(
         "EEE, d MMM yyyy",
         Locale.ENGLISH
     )
-
-    title.setText(R.string.records)
-    subtitle.setText(R.string.sleep_and_exercise)
 
     rows.removeAllViews()
 
@@ -90,6 +90,7 @@ internal fun SheetHistoryBinding.bindRecordHistory(
                 true
             )
 
+            row.root.setOnClickListener { onEdit(record) }
             if (record.sleepHours != null) {
 
                 row.details.setText(R.string.sleep_label)
@@ -139,7 +140,7 @@ internal fun SheetHistoryBinding.bindRecordHistory(
                     R.string.daily_sleep_summary,
                     dailySleep.display(),
                     sleepGoal.display(),
-                    sleepProgress.toInt()
+                    sleepProgress.roundToInt()
                 )
 
                 textSize = 14f
@@ -169,7 +170,7 @@ internal fun SheetHistoryBinding.bindRecordHistory(
                     R.string.daily_exercise_summary,
                     dailyExercise,
                     exerciseGoal,
-                    exerciseProgress.toInt()
+                    exerciseProgress.roundToInt()
                 )
 
                 textSize = 14f
@@ -191,7 +192,8 @@ internal fun SheetHistoryBinding.bindMealHistory(
     meals: List<Meal>,
     dailyGoal: Int,
     newestFirst: Boolean = true,
-    showDailyTotal: Boolean = true
+    showDailyTotal: Boolean = true,
+    onEdit: (Meal) -> Unit
 ) {
     val context = root.context
 
@@ -199,9 +201,6 @@ internal fun SheetHistoryBinding.bindMealHistory(
         "EEE, d MMM yyyy",
         Locale.ENGLISH
     )
-
-    title.setText(R.string.meals)
-    subtitle.setText(R.string.calorie_totals)
 
     rows.removeAllViews()
 
@@ -264,6 +263,7 @@ internal fun SheetHistoryBinding.bindMealHistory(
                 true
             )
 
+            row.root.setOnClickListener { onEdit(meal) }
             row.details.text = meal.name
 
             row.details.setTextColor(
@@ -275,7 +275,7 @@ internal fun SheetHistoryBinding.bindMealHistory(
                 meal.calories
             )
 
-            row.date.text = ""
+            row.date.isVisible = false
         }
 
         // Display daily total and goal
@@ -310,7 +310,7 @@ internal fun SheetHistoryBinding.bindMealHistory(
 
                 val percentage = (
                         dailyTotal.toDouble() / dailyGoal * 100
-                        ).toInt()
+                        ).roundToInt()
 
                 val statusText = TextView(context).apply {
 
@@ -402,8 +402,8 @@ internal fun SheetEditorBinding.bindEditor(
         save.setText(R.string.save_profile)
 
         firstName.setText(profile.name)
-        heightCm.setText(profile.heightCm.display())
-        weightKg.setText(profile.weightKg.display())
+        heightCm.setText(profile.heightCm.takeIf { it > 0 }?.display())
+        weightKg.setText(profile.weightKg.takeIf { it > 0 }?.display())
     }
 
     val initial = if (editProfile) {

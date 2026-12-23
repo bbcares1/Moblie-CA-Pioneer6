@@ -13,24 +13,31 @@ import kotlin.math.roundToInt
 internal fun CardProfileBinding.bindProfile(profile: Profile) {
     val context = root.context
     val pattern = if (context.resources.configuration.screenWidthDp < 370) "EEE, d MMM" else "EEEE, d MMMM"
-    avatar.clipToOutline = true
-    greeting.text = context.getString(R.string.greeting, profile.name)
     date.text = LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH))
-    heightValue.text = context.getString(R.string.metric_value, profile.heightCm.display(), "cm")
-    weightValue.text = context.getString(R.string.metric_value, profile.weightKg.display(), "kg")
-    bmiValue.text = profile.bmi.display()
+    avatar.clipToOutline = true
+    greeting.text = if (profile.name.isBlank()) context.getString(R.string.app_name)
+        else context.getString(R.string.greeting, profile.name)
+    if (profile.heightCm <= 0 || profile.weightKg <= 0) {
+        heightValue.setText(R.string.unset)
+        weightValue.setText(R.string.unset)
+        bmiValue.setText(R.string.unset)
+    } else {
+        heightValue.text = context.getString(R.string.metric_value, profile.heightCm.display(), "cm")
+        weightValue.text = context.getString(R.string.metric_value, profile.weightKg.display(), "kg")
+        bmiValue.text = profile.bmi.display()
+    }
 }
 
-internal fun CardMetricBinding.bindMetric(metric: Metric, totals: DailyTotals, goals: DailyTotals) {
+internal fun CardMetricBinding.bindMetric(metric: Metric, totals: DailyTotals?, goals: DailyTotals) {
     val context = root.context
-    val value = metric.value(totals)
+    val value = totals?.let(metric::value) ?: 0.0
     val target = metric.value(goals)
     val progress = value / target
     val color = context.getColor(metric.color)
     val tint = ColorUtils.blendARGB(context.getColor(R.color.surface), color, 0.14f)
 
     title.setText(metric.title)
-    amount.text = value.display()
+    amount.text = if (totals == null) context.getString(R.string.unset) else value.display()
     unit.text = metric.unit
     goal.text = context.getString(R.string.metric_goal, target.display(), metric.unit)
     icon.setImageResource(metric.icon)
@@ -41,5 +48,5 @@ internal fun CardMetricBinding.bindMetric(metric: Metric, totals: DailyTotals, g
     ring.setIndicatorColor(color)
     ring.trackColor = tint
     ring.progress = (progress.coerceAtMost(1.0) * ring.max).roundToInt()
-    percentage.text = context.getString(R.string.percentage, (progress * 100).roundToInt())
+    percentage.text = if (totals == null) "" else context.getString(R.string.percentage, (progress * 100).roundToInt())
 }

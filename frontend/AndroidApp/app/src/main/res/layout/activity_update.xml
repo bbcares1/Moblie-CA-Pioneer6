@@ -2,56 +2,46 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7FA"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Edit Wellness Record"
+            android:text="@string/record_title"
             android:textSize="26sp"
             android:textStyle="bold"
-            android:textColor="#1F2937"
-            android:layout_marginTop="24dp"
+            android:textColor="@color/ink"
+            android:layout_marginTop="12dp"
             android:layout_marginBottom="8dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Update your wellness information below."
+            android:text="@string/record_note"
             android:textSize="15sp"
-            android:textColor="#64748B"
-            android:layout_marginBottom="24dp" />
+            android:textColor="@color/secondary_text"
+            android:layout_marginBottom="12dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Date"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#1F2937" />
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/InputLayout"
+            android:hint="@string/record_date">
 
-        <EditText
-            android:id="@+id/etDate"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="20dp"
-            android:background="#FFFFFF"
-            android:padding="12dp"
-            android:hint="Select date"
-            android:textColor="#1F2937"
-            android:textColorHint="#64748B"
-            android:focusable="false"
-            android:clickable="true"
-            android:inputType="none" />
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:focusable="false"
+                android:clickable="true"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
             android:id="@+id/layoutSleep"
@@ -59,26 +49,17 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Sleep Hours"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#1F2937" />
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/InputLayout"
+                android:hint="@string/sleep_hours">
 
-            <EditText
-                android:id="@+id/etSleepHours"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="20dp"
-                android:background="#FFFFFF"
-                android:padding="12dp"
-                android:hint="Enter sleep hours"
-                android:textColor="#1F2937"
-                android:textColorHint="#64748B"
-                android:inputType="numberDecimal" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSleepHours"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:inputType="numberDecimal" />
+            </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
 
@@ -88,47 +69,29 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Exercise Activity"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#1F2937" />
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/InputLayout"
+                android:hint="@string/record_activity">
 
-            <EditText
-                android:id="@+id/etActivity"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="20dp"
-                android:background="#FFFFFF"
-                android:padding="12dp"
-                android:hint="Enter exercise activity"
-                android:textColor="#1F2937"
-                android:textColorHint="#64748B"
-                android:inputType="textCapWords" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etActivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:inputType="textCapWords" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Duration (Minutes)"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#1F2937" />
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/InputLayout"
+                android:hint="@string/record_duration">
 
-            <EditText
-                android:id="@+id/etExerciseMinutes"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="20dp"
-                android:background="#FFFFFF"
-                android:padding="12dp"
-                android:hint="Enter duration in minutes"
-                android:textColor="#1F2937"
-                android:textColorHint="#64748B"
-                android:inputType="number" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etExerciseMinutes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
 
@@ -138,47 +101,29 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Food Name"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#1F2937" />
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/InputLayout"
+                android:hint="@string/record_food">
 
-            <EditText
-                android:id="@+id/etFoodName"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="20dp"
-                android:background="#FFFFFF"
-                android:padding="12dp"
-                android:hint="Enter food name"
-                android:textColor="#1F2937"
-                android:textColorHint="#64748B"
-                android:inputType="textCapWords" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etFoodName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:inputType="textCapWords" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Calories (kcal)"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#1F2937" />
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/InputLayout"
+                android:hint="@string/record_kcal">
 
-            <EditText
-                android:id="@+id/etCalories"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="20dp"
-                android:background="#FFFFFF"
-                android:padding="12dp"
-                android:hint="Enter calories"
-                android:textColor="#1F2937"
-                android:textColorHint="#64748B"
-                android:inputType="number" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCalories"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
 
@@ -187,31 +132,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityLiveRegion="polite"
-            android:textColor="#9B1C1C"
+            android:textColor="@color/error"
             android:visibility="gone" />
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSave"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            style="@style/ActionButton"
             android:layout_marginTop="16dp"
-            android:text="Save Changes"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#0F766E" />
+            android:text="@string/record_save" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCancel"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
             android:layout_marginBottom="24dp"
-            android:text="Cancel"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            android:textColor="#334155"
-            android:backgroundTint="#E2E8F0" />
-
+            android:text="@string/record_cancel" />
     </LinearLayout>
-
 </ScrollView>
