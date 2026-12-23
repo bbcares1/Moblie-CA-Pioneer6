@@ -7,7 +7,7 @@ import com.example.androidapp.R
 import java.io.Serializable
 import java.util.Locale
 
-// Authors: bbcares1 and Ryan
+// Author: bbcares1
 internal data class DailyTotals(
     val sleepHours: Double,
     val exerciseMinutes: Int,
@@ -24,7 +24,7 @@ internal data class Profile(
     val bmi get() = if (heightCm > 0) weightKg / (heightCm / 100) / (heightCm / 100) else 0.0
 }
 
-// Authors: bbcares1 and Ryan
+// Author: bbcares1
 internal enum class Metric(
     @get:StringRes val title: Int,
     val unit: String,

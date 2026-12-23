@@ -1,6 +1,6 @@
 package com.example.androidapp.model
 
-// Authors: yxhzg and Ryan
+// Author: yxhzg
 data class LoginRequest(
     val accountNumber: String,
     val password: String

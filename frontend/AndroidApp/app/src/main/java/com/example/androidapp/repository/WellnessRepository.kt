@@ -8,7 +8,7 @@ import java.io.IOException
 import retrofit2.HttpException
 import retrofit2.Response
 
-// Authors: f11620196-cell
+// Session handling for the integrated JWT and retrieval flows.
 class SessionExpiredException : IOException()
 
 // Author: f11620196-cell

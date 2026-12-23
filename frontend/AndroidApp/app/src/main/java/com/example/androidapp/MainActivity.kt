@@ -13,7 +13,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.example.androidapp.dashboard.DashboardFragment
 import com.example.androidapp.databinding.ActivityMainBinding
 
-// Authors: bbcares1 and Ryan
+// Author: bbcares1
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

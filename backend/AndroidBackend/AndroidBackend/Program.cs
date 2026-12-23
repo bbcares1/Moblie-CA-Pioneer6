@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System.Security.Cryptography;
 
-var builder = WebApplication.CreateBuilder(args);  // Author: Ryan
+var builder = WebApplication.CreateBuilder(args);  // Contributors: bbcares1, Owen, Jia and Ryan
 builder.Services.AddControllersWithViews();
 
 var port = builder.Configuration.GetValue<int?>("JWT_DEMO_PORT");

@@ -13,6 +13,8 @@ public sealed class LoginRequest {
     [Required]
     public string Password { get; set; } = string.Empty;
 }
+
+// Authors: Owen and Ryan
 public sealed class LoginResponse {
     public string Token { get; set; } = string.Empty;
     public bool Success { get; set; }
@@ -23,6 +25,8 @@ public sealed class LoginResponse {
 
     public string AccountNumber { get; set; } = string.Empty;
 }
+
+// Reserved DTOs from the bbcares1 scaffold.
 public sealed class LogoutRequest { }
 public sealed class RefreshTokenRequest { }
 public sealed class RefreshTokenResponse { }
