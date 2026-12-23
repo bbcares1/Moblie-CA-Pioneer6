@@ -1,10 +1,10 @@
 # Team handover · dv
 
-**Temporary document.** Remove it and the links in README.md and OVERVIEW.md once all eight owners can locate and test their work. Update the overview file count at that point. [Android conventions](FRONTEND.md) and [backend contracts](BACKEND.md) stay in the repository.
+**Temporary document.** Remove it and its links in README.md, OVERVIEW.md and CA_CHECKLIST.md once all eight owners can locate and test their work. Update the overview file count at that point. [Android conventions](FRONTEND.md) and [backend contracts](BACKEND.md) stay in the repository.
 
 ## Find your branch
 
-[Project overview](OVERVIEW.md) · [Feature file map](#where-to-look) · [How to continue safely](#continue-safely-after-dv-is-published)
+[Remaining CA work by developer](CA_CHECKLIST.md) · [Project overview](OVERVIEW.md) · [Feature file map](#where-to-look) · [How to continue safely](#continue-from-the-published-dv-branch)
 
 All eight team branches are listed individually below. The names identify published work. The team still needs to confirm the new category assignments. A branch with no changes can still contain all the starter files.
 
@@ -189,7 +189,8 @@ Keep unpublished work on its current branch. Commit intended files there and sha
 
 | Branch at inspection | Tip | Where the work went |
 |---|---|---|
-| dv, feature/dashboard | 05268ac | Shared base. See 5, 6 and 9. |
+| feature/dashboard | 05268ac | Original dv base. See 5, 6 and 9. |
+| dv | f7638a1 | Published integration baseline used for the [CA checklist](CA_CHECKLIST.md). |
 | main | 4ee24ad | Already includes the dashboard merge. Included through the account ancestry. No direct changes to main. |
 | owen | ee3052e | Superseded by the account branch below. See 1. |
 | Owen_loginAndSignup | 147fef8 | Includes 711016f and ee3052e. Account form, API and migrations in 1 and 9. |
@@ -217,6 +218,7 @@ Pull request heads checked through Git refs were #1 5f7b677, #2 ee3052e, #3 fdf7
 | 21deb51 | Added frontend, backend and eight feature handovers with run and test instructions. |
 | da32f81 | Kept Android build output outside Windows OneDrive sync. |
 | c20b923 | Replaced the Windows launcher with the Android launch profile and separate VS Code tasks for the API and device. |
+| f7638a1 | Published the integrated source with its project overview and eight branch handovers. |
 
 ### Test evidence
 
@@ -247,7 +249,7 @@ git log --oneline dv..origin/feature/delete_junie
 - [ ] Agree on chatbot contracts, agent approval flow and the final demo scenarios.
 - [ ] Track eight CA capabilities separately from coding ownership. CRUD counts once per operation across all categories.
 
-## Continue safely after dv is published
+## Continue from the published dv branch
 
 Run `git status` first. Keep unpublished work on your own branch. Commit selected files there or stash including untracked files if appropriate. Do not use reset or overwrite local work. Fetch, then start a new branch from the published baseline.
 
@@ -256,4 +258,4 @@ git fetch origin
 git switch -c my-feature-next origin/dv
 ```
 
-Use a unique name. If you already have unpublished commits, inspect `git log --oneline origin/dv..your-existing-branch` before deciding which to carry over. Cherry-pick only the specific unpublished commits needed on your new branch. If using a stash, inspect it first and apply it on the intended branch. Verify your files and tests before deleting any stash. Ask for review through a pull request into dv. Until the integrated dv is published, origin/dv still points to the earlier dashboard base.
+Use a unique name. If you already have unpublished commits, inspect `git log --oneline origin/dv..your-existing-branch` before deciding which to carry over. Cherry-pick only the specific unpublished commits needed on your new branch. If using a stash, inspect it first and apply it on the intended branch. Verify your files and tests before deleting any stash. Ask for review through a pull request into dv. The integrated baseline was published at `f7638a1`. Fetch before branching to include subsequent team changes.

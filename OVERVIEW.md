@@ -1,6 +1,6 @@
 # Pioneer6 · Project overview
 
-**Start here** · [Run locally](README.md#run-locally) · [My branch](INTEGRATION_HANDOVER.md#find-your-branch) · [Android guide](FRONTEND.md) · [API and MySQL](BACKEND.md)
+**Start here** · [CA checklist by developer](CA_CHECKLIST.md) · [Run locally](README.md#run-locally) · [My branch](INTEGRATION_HANDOVER.md#find-your-branch) · [Android guide](FRONTEND.md) · [API and MySQL](BACKEND.md)
 
 ## At a glance
 
@@ -140,7 +140,7 @@ Moblie-CA-Pioneer6/
 
 [Android](#android) · [Backend](#backend) · [Database](#database) · [Tests](#tests) · [Scaffolds](#scaffolds) · [Supporting files](#supporting-files) · [Assets](#assets-and-generated-files)
 
-**245 tracked files** · Select a filename to open its source. Arrows summarise control flow. For XML, settings and bundled assets, the description explains what consumes the file. File names are relative to each linked directory. The last sections group supporting files to keep the application paths easy to scan.
+**246 tracked files** · Select a filename to open its source. Arrows summarise control flow. For XML, settings and bundled assets, the description explains what consumes the file. File names are relative to each linked directory. The last sections group supporting files to keep the application paths easy to scan.
 
 ## Android
 
@@ -363,6 +363,7 @@ Folder · [backend/AndroidBackend/AndroidBackend](backend/AndroidBackend/Android
 | [OVERVIEW.md](OVERVIEW.md) | Trace a feature from the UI to stored data and find a file. |
 | [FRONTEND.md](FRONTEND.md) | Set up a device and follow the XML, View Binding and test conventions. |
 | [BACKEND.md](BACKEND.md) | Configure MySQL, inspect payloads and run API checks. |
+| [CA_CHECKLIST.md](CA_CHECKLIST.md) | Track the eight CA features, developer tasks, demo checks and submission. |
 | [INTEGRATION_HANDOVER.md](INTEGRATION_HANDOVER.md) | Find each of the eight team branches, moved code, credits and remaining decisions. |
 | [.vscode/tasks.json](.vscode/tasks.json) | Run Android backend starts dotnet. Connect Android device forwards port 5288 on one device. |
 | [.gitignore](.gitignore) | Exclude credentials, local SDK paths, generated output and other machine-specific files. |

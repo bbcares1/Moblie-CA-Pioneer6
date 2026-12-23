@@ -2,7 +2,7 @@
 
 **SA4108 · dv integration baseline** — One Kotlin/XML Android app, one ASP.NET Core 10 API and one MySQL schema. The FastAPI folder is a scaffold.
 
-**[Project overview and file guide](OVERVIEW.md)** · **[Find my branch and handover](INTEGRATION_HANDOVER.md#find-your-branch)**
+**[CA checklist by developer](CA_CHECKLIST.md)** · **[Project overview and file guide](OVERVIEW.md)** · **[Find my branch and handover](INTEGRATION_HANDOVER.md#find-your-branch)**
 
 ## Run locally
 
