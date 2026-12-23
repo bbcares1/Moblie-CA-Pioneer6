@@ -16,8 +16,8 @@ interface JwtSession {  // Author: Ryan
     fun clearSession()
 }
 
-class TokenStorage(context: Context, demo: Boolean = false) : JwtSession {  // Author: Ryan
-    private val storeName = if (demo) "android_jwt_demo" else "android_jwt_session"
+class TokenStorage(context: Context) : JwtSession {  // Author: Ryan
+    private val storeName = "android_jwt_session"
     private val preferences = context.getSharedPreferences(storeName, Context.MODE_PRIVATE)
 
     fun saveToken(token: String) {

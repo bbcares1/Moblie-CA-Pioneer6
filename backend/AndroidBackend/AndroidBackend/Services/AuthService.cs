@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using System.Security.Cryptography;
-using AndroidBackend.Services;
 
-namespace JwtDemo;
+namespace AndroidBackend.Services;
 
 public class AuthService  // Author: Ryan
 {
@@ -11,8 +10,10 @@ public class AuthService  // Author: Ryan
     private readonly Dictionary<int, string> passwords = new();
     private readonly PasswordHasher<Profile> hasher = new();
 
-    public AuthService()
+    public AuthService(bool useTestAccounts)
     {
+        if (!useTestAccounts) return;
+
         Console.WriteLine("Local test accounts (new passwords each run)");
         AddProfile(new Profile(1, "student1", "USER"));
         AddProfile(new Profile(2, "student2", "USER"));

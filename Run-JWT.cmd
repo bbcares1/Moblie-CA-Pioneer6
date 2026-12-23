@@ -13,15 +13,15 @@ if defined ANDROID_HOME set "ADB=%ANDROID_HOME%\platform-tools\adb.exe"
 if not exist "%ADB%" set "ADB=adb.exe"
 "%ADB%" reverse tcp:5288 tcp:5288
 if errorlevel 1 (
-    echo No single Android device connected. You can still use the browser.
+    echo No single Android device connected.
     echo After connecting one device, run adb reverse tcp:5288 tcp:5288.
 ) else (
-    echo Android link ready. In Android Studio run app, then tap Open JWT demo.
+    echo Android link ready. In Android Studio run app.
 )
 
-echo Open http://127.0.0.1:5288/ to check access in a browser.
+set "DOTNET_ENVIRONMENT=Development"
 echo The passwords appear below after the build. Press Ctrl+C to stop.
 set "JWT_DEMO_PORT=5288"
 set "ASPNETCORE_ENVIRONMENT=Development"
-dotnet run --project "backend\AndroidBackend\JwtDemo\JwtDemo.csproj" --no-launch-profile
+dotnet run --project "backend\AndroidBackend\AndroidBackend\AndroidBackend.csproj" --no-launch-profile
 if errorlevel 1 pause

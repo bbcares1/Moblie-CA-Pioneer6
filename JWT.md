@@ -1,68 +1,29 @@
-# JWT access control · Pioneer6
+# Test the Android sign-in flow
 
-**Ryan · SA4108** · Kotlin with XML and View Binding · ASP.NET Core 10 · MySQL
+1. Start one emulator or connect one phone with USB debugging enabled.
+2. Run `Run-JWT.cmd` from the repository root on Windows. It needs the .NET 10 SDK and Android SDK platform tools. Leave the terminal open. It connects port 5288 through ADB and starts the team API.
+3. In Android Studio open **frontend/AndroidApp**, sync Gradle and run **app** using the debug build.
+4. Sign in as **student1** with the eight-digit password printed beside that name in the terminal. Each server start replaces the demo passwords and signing key.
+5. The protected profile should show **200**. Tap **Check admin access** for **403**, then **Refresh profile** for **200**. Reopen the app to check session restoration.
+6. Log out and sign in as **admin** with its own password. The admin check should return **200**. Log out and stop the server with Ctrl+C.
 
-You can test the whole JWT flow while the team builds login. The [demo server](backend/AndroidBackend/JwtDemo) compiles the same JWT source files as [AndroidBackend](backend/AndroidBackend/AndroidBackend). Only the demo creates temporary users. Its signing key and Android storage are separate from the team app.
+If the phone was connected after starting the server, run `adb reverse tcp:5288 tcp:5288`. For multiple devices use `adb -s SERIAL reverse tcp:5288 tcp:5288` for the selected device.
 
-## Run it on Windows
+## Trace the request
 
-1. Install the **.NET 10 SDK** and **Android Studio** with Android SDK 37 and Platform Tools. Use Android Studio’s bundled JDK. Let Gradle and NuGet download dependencies on the first run. Browser testing needs only .NET and a browser.
-2. Start one emulator, or connect an Android 11 or newer phone by USB and approve USB debugging. The demo uses a local connection to the PC.
-3. Open the repository root in VS Code. Choose **Terminal → Run Task → Run JWT demo**, or double-click [Run-JWT.cmd](Run-JWT.cmd). Leave its terminal open. Use the **eight-digit password beside the selected username**. Passwords change on restart.
-4. In Android Studio open [frontend/AndroidApp](frontend/AndroidApp), wait for sync and run **app** in **debug**. Tap **Open JWT demo**. Alternatively run the **JWT Demo** configuration to open sign-in directly.
-5. On the PC, open [the browser test page](http://127.0.0.1:5288/). The browser and phone each get their own session. Use only the generated accounts here.
-6. Stop the demo with **Ctrl+C**. Starting it again invalidates existing demo tokens.
+| Android | Request | ASP.NET Core |
+|---|---|---|
+| LoginActivity.login | POST /api/auth/login | LoginController calls AuthService to verify the password. JwtService signs a 30-minute HS256 token with the username in sub and the role in role. |
+| MainActivity.loadProfile | GET /api/auth/me | JwtAuthenticationFilter configures bearer validation. JwtController reads the verified claims. |
+| MainActivity.checkAdmin | GET /api/auth/admin | The server requires the ADMIN role. A 403 keeps the user signed in. |
+| MainActivity.logout | POST /api/auth/logout | JwtService removes this session by jti. Android clears its encrypted token. |
 
-If you connected the device after starting the server, restart the launcher or run `adb reverse tcp:5288 tcp:5288`. With several devices, run `adb devices` then `adb -s SERIAL reverse tcp:5288 tcp:5288`. For the default SDK location, ADB is in `%LOCALAPPDATA%\Android\Sdk\platform-tools`. Keep port 5288 free. The demo binds to the PC’s loopback address. Only debug builds allow HTTP to the two local test addresses.
+TokenStorage encrypts the token using Android Keystore. ApiService.kt sends `Authorization: Bearer <token>`. On 401 the app clears the rejected token and returns to sign-in. Offline logout clears only the phone. The server session may remain valid until expiry.
 
-## Prove the server enforces access
+## Team integration
 
-| Action | Expected result |
-| --- | --- |
-| Click **Without token** in the browser | `GET /api/auth/me` returns **401**. |
-| Sign in as `student1` | `POST /api/auth/login` returns a JWT. The protected profile shows **200**, ID 1 and role USER. |
-| Tap **Check admin access**, then **Refresh profile** | `GET /api/auth/admin` returns **403**. The same session still returns **200** for the profile. |
-| Close and reopen the Android demo | The app loads the encrypted session and checks it with the API again. |
-| Log out, then sign in as `admin` | The admin check now returns **200**. |
-| Use **Log out and verify** in the browser | `POST /api/auth/logout` returns **204**. A new request with that same token returns **401**. Other logins stay active. |
+The accounts in AuthService are temporary. They require Development with JWT_DEMO_PORT set, on loopback. Normal startup has no test accounts. When the shared login database is ready, replace the account lookup and password check with Owen’s implementation. Pass the verified ID, username and role to JwtService.GenerateToken. Never take the role from the phone.
 
-The token expires after 30 minutes. **401** clears an invalid Android session. **403** preserves a valid one. If the server is unreachable, the Android logout dialog lets you clear only the device. The server session may remain valid until expiry.
+The demo stores sessions in memory. Optional MySQL sessions require backend/AndroidBackend/database/jwt.sql and JWT_DEMO_MYSQL. That table stores sessions only. Use a separate test database. For deployment configure JWT_SECRET and JWT_MYSQL on the server and set the Android Gradle property wellnessApiUrl to its HTTPS URL ending in a slash.
 
-For repeatable API tests, run `python tests/check_jwt.py` from the root with Python 3.10+ and the .NET SDK. It starts two private instances, including one with three-second tokens. No Python packages are needed. For Android unit tests run `.\gradlew.bat :app:testDebugUnitTest` from `frontend\AndroidApp`.
-
-## What to keep when Owen’s login is ready
-
-| Component | Where it fits |
-| --- | --- |
-| [JwtService.cs](backend/AndroidBackend/AndroidBackend/Services/JwtService.cs) | `GenerateToken` signs the verified username, role, profile ID, session ID and times. `Logout` removes that session. |
-| [JwtAuthenticationFilter.cs](backend/AndroidBackend/AndroidBackend/Security/JwtAuthenticationFilter.cs) | `AddWellnessJwt` configures bearer validation, including signature, issuer, audience, lifetime and active session. [Program.cs](backend/AndroidBackend/AndroidBackend/Program.cs) authenticates before authorizing. |
-| [JwtController.cs](backend/AndroidBackend/AndroidBackend/Controllers/JwtController.cs) | Authenticated profile and an ADMIN permission check. The latter is a demonstration of role enforcement. |
-| [Android JWT package](frontend/AndroidApp/app/src/main/java/com/example/androidapp/jwt) | `Models.kt`, `ApiService.kt` and `TokenStorage.kt` supply Retrofit calls, the bearer header, 401 handling and Android Keystore-backed storage. |
-
-**Owen’s API.** Add the two routes to the team login controller. [LoginController.cs](backend/AndroidBackend/JwtDemo/LoginController.cs) shows the complete example. Inject `JwtService` from `AndroidBackend.Services`. Mark only the public login action `[AllowAnonymous]`. Accept `{"username":"…","password":"…"}`. After checking the password against the team database, use the ID, username and role from the verified database record. If there are no roles, use the server constant `"USER"`.
-
-```csharp
-// POST /api/auth/login, after successful verification
-var token = await jwtService.GenerateToken(profile.Id, profile.Username, profile.Role);
-return Ok(new { token });
-
-// POST /api/auth/logout, inside an [Authorize] action
-await jwtService.Logout(User);
-return NoContent();
-```
-
-**Owen’s Android screen.** Use `createApiService(teamHttpsUrl)` with the API root ending in `/`, and `TokenStorage(this)` in the activity. Save the returned raw token with `saveToken` after login. Call `authorizedCall(storage, api::getProfile)` from a coroutine. It supplies `Authorization: Bearer …` to the Retrofit method. A null result means sign-in is needed. Use `authorizedCall(storage, api::logout)` and clear the session on success. The [debug activities](frontend/AndroidApp/app/src/debug/java/com/example/androidapp/jwt) demonstrate these steps with their own local storage.
-
-**CRUD, chatbot and agent endpoints.** The fallback policy requires authentication. Inside each action import `AndroidBackend.Security` and get the owner with `User.ProfileId()`. Set that owner on inserts. Include it in every read, update and delete query, for example `WHERE id = @id AND profile_id = @owner`. A valid JWT alone cannot enforce who owns a record. Ignore client-supplied owner IDs and roles.
-
-**Demo-only code.** Keep [JwtDemo](backend/AndroidBackend/JwtDemo) separate from the group backend. The temporary login and protected screens live in `app/src/debug`. Remove the launcher shortcut from `MainActivity.kt` and `activity_main.xml` when replacing the starter. The release app excludes both demo activities.
-
-## Session database
-
-For the first run, the demo uses memory. To test MySQL, select a **separate demo database** and run [jwt.sql](backend/AndroidBackend/database/jwt.sql) once. Give the runtime account SELECT, INSERT and DELETE on `jwt_sessions`. Set `JWT_DEMO_MYSQL` to its MySQL connection string in the launcher environment or the JwtDemo project's .NET user secrets. Restart and look for `Session store: MySqlJwtSessions`. Only the session ID, profile ID and UTC expiry are stored in that table.
-
-For the team deployment, apply the same table script in the team database. Set **JWT_MYSQL** to the team connection string and **JWT_SECRET** to a strong random server-only value generated from at least 32 random bytes. Use HTTPS. Keep credentials and signing keys out of Git and the Android app. Development can use memory and a temporary key. Outside Development both settings are required. The API currently assumes a positive integer profile ID. Confirm the column type with Owen before connecting the real users.
-
-## Course references
-
-Adapted from YK’s `4 JWTDemo1.zip`, `5 secure-api.zip` and `6.Android-JWT.zip`. The Android code keeps XML, View Binding, explicit intents, Retrofit `Response<T>`, `@Header` and the three storage methods. The workshop’s Spring filter becomes ASP.NET Core bearer middleware. A protected profile replaces the sample products. Encrypted device storage and per-login revocation support the CA handoff.
+Run `python tests/check_jwt.py` from the repository root with Python 3.10+ for API checks. Run `gradlew.bat :app:testDebugUnitTest` in frontend/AndroidApp for client checks.

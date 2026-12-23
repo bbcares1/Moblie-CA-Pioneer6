@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using AndroidBackend.Services;
 
-namespace JwtDemo;
+namespace AndroidBackend.Controllers;
 
+[ResponseCache(NoStore = true)]
 [ApiController, Route("api/auth")]
 public class LoginController(AuthService authService, JwtService jwtService) : ControllerBase  // Author: Ryan
 {

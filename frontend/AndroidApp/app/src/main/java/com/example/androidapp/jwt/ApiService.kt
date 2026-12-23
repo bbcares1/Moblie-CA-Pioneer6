@@ -1,5 +1,6 @@
 package com.example.androidapp.jwt
 
+import com.example.androidapp.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -25,7 +26,7 @@ interface ApiService {  // Author: Ryan
     suspend fun logout(@Header("Authorization") authorization: String): Response<Unit>
 }
 
-fun createApiService(baseUrl: String): ApiService {
+fun createApiService(baseUrl: String = BuildConfig.API_URL): ApiService {
     val client = OkHttpClient.Builder().followRedirects(false).build()
     return Retrofit.Builder()
         .baseUrl(baseUrl)

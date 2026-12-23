@@ -1,4 +1,4 @@
-"""Ryan | Run against a private instance of JwtDemo using Python 3.10+ and .NET 10."""
+"""Ryan | Run against a private instance of AndroidBackend using Python 3.10+ and .NET 10."""
 import json
 import os
 import re
@@ -7,7 +7,7 @@ import time
 from http.client import HTTPConnection
 from pathlib import Path
 
-demo = Path(__file__).resolve().parents[1] / "backend/AndroidBackend/JwtDemo"
+demo = Path(__file__).resolve().parents[1] / "backend/AndroidBackend/AndroidBackend"
 
 def check(port, method, path, expected, token=None, data=None):
     headers = {"Content-Type": "application/json"}
@@ -65,12 +65,13 @@ def run_tests(port, passwords, expiry):
 
 def run_host(expiry):
     env = os.environ.copy()
+    env["DOTNET_ENVIRONMENT"] = env["ASPNETCORE_ENVIRONMENT"] = "Development"
     env["JWT_DEMO_PORT"] = "0"
     env["JWT_DEMO_SECONDS"] = "3" if expiry else "1800"
     env["JWT_DEMO_MYSQL"] = ""
     env["Logging__LogLevel__Default"] = "Warning"
     env["Logging__LogLevel__Microsoft.Hosting.Lifetime"] = "Information"
-    command = ["dotnet", "bin/Release/net10.0/JwtDemo.dll"]
+    command = ["dotnet", "bin/Release/net10.0/AndroidBackend.dll"]
     host = subprocess.Popen(command, cwd=demo, env=env, stdout=subprocess.PIPE, text=True)
     try:
         passwords = {}
@@ -82,13 +83,13 @@ def run_host(expiry):
             if address:
                 run_tests(int(address[1]), passwords, expiry)
                 return
-        raise RuntimeError("JwtDemo did not start")
+        raise RuntimeError("AndroidBackend did not start")
     finally:
         host.terminate()
         host.wait(timeout=10)
 
 if __name__ == "__main__":
-    command = ["dotnet", "build", "JwtDemo.csproj", "--nologo", "-c", "Release"]
+    command = ["dotnet", "build", "AndroidBackend.csproj", "--nologo", "-c", "Release"]
     subprocess.run(command, cwd=demo, check=True)
     run_host(False)
     run_host(True)
