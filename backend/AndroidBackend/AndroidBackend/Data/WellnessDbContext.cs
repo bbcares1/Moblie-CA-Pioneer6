@@ -10,6 +10,7 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
     public DbSet<User> Users { get; set; }
     public DbSet<WellnessRecord> Records { get; set; }
     public DbSet<Meal> Meals { get; set; }
+    public DbSet<ExerciseRecord> ExerciseRecords { get; set; }
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Database.GetConnectionString());
 
@@ -27,6 +28,7 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
             value => DateOnly.FromDateTime(value));
         modelBuilder.Entity<WellnessRecord>().Property(r => r.Date).HasConversion(mysqlDate);
         modelBuilder.Entity<Meal>().Property(m => m.Date).HasConversion(mysqlDate);
+        modelBuilder.Entity<ExerciseRecord>().Property(e => e.Date).HasConversion(mysqlDate);
 
         modelBuilder.Entity<WellnessRecord>()
             .HasOne<User>().WithMany().HasForeignKey(r => r.ProfileId)
@@ -35,5 +37,7 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
         modelBuilder.Entity<Meal>()
             .HasOne<User>().WithMany().HasForeignKey(m => m.ProfileId)
             .OnDelete(DeleteBehavior.Restrict);
+
+       
     }
 }
