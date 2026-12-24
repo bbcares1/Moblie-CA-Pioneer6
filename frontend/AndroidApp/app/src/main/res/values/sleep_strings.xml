@@ -1,0 +1,13 @@
+<resources>
+    <string name="add_sleep">Add sleep</string>
+    <string name="edit_sleep">Edit sleep</string>
+    <string name="sleep_date">Date: %1$s</string>
+    <string name="sleep_save">Save</string>
+    <string name="sleep_delete">Delete</string>
+    <string name="sleep_confirm">Delete the sleep entry for %1$s?</string>
+    <string name="sleep_invalid">Enter 0 to 24 hours, for example 7.5.</string>
+    <string name="sleep_error">Could not confirm the change. Refresh your history before trying again.</string>
+    <string name="sleep_missing">This record is no longer available.</string>
+    <string name="sleep_saved">Sleep saved</string>
+    <string name="sleep_removed">Sleep deleted</string>
+</resources>

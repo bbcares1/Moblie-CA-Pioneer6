@@ -11,6 +11,7 @@ import com.example.androidapp.databinding.FragmentDashboardBinding
 import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.jwt.authorizedCall
 import com.example.androidapp.jwt.createApiService
+import com.example.androidapp.repository.SleepRepository
 import com.example.androidapp.repository.SessionExpiredException
 import com.example.androidapp.repository.WellnessRepository
 import com.example.androidapp.returnToLogin
@@ -37,6 +38,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             nav.navigate(R.id.records, Bundle().apply { putString("category", "exercise") })
         }
         binding.nutritionCard.root.setOnClickListener { nav.navigate(R.id.meals) }
+        parentFragmentManager.setFragmentResultListener("sleepChanged", viewLifecycleOwner) { _, _ ->
+            loadToday()
+        }
         binding.refreshToday.setOnClickListener { loadToday() }
 
         dashboard.state.observe(viewLifecycleOwner) { state ->
@@ -67,7 +71,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 val account = response.body() ?: throw IOException("Profile unavailable")
                 dashboard.showAccount(account.username)
                 val today = LocalDate.now().toString()
-                val sleep = records.getSleepRecords().filter { it.date == today }
+                val sleep = SleepRepository(storage).list().filter { it.date == today }
                 val exercise = records.getExerciseRecords().filter { it.date == today }
                 val meals = records.getMeals().filter { it.date == today }
                 val totals = DailyTotals(

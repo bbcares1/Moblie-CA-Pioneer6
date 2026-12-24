@@ -19,6 +19,7 @@ import com.example.androidapp.databinding.SheetHistoryBinding
 import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.model.Meal
 import com.example.androidapp.model.WellnessRecord
+import com.example.androidapp.repository.SleepRepository
 import com.example.androidapp.repository.SessionExpiredException
 import com.example.androidapp.repository.WellnessRepository
 import com.example.androidapp.returnToLogin
@@ -67,17 +68,16 @@ internal abstract class HistorySheet(
     }
 
     private fun edit(record: WellnessRecord) {
+        if (record.sleepHours != null) {
+            SleepEditor.open(childFragmentManager, record)
+            return
+        }
         editRecord.launch(Intent(requireContext(), UpdateActivity::class.java).apply {
             putExtra("recordId", record.id)
             putExtra("date", record.date)
-            if (record.sleepHours != null) {
-                putExtra("recordType", "sleep")
-                putExtra("sleepHours", record.sleepHours)
-            } else {
-                putExtra("recordType", "exercise")
-                putExtra("activity", record.activity)
-                record.exerciseMinutes?.let { putExtra("exerciseMinutes", it) }
-            }
+            putExtra("recordType", "exercise")
+            putExtra("activity", record.activity)
+            record.exerciseMinutes?.let { putExtra("exerciseMinutes", it) }
         })
     }
 
@@ -94,6 +94,7 @@ internal abstract class HistorySheet(
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val binding = SheetHistoryBinding.bind(view)
         val repository = WellnessRepository(TokenStorage(requireContext()))
+        val sleep = SleepRepository(TokenStorage(requireContext()))
         val category = arguments?.getString("category")
         var loaded = false
 
@@ -257,19 +258,21 @@ internal abstract class HistorySheet(
             findNavController().navigate(R.id.editTodayFromHistory)
         }
 
+        var loading: kotlinx.coroutines.Job? = null
         fun loadHistory() {
+            loading?.cancel()
             loaded = false
             binding.rows.removeAllViews()
             binding.subtitle.setText(R.string.loading_records)
-            viewLifecycleOwner.lifecycleScope.launch {
+            loading = viewLifecycleOwner.lifecycleScope.launch {
                 try {
                     if (meals) {
                         allMeals = repository.getMeals()
                     } else {
                         allRecords = when (category) {
-                            "sleep" -> repository.getSleepRecords()
+                            "sleep" -> sleep.list()
                             "exercise" -> repository.getExerciseRecords()
-                            else -> repository.getSleepRecords() + repository.getExerciseRecords()
+                            else -> sleep.list() + repository.getExerciseRecords()
                         }
                     }
                     loaded = true
@@ -285,6 +288,15 @@ internal abstract class HistorySheet(
                 } catch (_: Exception) {
                     binding.subtitle.setText(R.string.records_failed)
                 }
+            }
+        }
+        if (!meals && category != "exercise") {
+            binding.addSleep.visibility = View.VISIBLE
+            binding.addSleep.setOnClickListener { SleepEditor.open(childFragmentManager) }
+            if (category == "sleep") binding.editToday.visibility = View.GONE
+            childFragmentManager.setFragmentResultListener("sleepSaved", viewLifecycleOwner) { _, _ ->
+                parentFragmentManager.setFragmentResult("sleepChanged", Bundle())
+                loadHistory()
             }
         }
         reload = ::loadHistory
