@@ -86,6 +86,13 @@
             android:showDividers="middle" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/addExercise"
+            style="@style/ActionButton"
+            android:layout_marginBottom="@dimen/gap"
+            android:text="Add Exercise"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/editToday"
             style="@style/ActionButton"
             android:text="@string/edit_today" />

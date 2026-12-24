@@ -26,19 +26,29 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+
     buildTypes {
         debug {
-            buildConfigField("String", "API_URL", "\"http://127.0.0.1:5288/\"")
+            buildConfigField(
+                "String",
+                "API_URL",
+                "\"http://127.0.0.1:5288/\""
+            )
         }
+
         release {
-            val url = providers.gradleProperty("wellnessApiUrl").getOrElse("https://127.0.0.1/")
+            val url = providers.gradleProperty("wellnessApiUrl")
+                .getOrElse("https://127.0.0.1/")
+
             buildConfigField("String", "API_URL", "\"$url\"")
+
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

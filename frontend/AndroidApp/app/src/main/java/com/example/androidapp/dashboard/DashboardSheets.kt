@@ -15,6 +15,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.example.androidapp.model.ExerciseRecord
 
 // History: f11620196-cell, profile and daily editor: bbcares1
 // Retrieve Sleep and Exercise records
@@ -185,6 +186,101 @@ internal fun SheetHistoryBinding.bindRecordHistory(
         }
     }
 }
+
+internal fun SheetHistoryBinding.bindExerciseHistory(
+    records: List<ExerciseRecord>,
+    newestFirst: Boolean = true,
+    onEdit: (ExerciseRecord) -> Unit
+) {
+    val context = root.context
+
+    val formatter = DateTimeFormatter.ofPattern(
+        "EEE, d MMM yyyy",
+        Locale.ENGLISH
+    )
+
+    rows.removeAllViews()
+
+    val sortedRecords = if (newestFirst) {
+        records.sortedByDescending { it.date }
+    } else {
+        records.sortedBy { it.date }
+    }
+
+    if (sortedRecords.isEmpty()) {
+        val emptyText = TextView(context).apply {
+            setText(R.string.no_records_found)
+            textSize = 16f
+            setPadding(12, 24, 12, 24)
+        }
+
+        rows.addView(emptyText)
+        return
+    }
+
+    val groupedRecords = sortedRecords.groupBy {
+        it.date.take(10)
+    }
+
+    groupedRecords.forEach { (dateString, dailyRecords) ->
+
+        val date = runCatching {
+            LocalDate.parse(dateString).format(formatter)
+        }.getOrDefault(dateString)
+
+        val dateText = TextView(context).apply {
+            text = date
+            textSize = 16f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, 16, 0, 8)
+        }
+
+        rows.addView(dateText)
+
+        dailyRecords.forEach { record ->
+
+            val row = RowHistoryBinding.inflate(
+                LayoutInflater.from(context),
+                rows,
+                true
+            )
+
+            row.root.setOnClickListener {
+                onEdit(record)
+            }
+
+            row.details.setText(R.string.exercise_label)
+
+            row.details.setTextColor(
+                context.getColor(R.color.exercise)
+            )
+
+            row.value.text = context.getString(
+                R.string.minutes_unit,
+                record.exerciseMinutes
+            )
+
+            row.date.text = listOfNotNull(
+                record.activity,
+                record.notes?.takeIf { it.isNotBlank() }
+            ).joinToString(" · ")
+        }
+
+        val dailyExercise = dailyRecords.sumOf {
+            it.exerciseMinutes
+        }
+
+        val summary = TextView(context).apply {
+            text = "Daily Exercise: $dailyExercise minutes"
+            textSize = 14f
+            setPadding(0, 8, 0, 12)
+            setTextColor(context.getColor(R.color.exercise))
+        }
+
+        rows.addView(summary)
+    }
+}
+
 
 
 // Retrieve Nutrition records

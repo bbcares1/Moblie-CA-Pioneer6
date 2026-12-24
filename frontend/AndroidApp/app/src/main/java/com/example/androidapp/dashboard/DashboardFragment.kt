@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDate
+import com.example.androidapp.repository.ExerciseRepository
 
 // Authors: bbcares1, f11620196-cell and Ryan
 class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
@@ -60,6 +61,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         refresh?.cancel()
         val storage = TokenStorage(requireContext())
         val records = WellnessRepository(storage)
+        val exerciseRepository = ExerciseRepository(storage)
         refresh = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val response = authorizedCall(storage, createApiService()::getProfile)
@@ -68,11 +70,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 dashboard.showAccount(account.username)
                 val today = LocalDate.now().toString()
                 val sleep = records.getSleepRecords().filter { it.date == today }
-                val exercise = records.getExerciseRecords().filter { it.date == today }
+                val exercise = exerciseRepository.getExercises()
+                    .filter { it.date.take(10) == today }
                 val meals = records.getMeals().filter { it.date == today }
                 val totals = DailyTotals(
                     sleep.sumOf { it.sleepHours ?: 0.0 },
-                    exercise.sumOf { it.exerciseMinutes ?: 0 },
+                    exercise.sumOf { it.exerciseMinutes },
                     meals.sumOf { it.calories }
                 )
                 dashboard.showToday(totals, R.string.today_saved)
