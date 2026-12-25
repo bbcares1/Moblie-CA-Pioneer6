@@ -3,4 +3,5 @@
     <item android:id="@+id/records" android:icon="@drawable/ic_records" android:title="@string/records" />
     <item android:id="@+id/meals" android:icon="@drawable/ic_nutrition" android:title="@string/meals" />
     <item android:id="@+id/profile" android:icon="@drawable/ic_profile" android:title="@string/profile" />
+    <item android:id="@+id/chatbot" android:icon="@drawable/ic_chatbot" android:title="@string/chatbot" />
 </menu>

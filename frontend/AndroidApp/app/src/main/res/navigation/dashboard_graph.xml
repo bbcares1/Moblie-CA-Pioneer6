@@ -17,6 +17,12 @@
         android:label="@string/home"
         tools:layout="@layout/fragment_dashboard" />
 
+    <fragment
+        android:id="@+id/chatbot"
+        android:name="com.example.androidapp.chat.ChatFragment"
+        android:label="@string/chatbot"
+        tools:layout="@layout/fragment_chat" />
+
     <dialog
         android:id="@+id/records"
         android:name="com.example.androidapp.dashboard.RecordsFragment"
