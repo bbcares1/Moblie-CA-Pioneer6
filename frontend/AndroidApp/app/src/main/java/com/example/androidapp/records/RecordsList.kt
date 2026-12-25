@@ -8,7 +8,6 @@ import com.example.androidapp.dashboard.display
 import com.example.androidapp.meals.typeLabel
 import com.example.androidapp.model.Meal
 import com.example.androidapp.model.WellnessRecord
-import kotlin.math.roundToInt
 
 // Author: Junie
 internal sealed interface RecordItem {
@@ -54,22 +53,17 @@ internal fun buildRecordItems(
 
     val days = (sleep.keys + exercise.keys + meals.keys).sorted()
 
-    val showTotals = filters.keyword.isBlank()
-
     return buildList {
         for (day in if (filters.newestFirst) days.reversed() else days) {
             add(RecordItem.Day(day))
             sleep[day]?.let { rows ->
                 rows.mapTo(this) { it.sleepEntry(context) }
-                
             }
             exercise[day]?.let { rows ->
                 rows.mapTo(this) { it.exerciseEntry(context) }
-                
             }
             meals[day]?.let { rows ->
                 rows.mapTo(this) { it.entry(context) }
-              
             }
         }
     }
@@ -90,23 +84,3 @@ private fun Meal.entry(context: Context) = RecordItem.Entry(
     listOfNotNull(typeLabel?.let(context::getString), notes?.takeIf { it.isNotBlank() }).joinToString(" · "),
     context.getString(R.string.kcal_unit, calories), hasPhoto, this
 )
-
-private fun percent(value: Double, goal: Double) = if (goal > 0) (value / goal * 100).roundToInt() else 0
-
-private fun sleepTotal(context: Context, day: String, rows: List<WellnessRecord>, goal: Double): RecordItem {
-    val hours = rows.sumOf { it.sleepHours ?: 0.0 }
-    return RecordItem.Total(
-        Metric.Sleep, day,
-        context.getString(R.string.daily_sleep_summary, hours.display(), goal.display(), percent(hours, goal))
-    )
-}
-
-private fun exerciseTotal(context: Context, day: String, rows: List<WellnessRecord>, goal: Int): RecordItem {
-    val minutes = rows.sumOf { it.exerciseMinutes ?: 0 }
-    return RecordItem.Total(
-        Metric.Exercise, day,
-        context.getString(
-            R.string.daily_exercise_summary, minutes, goal, percent(minutes.toDouble(), goal.toDouble())
-        )
-    )
-}
