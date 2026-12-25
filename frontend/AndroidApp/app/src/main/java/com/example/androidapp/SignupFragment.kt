@@ -4,27 +4,30 @@ import android.os.Bundle
 import android.text.method.PasswordTransformationMethod
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import androidx.fragment.app.Fragment
+import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
 import com.example.androidapp.Login.LoginRepository
 import com.example.androidapp.databinding.FragmentAuthBinding
 import com.example.androidapp.model.RegisterRequest
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-class SignupFragment : Fragment(R.layout.fragment_auth) {
+class SignupFragment : DialogFragment(R.layout.fragment_auth) {
     private val repository = LoginRepository()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NORMAL, R.style.Theme_AndroidApp)
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = FragmentAuthBinding.bind(view)
-        val nav = findNavController()
         with(ui) {
             textWelcome.setText(R.string.signup_title)
             textSubtitle.setText(R.string.signup_hint)
             btnLogin.setText(R.string.signup_title)
             switchAuth.setText(R.string.signin_link)
-            switchAuth.setOnClickListener { nav.popBackStack() }
+            switchAuth.setOnClickListener { dismiss() }
             confirmPassword.visibility = View.VISIBLE
             nameFields.visibility = View.VISIBLE
             editTextPassword.imeOptions = EditorInfo.IME_ACTION_NEXT
@@ -73,9 +76,10 @@ class SignupFragment : Fragment(R.layout.fragment_auth) {
                 val response = repository.register(RegisterRequest(account, password, given, family))
                 when (response.code()) {
                     201 -> {
-                        val nav = findNavController()
-                        nav.previousBackStackEntry?.savedStateHandle?.set("registered", account)
-                        nav.popBackStack()
+                        parentFragmentManager.setFragmentResult("registered", Bundle().apply {
+                            putString("account", account)
+                        })
+                        dismiss()
                     }
                     400 -> error(R.string.signup_hint)
                     409 -> error(R.string.signup_taken)

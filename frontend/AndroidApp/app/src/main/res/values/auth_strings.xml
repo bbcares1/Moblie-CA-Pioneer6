@@ -48,5 +48,4 @@
     <string name="signup_done">Account created. Sign in with your new password.</string>
     <string name="signup_family_name">Last name</string>
     <string name="signup_names_required">Enter your first and last names, up to 50 characters each.</string>
-    <string name="profile_full_name">Full name</string>
 </resources>
