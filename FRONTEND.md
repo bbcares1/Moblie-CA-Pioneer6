@@ -28,6 +28,10 @@ The debug API URL is `http://127.0.0.1:5288/` through ADB reverse. The release v
 
 **Build output** On Windows, Gradle writes generated files for OneDrive checkouts to `%LOCALAPPDATA%\Pioneer6\<checkout-id>\app`. This avoids file locks and unreadable synced placeholders. Other checkouts use `app/build`. After pulling the change, sync Gradle in Android Studio. The commands under [Verify a change](#verify-a-change) locate the current APKs.
 
+## Chatbot
+
+[Start the local model and FastAPI](BACKEND.md#run-the-local-chatbot) and sign in. The fifth tab opens [ChatFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatFragment.kt). Tap a suggested question or type and send one. The activity-scoped ViewModel retains the transcript and draft when rotating or switching tabs. Closing the task, logout or process death clears them. Only completed turns enter the next request. Retry uses the current goals and re-queries the saved records. Previews never enter the request.
+
 ## Navigation and screen ownership
 
 ```mermaid
@@ -38,6 +42,7 @@ flowchart TD
     H -->|Nutrition card| N[MealsFragment]
     M -->|Records tab| R
     M -->|Meals tab| N
+    M -->|Chatbot tab| C[ChatFragment]
     R -->|Select record| U[UpdateActivity]
     N -->|Select meal| U
     U -->|RESULT_OK| S[Reload originating list]
@@ -48,7 +53,7 @@ flowchart TD
     A -->|Log out| L
 ```
 
-[MainActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/MainActivity.kt) hosts a single NavHostFragment. The [graph](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml) uses a home fragment and dialog destinations. Sheets close on Back. The history preview action pops to Home before opening the local editor. The dashboard uses a graph-scoped ViewModel and view-scoped observations. Release view references in `onDestroyView` if keeping a callback, as HistorySheet does for reload.
+[MainActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/MainActivity.kt) hosts a single NavHostFragment. The [graph](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml) uses Home and Chatbot fragments plus dialog destinations. Sheets close on Back. The history preview action pops to Home before opening the local editor. The dashboard uses a graph-scoped ViewModel and view-scoped observations. Release view references in `onDestroyView` if keeping a callback, as HistorySheet does for reload.
 
 | Location under app/src/main | Purpose |
 |---|---|
@@ -176,4 +181,4 @@ Check small screens, keyboard, failed login, app restart, date/search filters, e
 - Android/04 Activity and Intent plus `Android/Solutions/ExplicitIntent.zip` demonstrate extras and activity results. Compare [PhotoAdapter in the December 10 walkthrough](https://github.com/darryl1975/AndroidWalkthrough20261210) with the existing history row binding.
 - The [December 14 Android walkthrough](https://github.com/darryl1975/AndroidWalkthrough20261214) uses RetrofitClient and UserApiService. [SA63 PracticeDemo](https://github.com/darryl1975/SA63_PracticeDemo) shows repository separation. Android/02 Data Storage and Android/04 Threads relate to private preferences and background I/O.
 
-Remaining work includes signup, durable profile and goals, creating/deleting records, chat and agent interfaces. The app currently loads all three histories for today's summary. Consider a shared summary endpoint when the team decides how to handle longer histories.
+Remaining work includes signup, durable profile and goals, creating/deleting records and agent interfaces. The app currently loads all three histories for today's summary. Consider a shared summary endpoint when the team decides how to handle longer histories.

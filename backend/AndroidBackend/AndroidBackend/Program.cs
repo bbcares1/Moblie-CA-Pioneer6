@@ -58,7 +58,8 @@ builder.Services.AddScoped<PromptService>();
 builder.Services.AddHttpClient("OpenRouter", client =>
     client.BaseAddress = new Uri("https://openrouter.ai/api/v1/"));
 builder.Services.AddHttpClient("FastAPI", client =>
-    client.BaseAddress = new Uri(builder.Configuration["AI:FastApiUrl"] ?? "http://127.0.0.1:8000/"));
+    client.BaseAddress = new Uri(builder.Configuration["AI:FastApiUrl"] ?? "http://127.0.0.1:8000/"))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
 
 var app = builder.Build();
 
