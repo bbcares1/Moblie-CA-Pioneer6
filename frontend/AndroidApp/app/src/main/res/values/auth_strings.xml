@@ -37,4 +37,16 @@
     <string name="password_hint">Enter your password</string>
     <string name="sign_in">Sign in</string>
     <string name="logo">Wellness Logo</string>
+    <string name="signup_link">New here? Create an account</string>
+    <string name="signin_link">Already have an account? Sign in</string>
+    <string name="signup_title">Create account</string>
+    <string name="signup_hint">Choose an account number of up to 20 characters and a password of 8–128 characters.</string>
+    <string name="signup_confirm">Confirm password</string>
+    <string name="signup_mismatch">Passwords do not match.</string>
+    <string name="signup_taken">This account number is taken. Choose another one.</string>
+    <string name="signup_unavailable">Registration requires a database connection. Check the server configuration.</string>
+    <string name="signup_done">Account created. Sign in with your new password.</string>
+    <string name="signup_family_name">Last name</string>
+    <string name="signup_names_required">Enter your first and last names, up to 50 characters each.</string>
+    <string name="profile_full_name">Full name</string>
 </resources>

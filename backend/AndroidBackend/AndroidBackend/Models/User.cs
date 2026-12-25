@@ -14,6 +14,12 @@ namespace AndroidBackend.Models
         [MaxLength(20)]
         public string AccountNumber { get; set; } = string.Empty;
 
+        [MaxLength(50)]
+        public string? FirstName { get; set; }
+
+        [MaxLength(50)]
+        public string? LastName { get; set; }
+
         [Required]
         [MaxLength(255)]
         public string PasswordHash { get; set; } = string.Empty;
