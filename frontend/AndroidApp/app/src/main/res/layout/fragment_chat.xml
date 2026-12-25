@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="22dp">
+
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:background="@drawable/circle"
+        android:backgroundTint="@color/selected_tab"
+        android:contentDescription="@null"
+        android:padding="18dp"
+        android:src="@drawable/ic_chat"
+        app:tint="@color/primary" />
+
+    <TextView
+        style="@style/SheetTitle"
+        android:layout_marginTop="@dimen/gap"
+        android:gravity="center"
+        android:text="@string/chat" />
+
+    <TextView
+        style="@style/SheetSubtitle"
+        android:gravity="center"
+        android:text="@string/chat_coming" />
+</LinearLayout>

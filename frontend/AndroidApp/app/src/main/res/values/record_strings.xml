@@ -4,9 +4,9 @@
     <string name="record_cancel">Cancel</string>
     <string name="record_account">Account and sign out</string>
     <string name="record_date_order">Choose an end date on or after the start date.</string>
-    <string name="record_tap_to_edit">Tap a saved entry to edit it.</string>
+    <string name="record_tap_to_edit">Tap a meal to view, edit or delete it. Tap sleep or exercise to edit it.</string>
     <string name="records_unavailable">Record storage is unavailable. Check the database configuration.</string>
-    <string name="records_failed">Could not load records. Check your connection and reopen this list.</string>
+    <string name="records_failed">Could not load records. Check your connection and try again.</string>
     <string name="record_invalid">Invalid record type</string>
     <string name="record_saved">Changes saved.</string>
     <string name="record_search">Search records</string>
@@ -34,4 +34,5 @@
     <string name="record_sleep_title">Edit sleep record</string>
     <string name="record_exercise_title">Edit exercise record</string>
     <string name="record_nutrition_title">Edit nutrition record</string>
+    <string name="record_retry">Try again</string>
 </resources>

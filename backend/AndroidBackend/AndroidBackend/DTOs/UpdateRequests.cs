@@ -25,15 +25,9 @@ public sealed record UpdateExerciseRequest
     public int? ExerciseMinutes { get; init; }
 }
 
-// Author: Jia
-public sealed record UpdateMealRequest
+// Authors: Junie
+public sealed record UpdateMealRequest : MealRequest
 {
-    [Required]
-    public DateOnly? Date { get; init; }
-
-    [Required]
-    public string Name { get; init; } = string.Empty;
-
-    [Required, Range(0, int.MaxValue)]
-    public int? Calories { get; init; }
+    // A new Photo replaces the saved one. With neither set, the saved photo stays.
+    public bool RemovePhoto { get; init; }
 }

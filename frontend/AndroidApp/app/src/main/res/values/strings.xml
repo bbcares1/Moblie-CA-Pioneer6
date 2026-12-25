@@ -11,11 +11,12 @@
     <string name="metric_value">%1$s %2$s</string>
     <string name="metric_goal">Goal · %1$s %2$s</string>
     <string name="percentage">%1$d%%</string>
-    <string name="log_record">Preview daily totals</string>
+    <string name="log_record">Log record</string>
     <string name="home">Home</string>
     <string name="records">Records</string>
-    <string name="meals">Meals</string>
-    <string name="profile">Profile</string>
+    <string name="chat">Chat</string>
+    <string name="chat_coming">The wellness assistant is coming soon.</string>
+    <string name="information">Information</string>
     <string name="your_profile">Profile for this session</string>
     <string name="first_name">First name</string>
     <string name="height_cm">Height (cm)</string>
@@ -26,8 +27,7 @@
     <string name="nutrition_kcal">Nutrition (kcal)</string>
     <string name="record_hint">Preview only. Changes here do not update your saved records.</string>
     <string name="save_profile">Apply for this session</string>
-    <string name="save_record">Apply preview</string>
-    <string name="edit_today">Preview daily totals</string>
+    <string name="save_record">Save record</string>
     <string name="invalid_range">Enter a value from %1$s to %2$s</string>
     <string name="name_required">Enter a name</string>
     <string name="loading_records">Loading records…</string>
@@ -35,7 +35,7 @@
     <string name="oldest_first">Oldest First</string>
     <string name="from_date">From date</string>
     <string name="to_date">To date</string>
-    <string name="sleep_keyword">Sleep</string>
+
     <!-- History -->
     <string name="no_records_found">No records found</string>
     <string name="sleep_label">Sleep</string>
@@ -49,11 +49,7 @@
     <!-- Exercise Goal -->
     <string name="daily_exercise_summary">Daily Exercise: %1$d / %2$d min\nGoal achieved: %3$d%%</string>
     <!-- Nutrition Goal -->
-    <string name="daily_total">Daily Total: %1$d kcal</string>
-    <string name="daily_goal">Daily Goal: %1$d kcal</string>
-    <string name="goal_progress">Goal progress: %1$d%%</string>
-    <string name="goal_reached">Goal reached: %1$d%%</string>
-    <string name="goal_exceeded">Goal exceeded: %1$d%%</string>
+    <string name="daily_meal_summary">Daily Nutrition: %1$d / %2$d kcal\nGoal achieved: %3$d%% · %4$s</string>
     <string name="remaining_calories">Remaining: %1$d kcal</string>
     <string name="exceeded_calories">Exceeded by: %1$d kcal</string>
     <string name="today_saved">Today · Tap a card for history</string>
