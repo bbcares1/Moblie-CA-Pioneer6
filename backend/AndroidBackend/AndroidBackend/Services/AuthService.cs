@@ -28,6 +28,39 @@ public class AuthService
         _demo = demo;
     }
 
+    public bool CanRegister => _demo == null && _context.IsConfigured;
+
+    public async Task<bool> RegisterAsync(RegisterRequest request)
+    {
+        var account = request.AccountNumber.Trim().ToUpperInvariant();
+        if (await _context.Users.AnyAsync(u => u.AccountNumber == account))
+            return false;
+
+        var now = DateTime.UtcNow;
+        var user = new User
+        {
+            AccountNumber = account,
+            FirstName = request.FirstName.Trim(),
+            LastName = request.LastName.Trim(),
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+        user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
+        _context.Users.Add(user);
+        try
+        {
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is MySql.Data.MySqlClient.MySqlException { Number: 1062 })
+        {
+            // Only report a conflict if another registration claimed this account.
+            if (await _context.Users.AnyAsync(u => u.AccountNumber == account))
+                return false;
+            throw;
+        }
+    }
+
     public async Task<LoginResponse?> LoginAsync(LoginRequest request)
     {
         // Normalize account number

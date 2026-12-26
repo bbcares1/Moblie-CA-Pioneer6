@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import java.io.Serializable
 import com.example.androidapp.R
+import com.example.androidapp.jwt.Profile as AccountProfile
 
 // Authors: bbcares1 and Ryan
 internal data class DashboardState(
@@ -24,9 +25,10 @@ internal class DashboardViewModel(savedState: SavedStateHandle) : ViewModel() {
         session.value = DashboardState(profile, totals, status)
     }
 
-    fun showAccount(username: String) {
-        if (current.profile.name.isBlank()) {
-            session.value = current.copy(profile = current.profile.copy(name = username))
+    fun showAccount(account: AccountProfile) {
+        val name = account.dashboardName(current.profile.name)
+        if (current.profile.name != name) {
+            session.value = current.copy(profile = current.profile.copy(name = name))
         }
     }
 

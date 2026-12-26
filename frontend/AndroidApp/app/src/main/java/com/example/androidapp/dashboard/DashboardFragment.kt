@@ -78,7 +78,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 val response = authorizedCall(storage, createApiService()::getProfile)
                     ?: throw SessionExpiredException()
                 val account = response.body() ?: throw IOException("Profile unavailable")
-                dashboard.showAccount(account.username)
+                dashboard.showAccount(account)
                 val today = LocalDate.now().toString()
                 val sleep = records.getSleepRecords().filter { it.date == today }
                 val exercise = records.getExerciseRecords().filter { it.date == today }

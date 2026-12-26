@@ -174,5 +174,17 @@
             app:layout_constraintEnd_toEndOf="parent"
             android:layout_marginTop="16dp"/>
 
+        <Button
+            android:id="@+id/btnSignup"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/signup_link"
+            android:textColor="@color/primary"
+            android:textAllCaps="false"
+            app:layout_constraintTop_toBottomOf="@id/progressBarLogin"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>
