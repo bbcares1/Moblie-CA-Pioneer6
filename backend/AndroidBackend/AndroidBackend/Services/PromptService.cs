@@ -4,14 +4,12 @@ using static System.FormattableString;
 
 namespace AndroidBackend.Services;
 
-public sealed record ChatDay(DateOnly Date, double? SleepHours, int? ExerciseMinutes, int? Calories);
-
 public sealed class PromptService
 {
     private static readonly string Instructions = File.ReadAllText(
         Path.Combine(AppContext.BaseDirectory, "Prompts", "WellnessChat.txt"));
 
-    public string Build(DateOnly today, ChatDay[]? week, ChatGoals goals)
+    public string Build(DateOnly today, DailySummary[]? week, ChatGoals goals)
     {
         var days = week ?? [];
         var logs = days.Where(d => d.SleepHours != null || d.ExerciseMinutes != null || d.Calories != null);

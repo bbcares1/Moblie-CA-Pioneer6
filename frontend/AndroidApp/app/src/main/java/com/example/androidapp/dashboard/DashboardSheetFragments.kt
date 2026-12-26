@@ -40,7 +40,8 @@ internal abstract class EditorSheet(
 ) : DashboardSheet(R.layout.sheet_editor) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val (profile, totals) = dashboard.current
+        val (profile, summary) = dashboard.current
+        val totals = DailyTotals(summary?.sleepHours ?: 0.0, summary?.exerciseMinutes ?: 0, summary?.calories ?: 0)
 
         val binding = SheetEditorBinding.bind(view)
         if (editProfile) {

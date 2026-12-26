@@ -41,6 +41,21 @@ class WellnessRepositoryTest {
     fun close() = server.shutdown()
 
     @Test
+    fun todayUsesOneAuthenticatedSummaryAndPreservesMissingValues() = runBlocking {
+        server.enqueue(MockResponse().setBody(
+            """{"date":"2026-12-25","sleepHours":0.0,"exerciseMinutes":null,"calories":600}"""
+        ))
+        val summary = repository.getToday(480)
+        assertEquals(0.0, summary.sleepHours)
+        assertEquals(null, summary.exerciseMinutes)
+        assertEquals(600, summary.calories)
+        val request = requireNotNull(server.takeRequest(2, TimeUnit.SECONDS))
+        assertEquals("/api/dashboard/today?offsetMinutes=480", request.path)
+        assertEquals("Bearer test-only", request.getHeader("Authorization"))
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
     fun historyUsesTheBearerSessionAndReturnsTheCorrectRowIds() = runBlocking {
         server.enqueue(MockResponse().setBody("""[{"id":3,"profileId":2,"date":"2026-12-23","sleepHours":7.5}]"""))
         server.enqueue(MockResponse().setBody("""[{"id":4,"profileId":2,"date":"2026-12-23","activity":"Walk","exerciseMinutes":25}]"""))

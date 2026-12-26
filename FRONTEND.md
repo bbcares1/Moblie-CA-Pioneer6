@@ -38,32 +38,31 @@ The debug API URL is `http://127.0.0.1:5288/` through ADB reverse. The release v
 flowchart TD
     L[LoginActivity] -->|New or restored session| M[MainActivity]
     M --> H[DashboardFragment]
-    H -->|Sleep or exercise card| R[RecordsFragment]
-    H -->|Nutrition card| N[MealsFragment]
+    H -->|Metric card| R[RecordsFragment]
     M -->|Records tab| R
-    M -->|Meals tab| N
     M -->|Chatbot tab| C[ChatFragment]
-    R -->|Select record| U[UpdateActivity]
-    N -->|Select meal| U
+    R -->|Select exercise| U[UpdateActivity]
+    R -->|Select sleep| E[SleepEditor]
+    R -->|Select meal| N[MealDetailsFragment]
     U -->|RESULT_OK| S[Reload originating list]
     H -->|Preview daily totals| T[LogRecordFragment]
-    M -->|Profile tab| P[ProfileFragment]
+    M -->|Information tab| P[ProfileFragment]
     H -->|Profile card| P
     P --> A[AccountActivity]
     A -->|Log out| L
 ```
 
-[MainActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/MainActivity.kt) hosts a single NavHostFragment. The [graph](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml) uses Home and Chatbot fragments plus dialog destinations. Sheets close on Back. The history preview action pops to Home before opening the local editor. The dashboard uses a graph-scoped ViewModel and view-scoped observations. Release view references in `onDestroyView` if keeping a callback, as HistorySheet does for reload.
+[MainActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/MainActivity.kt) hosts a single NavHostFragment. The [graph](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml) contains Home, Records, Chat and dialog destinations. Home refreshes its saved summary on resume. Records reloads after SleepEditor returns a successful result. The dashboard uses a graph-scoped ViewModel and view-scoped observations.
 
 | Location under app/src/main | Purpose |
 |---|---|
 | `java/com/example/androidapp` | LoginActivity, MainActivity, AccountActivity and UpdateActivity |
 | `Login/` and `model/` under that package | Existing account repository, login interface and request/response data classes. Preserve the existing uppercase Login folder on case-sensitive systems. |
 | `api/`, `repository/`, `jwt/` | One Retrofit client, feature interfaces, repositories, bearer and session handling |
-| `dashboard/DashboardFragment.kt` | Verifies the account, reads current totals and routes taps |
+| `dashboard/DashboardFragment.kt` | Verifies the account and loads one saved summary via `GET /api/dashboard/today?offsetMinutes=…`. Chat uses the same backend aggregation for seven days. |
 | `dashboard/DashboardCards.kt` and `DashboardData.kt` | Render metrics, goals and local profile. An em dash means a value is unavailable. |
-| `dashboard/DashboardSheetFragments.kt` | Records, meals, profile and preview. Receives a successful edit result. |
-| `dashboard/DashboardSheets.kt` | Groups history by day, inflates rows and validates local inputs |
+| `dashboard/DashboardSheetFragments.kt` | Local profile and daily preview editors. |
+| `dashboard/DashboardSheets.kt` | Validates local inputs |
 | `res/layout`, `res/menu`, `res/navigation` | Screen XML, tabs and destinations |
 | `res/values`, `res/values-w360dp-h790dp` | Shared colour, text, style and size resources, including larger-screen overrides |
 
@@ -80,7 +79,7 @@ flowchart TD
 │ Nutrition  amount · goal   ring │
 │       Preview daily totals      │
 ├─────────────────────────────────┤
-│ Home    Records  Meals  Profile │
+│ Home    Records  Chat   Info    │
 └─────────────────────────────────┘
 ```
 
@@ -120,7 +119,7 @@ These snippets belong inside a parent with the Android XML namespace. Use the sh
     android:text="@string/record_save" />
 ```
 
-For a dashboard card, reuse `<include android:id="@+id/sleepCard" layout="@layout/card_metric" />`. For a history row, use `RowHistoryBinding.inflate(LayoutInflater.from(context), rows, true)` and capture the actual record in the click listener. Keep the original record ID when launching the editor.
+For a dashboard card, reuse `<include android:id="@+id/sleepCard" layout="@layout/card_metric" />`. For a history row, use `RecordsAdapter` and capture the actual record in the click listener. Keep the original record ID when launching the editor.
 
 ## Connect a screen
 
@@ -134,23 +133,20 @@ For a dashboard card, reuse `<include android:id="@+id/sleepCard" layout="@layou
 // Inside DashboardFragment.onViewCreated
 val binding = FragmentDashboardBinding.bind(view)
 binding.sleepCard.root.setOnClickListener {
-    val args = Bundle().apply { putString("category", "sleep") }
-    findNavController().navigate(R.id.records, args)
+    showRecords(Category.Sleep)
 }
 ```
 
 ```kotlin
 // WellnessApiService
-@GET("api/records/sleep")
-suspend fun getSleepRecords(
-    @Header("Authorization") authorization: String
-): Response<List<WellnessRecord>>
+@GET("api/dashboard/today")
+suspend fun getToday(
+    @Header("Authorization") authorization: String,
+    @Query("offsetMinutes") offsetMinutes: Int
+): Response<DailySummary>
 
-// Inside a suspend repository method
-val response = authorizedCall(storage, apiService::getSleepRecords)
-    ?: throw SessionExpiredException()
-if (!response.isSuccessful) throw HttpException(response)
-return response.body() ?: throw IOException("Missing record list")
+// Inside DashboardFragment.loadToday after checking the account
+dashboard.showToday(records.getToday(), R.string.today_saved)
 ```
 
 The login repository uses `POST api/account/login`. `TokenStorage` stores ciphertext and an IV in private preferences, with the key in Android Keystore. Do not pass passwords or tokens through Intent extras or log them. Only send editable fields, record type and row ID to the update screen.
@@ -181,4 +177,4 @@ Check small screens, keyboard, failed login, app restart, date/search filters, e
 - Android/04 Activity and Intent plus `Android/Solutions/ExplicitIntent.zip` demonstrate extras and activity results. Compare [PhotoAdapter in the December 10 walkthrough](https://github.com/darryl1975/AndroidWalkthrough20261210) with the existing history row binding.
 - The [December 14 Android walkthrough](https://github.com/darryl1975/AndroidWalkthrough20261214) uses RetrofitClient and UserApiService. [SA63 PracticeDemo](https://github.com/darryl1975/SA63_PracticeDemo) shows repository separation. Android/02 Data Storage and Android/04 Threads relate to private preferences and background I/O.
 
-Remaining work includes signup, durable profile and goals, creating/deleting records and agent interfaces. The app currently loads all three histories for today's summary. Consider a shared summary endpoint when the team decides how to handle longer histories.
+Confirm that an edit in Records appears on Home and in a new Chat question. A local preview should leave Chat unchanged.

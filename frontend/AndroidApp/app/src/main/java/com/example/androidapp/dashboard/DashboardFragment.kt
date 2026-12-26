@@ -16,15 +16,12 @@ import com.example.androidapp.jwt.createApiService
 import com.example.androidapp.meals.MEALS_CHANGED
 import com.example.androidapp.records.Category
 import com.example.androidapp.repository.SessionExpiredException
-import com.example.androidapp.repository.SleepRepository
 import com.example.androidapp.repository.WellnessRepository
 import com.example.androidapp.returnToLogin
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
-import java.time.LocalDate
-import com.example.androidapp.repository.ExerciseRepository
 
 // Authors: bbcares1, f11620196-cell, Ryan and Junie
 class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
@@ -46,13 +43,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
         dashboard.state.observe(viewLifecycleOwner) { state ->
             val profile = state.profile
-            val showTotals = state.status == R.string.today_saved || state.status == R.string.preview_only
-            val totals = if (showTotals) state.totals else null
+            val totals = state.totals
             binding.dayStatus.setText(state.status)
             binding.profileCard.bindProfile(profile)
-            binding.sleepCard.bindMetric(Metric.Sleep, totals, profile.goals)
-            binding.exerciseCard.bindMetric(Metric.Exercise, totals, profile.goals)
-            binding.nutritionCard.bindMetric(Metric.Nutrition, totals, profile.goals)
+            binding.sleepCard.bindMetric(Metric.Sleep, totals?.sleepHours, profile.goals)
+            binding.exerciseCard.bindMetric(Metric.Exercise, totals?.exerciseMinutes?.toDouble(), profile.goals)
+            binding.nutritionCard.bindMetric(Metric.Nutrition, totals?.calories?.toDouble(), profile.goals)
         }
     }
 
@@ -61,7 +57,6 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         loadToday()
     }
 
-   
     private fun showRecords(category: Category) {
         val nav = findNavController()
         val options = NavOptions.Builder()
@@ -75,24 +70,13 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         refresh?.cancel()
         val storage = TokenStorage(requireContext())
         val records = WellnessRepository(storage)
-        val exerciseRepository = ExerciseRepository(storage)
         refresh = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val response = authorizedCall(storage, createApiService()::getProfile)
                     ?: throw SessionExpiredException()
                 val account = response.body() ?: throw IOException("Profile unavailable")
                 dashboard.showAccount(account.username)
-                val today = LocalDate.now().toString()
-                val sleep = SleepRepository(storage).list().filter { it.date == today }
-                val exercise = exerciseRepository.getExercises()
-                    .filter { it.date.take(10) == today }
-                val meals = records.getMeals().filter { it.date == today }
-                val totals = DailyTotals(
-                    sleep.sumOf { it.sleepHours ?: 0.0 },
-                    exercise.sumOf { it.exerciseMinutes },
-                    meals.sumOf { it.calories }
-                )
-                dashboard.showToday(totals, R.string.today_saved)
+                dashboard.showToday(records.getToday(), R.string.today_saved)
             } catch (_: SessionExpiredException) {
                 requireActivity().returnToLogin(R.string.jwt_expired)
             } catch (e: HttpException) {

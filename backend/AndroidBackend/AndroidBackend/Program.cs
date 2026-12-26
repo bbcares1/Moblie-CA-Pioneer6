@@ -43,7 +43,7 @@ builder.Services.AddWellnessJwt(secret, sessions, seconds);
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UpdateService>();
-builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<DailySummaryService>();
 builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<SleepService>();
 builder.Services.AddScoped<ExerciseService>();
