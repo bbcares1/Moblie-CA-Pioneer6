@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+// Author: f11620196-cell
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AndroidBackend.Models;

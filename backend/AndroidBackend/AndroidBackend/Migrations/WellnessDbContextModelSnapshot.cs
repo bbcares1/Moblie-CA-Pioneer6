@@ -70,9 +70,18 @@ namespace AndroidBackend.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("date");
 
+                    b.Property<string>("MealType")
+                        .HasColumnType("varchar(20)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("longtext");
+
+                    b.Property<byte[]>("Photo")
+                        .HasColumnType("mediumblob");
 
                     b.Property<int>("ProfileId")
                         .HasColumnType("int");
@@ -81,7 +90,7 @@ namespace AndroidBackend.Migrations
 
                     b.HasIndex("ProfileId");
 
-                    b.ToTable("Meals");
+                    b.ToTable("meal_records");
                 });
 
             modelBuilder.Entity("AndroidBackend.Models.User", b =>

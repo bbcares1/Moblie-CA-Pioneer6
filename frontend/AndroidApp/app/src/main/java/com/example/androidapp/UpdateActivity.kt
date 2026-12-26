@@ -1,4 +1,3 @@
-
 package com.example.androidapp
 
 import android.app.DatePickerDialog
@@ -43,6 +42,7 @@ class UpdateActivity : AppCompatActivity() {
     }
 
     // New Exercise repository
+    // Author: f11620196-cell
     private val exerciseRepository by lazy {
         ExerciseRepository(TokenStorage(this))
     }
@@ -118,6 +118,7 @@ class UpdateActivity : AppCompatActivity() {
         }
     }
 
+    // Author: f11620196-cell
     // Exercise type dropdown and custom input
     private fun setupExerciseTypes() {
 
@@ -380,6 +381,7 @@ class UpdateActivity : AppCompatActivity() {
         }
     }
 
+    // Author: f11620196-cell
     // Create or update Exercise
     private fun saveExercise(request: ExerciseRequest) {
 
@@ -475,6 +477,7 @@ class UpdateActivity : AppCompatActivity() {
         }
     }
 
+    // Author: f11620196-cell
     // Delete confirmation
     private fun confirmDeleteExercise() {
 
@@ -490,6 +493,7 @@ class UpdateActivity : AppCompatActivity() {
             .show()
     }
 
+    // Author: f11620196-cell
     // Delete Exercise
     private fun deleteExercise() {
 

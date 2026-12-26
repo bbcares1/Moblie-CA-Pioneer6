@@ -115,7 +115,7 @@ sequenceDiagram
 | Data, Models, Migrations | One WellnessDbContext, users, records, meals and ordered EF migration history |
 | Security | JWT bearer configuration, profile claim access and two IJwtSessions implementations |
 | ../database | ADO.NET session table script, separate from EF migrations |
-| Prompts, ../../AIService | Reserved AI prompt and separate Python service scaffold |
+| Prompts, ../../AIService | Wellness chat prompt and local FastAPI service |
 
 ## Database model
 
@@ -214,7 +214,7 @@ A sleep update accepts 0–24 hours, exercise requires an activity and at least 
 | JWT_DEMO_SECONDS | Optional demo lifetime override, default 1800 |
 | ConnectionStrings__Wellness | Normal host database configuration |
 | JWT_SECRET | Supply a private random server key of at least 32 bytes for normal hosting. Demo generates a fresh key at startup, so restart invalidates old tokens even with MySQL. |
-| AI__FastApiUrl | Reserved named client, default http://127.0.0.1:8000/ |
+| AI__FastApiUrl | Local chatbot service, default http://127.0.0.1:8000/ |
 
 All current database accounts have role USER. Only the in-memory demo supplies an admin. Do not infer a role from a submitted name.
 
@@ -231,12 +231,42 @@ Register new services in Program.cs, mirror the JSON in a Kotlin data class, add
 
 Run `python tests/check_jwt.py` from the repository root with Python 3.10+ and .NET 10. It starts private memory-only hosts and tests both login paths, invalid tokens, roles, expiry, revocation, independent sessions and unavailable record storage. This test does not cover MySQL. For the DB path use the isolated setup, verify both accounts, change all three entries via Android, refresh, and confirm persisted values and logout. See [Android tests](FRONTEND.md#verify-a-change).
 
+### Run the local chatbot
+
+Start Ollama on the backend computer. Check `ollama list` and run `ollama pull qwen3:4b` only if missing. Keep Ollama listening locally on port 11434. In a separate terminal from the repository root, use Python 3.12 and run the following commands. On Windows replace `.venv/bin/python` with `.venv/Scripts/python.exe` and `python3` with `py -3.12`.
+
+```sh
+cd backend/AIService
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+On subsequent runs only start Uvicorn in that directory. Keep FastAPI and Ollama on loopback. The internal FastAPI route has no public authentication. Android calls only the [signed-in .NET API](#start-the-api) through [ADB reverse](FRONTEND.md#run-the-app). For saved data use the [isolated MySQL setup](#fresh-isolated-mysql-setup), including the optional sample rows. Quick login without MySQL supports general questions and session goals. It cannot retrieve personal records.
+
+`POST /api/chat` requires the active bearer session. Example request body for UTC+8:
+
+```json
+{
+  "message": "How close am I to my exercise goal today?",
+  "offsetMinutes": 480,
+  "goals": {"sleepHours": 8, "exerciseMinutes": 30, "calories": 2000},
+  "history": []
+}
+```
+
+The response contains `reply` and `requestId`. Debug Logcat (tag `WellnessChat`), .NET and Uvicorn use the same request ID. The service logs provider status without message contents. A 401 ends an expired session. Check FastAPI and Ollama on 502, saved storage on 503, and model latency on 504. Retry after restoring the service.
+
+[ChatService](backend/AndroidBackend/AndroidBackend/Services/ChatService.cs) filters by the validated profile ID and the seven calendar days ending today on the device. It excludes deleted records and reads only dates, sleep hours, exercise minutes and calories. [PromptService](backend/AndroidBackend/AndroidBackend/Services/PromptService.cs) computes daily totals and averages over days with entries, including recorded zeroes. Only those figures, app goals, the question and up to five recent question/reply pairs are sent to local inference. User-entered text may itself contain personal information. No chat table or cloud API key is needed. Responses are generated and may contain errors.
+
+**Smoke test** · Ask about sleep on an account with saved records, then ask “What about today?” Change a goal, change a preview and ask again. Check that only the new goal and saved records count. Rotate, switch tabs, log out, then sign in as an empty account and verify that old messages and measurements are absent. Stop FastAPI and send a question to check Retry.
+
 ### AI and course references
 
-[AIService/main.py](backend/AIService/main.py) creates a FastAPI app. It has no implemented wellness route. Importing the module with the installed FastAPI 0.166.0 yielded no OpenAPI paths. The separately pinned Python environment was not verified. The .NET ChatController, ChatService, PromptService and named HTTP clients are integration points. The intended flow is Android → .NET → AI service → provider. No model, RAG, agent or chat persistence is active. Keep provider secrets on the server. A future developer can run the scaffold from `backend/AIService` in a separate Python environment with `python -m pip install -r requirements.txt` and `python -m uvicorn main:app`.
+YK *2 RAG*, pp. 6–7, covers structured retrieval. *3 LLM Application Integration*, pp. 5–15, illustrates the FastAPI router and service. Workshop 2, pp. 2–4, connects retrieval, API access and JWT. The implementation uses the existing MySQL tables and the local Ollama model.
 
 - Backend/Vincent, MVC and Conventions plus Entity Framework Core pp. 26–32 cover controllers, DbContext, DbSet and service registration. Compare ADO.NET parameterised SQL with MySqlJwtSessions.
 - Backend/YK, 4 JWT pp. 25, 27 and 33 and the archives `4 JWTDemo1.zip` and `5 secure-api.zip` demonstrate signing and bearer validation. The active-session check adds immediate revocation.
-- [API walkthrough](https://github.com/darryl1975/APIwalkthrough20261214) demonstrates controller, service and DTO separation in Java. Here ASP.NET Core provides the same roles. The YK FastAPI car-rental archive shows a router and chatbot bridge. The prompt engineering and RAG notes inform later work.
+- [API walkthrough](https://github.com/darryl1975/APIwalkthrough20261214) demonstrates controller, service and DTO separation in Java. Here ASP.NET Core provides the same roles. The YK FastAPI car-rental archive shows a router and chatbot bridge. The five-turn context follows the chatbot memory example.
 
-Pending features are signup, record creation/deletion, persistent profile/goals, chatbot and agent. Empty controller or DTO files are reserved names, not usable API routes.
+Pending features are signup, record creation/deletion, persistent profile/goals and agent. Empty controller or DTO files are reserved names, not usable API routes.

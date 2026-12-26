@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/photo"
+            style="@style/MealPhoto"
+            android:layout_height="200dp"
+            android:layout_marginBottom="12dp"
+            android:contentDescription="@string/meal_photo_description"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/calories"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/nutrition"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            tools:text="550 kcal" />
+
+        <TextView
+            android:id="@+id/dateAndType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/secondary_text"
+            android:textSize="15sp"
+            tools:text="Thu, 24 Dec 2026 · Lunch" />
+
+        <TextView
+            android:id="@+id/notes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/ink"
+            android:textSize="16sp"
+            tools:text="Less rice, extra vegetables" />
+
+        <TextView
+            android:id="@+id/photoMissing"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/meal_photo_missing"
+            android:textColor="@color/secondary_text"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/status"
+            style="@style/FormStatus" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

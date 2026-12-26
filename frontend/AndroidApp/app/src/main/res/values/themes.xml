@@ -12,6 +12,7 @@
         <item name="colorOnSurfaceVariant">@color/secondary_text</item>
         <item name="colorSecondaryContainer">@color/selected_tab</item>
         <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
         <item name="android:windowBackground">@color/page</item>
         <item name="android:fontFamily">sans</item>
     </style>
