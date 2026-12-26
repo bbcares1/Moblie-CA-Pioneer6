@@ -10,6 +10,7 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
     public DbSet<User> Users { get; set; }
     public DbSet<WellnessRecord> Records { get; set; }
     public DbSet<Meal> Meals { get; set; }
+    public DbSet<UserProfile> UserProfiles { get; set; }
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Database.GetConnectionString());
 
@@ -35,5 +36,23 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
         modelBuilder.Entity<Meal>()
             .HasOne<User>().WithMany().HasForeignKey(m => m.ProfileId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<UserProfile>(entity =>
+        {
+            entity.ToTable("user_profiles");
+
+            entity.HasKey(p => p.ProfileId);
+
+            entity.Property(p => p.HeightCm)
+                .HasPrecision(5, 2);
+
+            entity.Property(p => p.WeightKg)
+                .HasPrecision(5, 2);
+
+            entity.HasOne<User>()
+                .WithOne()
+                .HasForeignKey<UserProfile>(p => p.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }
