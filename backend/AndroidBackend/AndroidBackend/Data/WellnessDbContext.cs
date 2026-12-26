@@ -37,14 +37,22 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
             .HasOne<User>().WithMany().HasForeignKey(m => m.ProfileId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<UserProfile>()
-            .HasOne<User>()
-            .WithOne()
-            .HasForeignKey<UserProfile>(p => p.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<UserProfile>(entity =>
+        {
+            entity.ToTable("user_profiles");
 
-        modelBuilder.Entity<UserProfile>()
-            .HasIndex(p => p.UserId)
-            .IsUnique();
+            entity.HasKey(p => p.ProfileId);
+
+            entity.Property(p => p.HeightCm)
+                .HasPrecision(5, 2);
+
+            entity.Property(p => p.WeightKg)
+                .HasPrecision(5, 2);
+
+            entity.HasOne<User>()
+                .WithOne()
+                .HasForeignKey<UserProfile>(p => p.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

@@ -1,5 +1,6 @@
 namespace AndroidBackend.Models;
 
+// Author: Tai Yu Ko
 public class UserProfile
 {
     public int ProfileId { get; set; }
