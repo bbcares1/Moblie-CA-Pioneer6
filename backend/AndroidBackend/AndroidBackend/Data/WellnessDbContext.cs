@@ -38,6 +38,10 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
             .HasOne<User>().WithMany().HasForeignKey(m => m.ProfileId)
             .OnDelete(DeleteBehavior.Restrict);
 
-       
+        modelBuilder.Entity<ExerciseRecord>()
+            .HasOne<User>().WithMany().HasForeignKey(e => e.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+
     }
 }

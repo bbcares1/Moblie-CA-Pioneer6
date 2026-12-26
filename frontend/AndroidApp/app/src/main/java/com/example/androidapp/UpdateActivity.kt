@@ -28,6 +28,8 @@ import java.time.LocalDate
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
+// Author: Jia
+// Exercise CRUD integration
 class UpdateActivity : AppCompatActivity() {
 
     // Existing Sleep and Nutrition repository

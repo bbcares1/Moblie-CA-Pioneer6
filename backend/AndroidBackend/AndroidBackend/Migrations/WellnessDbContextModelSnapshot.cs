@@ -53,6 +53,8 @@ namespace AndroidBackend.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ProfileId");
+
                     b.ToTable("exercise_records");
                 });
 
@@ -144,6 +146,15 @@ namespace AndroidBackend.Migrations
                     b.HasIndex("ProfileId");
 
                     b.ToTable("Records");
+                });
+
+            modelBuilder.Entity("AndroidBackend.Models.ExerciseRecord", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AndroidBackend.Models.Meal", b =>

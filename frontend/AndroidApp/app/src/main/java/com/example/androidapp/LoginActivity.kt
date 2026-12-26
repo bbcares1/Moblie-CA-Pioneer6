@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-class LoginActivity : AppCompatActivity() {
+class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
 
     private lateinit var binding: ActivityLoginBinding
     private lateinit var storage: TokenStorage

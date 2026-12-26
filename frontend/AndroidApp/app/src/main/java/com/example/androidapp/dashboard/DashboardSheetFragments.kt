@@ -76,22 +76,19 @@ internal abstract class HistorySheet(
     }
 
     // Edit old Sleep / Exercise records
+    // Edit Sleep records only
     private fun edit(record: WellnessRecord) {
+
+        if (record.sleepHours == null) {
+            return
+        }
+
         editRecord.launch(
             Intent(requireContext(), UpdateActivity::class.java).apply {
                 putExtra("recordId", record.id)
+                putExtra("recordType", "sleep")
                 putExtra("date", record.date)
-
-                if (record.sleepHours != null) {
-                    putExtra("recordType", "sleep")
-                    putExtra("sleepHours", record.sleepHours)
-                } else {
-                    putExtra("recordType", "exercise")
-                    putExtra("activity", record.activity)
-                    record.exerciseMinutes?.let {
-                        putExtra("exerciseMinutes", it)
-                    }
-                }
+                putExtra("sleepHours", record.sleepHours)
             }
         )
     }
@@ -237,7 +234,30 @@ internal abstract class HistorySheet(
 
             } else {
 
+
                 val filteredRecords = allRecords.filter { record ->
+
+                    val date = runCatching {
+                        LocalDate.parse(record.date.take(10))
+                    }.getOrNull()
+
+                    val matchesDate = date != null &&
+                            (start == null || date >= start) &&
+                            (end == null || date <= end)
+
+                    val searchableText = listOfNotNull(
+                        record.notes,
+                        getString(R.string.sleep_keyword)
+                    ).joinToString(" ")
+
+                    val matchesKeyword =
+                        searchableText.contains(keyword, ignoreCase = true)
+
+                    record.sleepHours != null && matchesDate && matchesKeyword
+                }
+
+                // Filter Exercise records
+                val filteredExercises = allExercises.filter { record ->
 
                     val date = runCatching {
                         LocalDate.parse(record.date.take(10))
@@ -250,12 +270,7 @@ internal abstract class HistorySheet(
                     val searchableText = listOfNotNull(
                         record.activity,
                         record.notes,
-                        getString(
-                            if (record.sleepHours != null)
-                                R.string.sleep_keyword
-                            else
-                                R.string.exercise_label
-                        )
+                        getString(R.string.exercise_label)
                     ).joinToString(" ")
 
                     val matchesKeyword =
@@ -266,10 +281,12 @@ internal abstract class HistorySheet(
 
                 binding.bindRecordHistory(
                     records = filteredRecords,
+                    exercises = filteredExercises,
                     sleepGoal = dashboard.current.profile.goals.sleepHours,
                     exerciseGoal = dashboard.current.profile.goals.exerciseMinutes,
                     newestFirst = newestFirst,
-                    onEdit = ::edit
+                    onEditSleep = ::edit,
+                    onEditExercise = ::edit
                 )
             }
         }
@@ -386,9 +403,8 @@ internal abstract class HistorySheet(
                             }
 
                             else -> {
-                                allRecords =
-                                    repository.getSleepRecords() +
-                                            repository.getExerciseRecords()
+                                allRecords = repository.getSleepRecords()
+                                allExercises = exerciseRepository.getExercises()
                             }
                         }
                     }
@@ -422,5 +438,46 @@ internal abstract class HistorySheet(
 
         reload = ::loadHistory
         loadHistory()
+    }
+}
+// Authors: bbcares1 and f11620196-cell
+internal class ProfileFragment : EditorSheet(editProfile = true)
+
+// Authors: bbcares1 and f11620196-cell
+internal class LogRecordFragment : EditorSheet(editProfile = false)
+
+// Authors: bbcares1 and f11620196-cell
+internal abstract class EditorSheet(
+    private val editProfile: Boolean
+) : DashboardSheet(R.layout.sheet_editor) {
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val (profile, totals) = dashboard.current
+
+        val binding = SheetEditorBinding.bind(view)
+
+        if (editProfile) {
+            binding.accountButton.visibility = View.VISIBLE
+            binding.accountButton.setOnClickListener {
+                startActivity(
+                    Intent(requireContext(), AccountActivity::class.java)
+                )
+            }
+        }
+
+        binding.bindEditor(
+            profile,
+            totals,
+            editProfile
+        ) { updatedProfile, updatedTotals ->
+
+            dashboard.save(
+                updatedProfile,
+                updatedTotals,
+                preview = !editProfile
+            )
+
+            findNavController().popBackStack()
+        }
     }
 }

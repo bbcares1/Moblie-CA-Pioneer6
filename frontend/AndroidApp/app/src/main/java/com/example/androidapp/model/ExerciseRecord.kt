@@ -1,5 +1,5 @@
 package com.example.androidapp.model
-
+// Author: f11620196-cell
 data class ExerciseRecord(
     val id: Int,
     val profileId: Int,

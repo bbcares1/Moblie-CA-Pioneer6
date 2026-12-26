@@ -19,12 +19,15 @@ import com.example.androidapp.model.ExerciseRecord
 
 // History: f11620196-cell, profile and daily editor: bbcares1
 // Retrieve Sleep and Exercise records
+
 internal fun SheetHistoryBinding.bindRecordHistory(
     records: List<WellnessRecord>,
+    exercises: List<ExerciseRecord>,
     sleepGoal: Double,
     exerciseGoal: Int,
     newestFirst: Boolean = true,
-    onEdit: (WellnessRecord) -> Unit
+    onEditSleep: (WellnessRecord) -> Unit,
+    onEditExercise: (ExerciseRecord) -> Unit
 ) {
     val context = root.context
 
@@ -35,14 +38,21 @@ internal fun SheetHistoryBinding.bindRecordHistory(
 
     rows.removeAllViews()
 
-    val groupedRecords = records.groupBy {
-        it.date.take(10)
+    // Only Sleep records from the old Records table
+    val sleepRecords = records.filter {
+        it.sleepHours != null
     }
 
+    // Group Sleep and Exercise by date
+    val allDates = (
+            sleepRecords.map { it.date.take(10) } +
+                    exercises.map { it.date.take(10) }
+            ).distinct()
+
     val sortedDates = if (newestFirst) {
-        groupedRecords.keys.sortedDescending()
+        allDates.sortedDescending()
     } else {
-        groupedRecords.keys.sorted()
+        allDates.sorted()
     }
 
     if (sortedDates.isEmpty()) {
@@ -51,14 +61,19 @@ internal fun SheetHistoryBinding.bindRecordHistory(
             textSize = 16f
             setPadding(12, 24, 12, 24)
         }
-
         rows.addView(emptyText)
         return
     }
 
     sortedDates.forEach { dateString ->
 
-        val dailyRecords = groupedRecords[dateString] ?: emptyList()
+        val dailySleepRecords = sleepRecords.filter {
+            it.date.take(10) == dateString
+        }
+
+        val dailyExercises = exercises.filter {
+            it.date.take(10) == dateString
+        }
 
         val date = runCatching {
             LocalDate.parse(dateString).format(formatter)
@@ -73,17 +88,8 @@ internal fun SheetHistoryBinding.bindRecordHistory(
 
         rows.addView(dateText)
 
-        // Calculate daily totals
-        val dailySleep = dailyRecords.sumOf {
-            it.sleepHours ?: 0.0
-        }
-
-        val dailyExercise = dailyRecords.sumOf {
-            it.exerciseMinutes ?: 0
-        }
-
-        // Display individual records
-        dailyRecords.forEach { record ->
+        // Display Sleep records
+        dailySleepRecords.forEach { record ->
 
             val row = RowHistoryBinding.inflate(
                 LayoutInflater.from(context),
@@ -91,44 +97,58 @@ internal fun SheetHistoryBinding.bindRecordHistory(
                 true
             )
 
-            row.root.setOnClickListener { onEdit(record) }
-            if (record.sleepHours != null) {
-
-                row.details.setText(R.string.sleep_label)
-
-                row.details.setTextColor(
-                    context.getColor(R.color.sleep)
-                )
-
-                row.value.text = context.getString(
-                    R.string.hours_unit,
-                    record.sleepHours.toString()
-                )
-
-                row.date.text = record.notes.orEmpty()
-
-            } else {
-
-                row.details.setText(R.string.exercise_label)
-
-                row.details.setTextColor(
-                    context.getColor(R.color.exercise)
-                )
-
-                row.value.text = context.getString(
-                    R.string.minutes_unit,
-                    record.exerciseMinutes ?: 0
-                )
-
-                row.date.text = listOfNotNull(
-                    record.activity,
-                    record.notes?.takeIf { it.isNotBlank() }
-                ).joinToString(" · ")
+            row.root.setOnClickListener {
+                onEditSleep(record)
             }
+
+            row.details.setText(R.string.sleep_label)
+            row.details.setTextColor(
+                context.getColor(R.color.sleep)
+            )
+
+            row.value.text = context.getString(
+                R.string.hours_unit,
+                record.sleepHours.toString()
+            )
+
+            row.date.text = record.notes.orEmpty()
         }
 
-        // Sleep Goal
-        if (dailyRecords.any { it.sleepHours != null }) {
+        // Display Exercise records
+        dailyExercises.forEach { record ->
+
+            val row = RowHistoryBinding.inflate(
+                LayoutInflater.from(context),
+                rows,
+                true
+            )
+
+            row.root.setOnClickListener {
+                onEditExercise(record)
+            }
+
+            row.details.setText(R.string.exercise_label)
+            row.details.setTextColor(
+                context.getColor(R.color.exercise)
+            )
+
+            row.value.text = context.getString(
+                R.string.minutes_unit,
+                record.exerciseMinutes
+            )
+
+            row.date.text = listOfNotNull(
+                record.activity,
+                record.notes?.takeIf { it.isNotBlank() }
+            ).joinToString(" · ")
+        }
+
+        // Daily Sleep Summary
+        if (dailySleepRecords.isNotEmpty()) {
+
+            val dailySleep = dailySleepRecords.sumOf {
+                it.sleepHours ?: 0.0
+            }
 
             val sleepProgress = if (sleepGoal > 0) {
                 dailySleep / sleepGoal * 100
@@ -146,19 +166,18 @@ internal fun SheetHistoryBinding.bindRecordHistory(
 
                 textSize = 14f
                 setPadding(0, 8, 0, 12)
-
-                setTextColor(
-                    context.getColor(R.color.sleep)
-                )
+                setTextColor(context.getColor(R.color.sleep))
             }
 
             rows.addView(sleepSummary)
         }
 
-        // Exercise Goal
-        if (dailyRecords.any {
-                it.activity != null || it.exerciseMinutes != null
-            }) {
+        // Daily Exercise Summary
+        if (dailyExercises.isNotEmpty()) {
+
+            val dailyExercise = dailyExercises.sumOf {
+                it.exerciseMinutes
+            }
 
             val exerciseProgress = if (exerciseGoal > 0) {
                 dailyExercise.toDouble() / exerciseGoal * 100
@@ -176,16 +195,14 @@ internal fun SheetHistoryBinding.bindRecordHistory(
 
                 textSize = 14f
                 setPadding(0, 8, 0, 12)
-
-                setTextColor(
-                    context.getColor(R.color.exercise)
-                )
+                setTextColor(context.getColor(R.color.exercise))
             }
 
             rows.addView(exerciseSummary)
         }
     }
 }
+
 
 internal fun SheetHistoryBinding.bindExerciseHistory(
     records: List<ExerciseRecord>,
