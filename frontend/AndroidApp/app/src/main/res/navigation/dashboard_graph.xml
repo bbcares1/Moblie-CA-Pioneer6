@@ -5,11 +5,12 @@
     android:id="@+id/dashboard_graph"
     app:startDestination="@id/home">
 
-    <!-- Replace the history sheet so Back returns directly to the dashboard. -->
+  
     <action
-        android:id="@+id/editTodayFromHistory"
-        app:destination="@id/logRecordSheet"
-        app:popUpTo="@id/home" />
+        android:id="@+id/editMeal"
+        app:destination="@id/mealForm"
+        app:popUpTo="@id/mealDetails"
+        app:popUpToInclusive="true" />
 
     <fragment
         android:id="@+id/home"
@@ -18,27 +19,21 @@
         tools:layout="@layout/fragment_dashboard" />
 
     <fragment
-        android:id="@+id/chatbot"
-        android:name="com.example.androidapp.chat.ChatFragment"
-        android:label="@string/chatbot"
-        tools:layout="@layout/fragment_chat" />
-
-    <dialog
         android:id="@+id/records"
-        android:name="com.example.androidapp.dashboard.RecordsFragment"
+        android:name="com.example.androidapp.records.RecordsFragment"
         android:label="@string/records"
-        tools:layout="@layout/sheet_history" />
+        tools:layout="@layout/fragment_records" />
 
-    <dialog
-        android:id="@+id/meals"
-        android:name="com.example.androidapp.dashboard.MealsFragment"
-        android:label="@string/meals"
-        tools:layout="@layout/sheet_history" />
+    <fragment
+        android:id="@+id/chat"
+        android:name="com.example.androidapp.chat.ChatFragment"
+        android:label="@string/chat"
+        tools:layout="@layout/fragment_chat" />
 
     <dialog
         android:id="@+id/profile"
         android:name="com.example.androidapp.dashboard.ProfileFragment"
-        android:label="@string/profile"
+        android:label="@string/information"
         tools:layout="@layout/sheet_editor" />
 
     <dialog
@@ -46,4 +41,16 @@
         android:name="com.example.androidapp.dashboard.LogRecordFragment"
         android:label="@string/log_record"
         tools:layout="@layout/sheet_editor" />
+
+    <dialog
+        android:id="@+id/mealForm"
+        android:name="com.example.androidapp.meals.MealFormFragment"
+        android:label="@string/add_meal"
+        tools:layout="@layout/dialog_meal_form" />
+
+    <dialog
+        android:id="@+id/mealDetails"
+        android:name="com.example.androidapp.meals.MealDetailsFragment"
+        android:label="@string/nutrition"
+        tools:layout="@layout/dialog_meal_details" />
 </navigation>

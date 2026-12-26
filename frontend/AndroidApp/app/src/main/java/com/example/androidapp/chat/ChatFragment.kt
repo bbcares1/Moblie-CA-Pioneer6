@@ -87,3 +87,4 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         transcript.post { transcript.scrollTo(0, transcript.getChildAt(0).height) }
     }
 }
+
