@@ -68,6 +68,20 @@
 
     </LinearLayout>
 
+    <!-- Sleep Create -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/addSleep"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/page_margin"
+        android:backgroundTint="@color/primary"
+        android:text="@string/add_sleep"
+        android:textColor="@color/on_primary"
+        android:visibility="gone"
+        app:icon="@drawable/ic_plus"
+        app:iconTint="@color/on_primary" />
+
     <!-- Nutrition Create -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/addMeal"

@@ -13,6 +13,7 @@ import androidx.navigation.navGraphViewModels
 import com.example.androidapp.R
 import com.example.androidapp.UpdateActivity
 import com.example.androidapp.dashboard.DashboardViewModel
+import com.example.androidapp.dashboard.SleepEditor
 import com.example.androidapp.databinding.FragmentRecordsBinding
 import com.example.androidapp.meals.MEALS_CHANGED
 import com.example.androidapp.model.ExerciseRecord
@@ -54,6 +55,13 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
         setUpTabs(binding)
 
         binding.retry.setOnClickListener {
+            model.load()
+        }
+
+        binding.addSleep.setOnClickListener {
+            SleepEditor.open(childFragmentManager)
+        }
+        childFragmentManager.setFragmentResultListener("sleepSaved", viewLifecycleOwner) { _, _ ->
             model.load()
         }
 
@@ -129,6 +137,8 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
         val filters = checkNotNull(model.filters.value)
         val state = checkNotNull(model.records.value)
 
+        binding.addSleep.isVisible = filters.category == Category.Sleep
+
         binding.addMeal.isVisible =
             filters.category == Category.Nutrition
 
@@ -196,24 +206,10 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
 
             is WellnessRecord -> {
                 if (item.sleepHours != null) {
-                    editSleep(item)
+                    SleepEditor.open(childFragmentManager, item)
                 }
             }
         }
-    }
-
-    private fun editSleep(record: WellnessRecord) {
-
-        editRecord.launch(
-            Intent(requireContext(), UpdateActivity::class.java).apply {
-                putExtra("recordId", record.id)
-                putExtra("recordType", "sleep")
-                putExtra("date", record.date)
-                record.sleepHours?.let {
-                    putExtra("sleepHours", it)
-                }
-            }
-        )
     }
 
     private fun editExercise(record: ExerciseRecord) {

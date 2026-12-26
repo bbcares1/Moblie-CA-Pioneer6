@@ -13,6 +13,7 @@ import com.example.androidapp.model.Meal
 import com.example.androidapp.model.WellnessRecord
 import com.example.androidapp.model.ExerciseRecord
 import com.example.androidapp.repository.SessionExpiredException
+import com.example.androidapp.repository.SleepRepository
 import com.example.androidapp.repository.WellnessRepository
 import com.example.androidapp.repository.ExerciseRepository
 import java.io.IOException
@@ -69,6 +70,8 @@ internal class RecordsViewModel(
 
     private val repository = WellnessRepository(storage)
 
+    private val sleepRepository = SleepRepository(storage)
+
     private val exerciseRepository = ExerciseRepository(storage)
 
     private var loading: Job? = null
@@ -106,7 +109,7 @@ internal class RecordsViewModel(
         loading = viewModelScope.launch {
             _records.value = try {
                 RecordsState.Loaded(
-                    repository.getSleepRecords(),
+                    sleepRepository.list(),
                     exerciseRepository.getExercises(),
                     repository.getMeals()
                 )

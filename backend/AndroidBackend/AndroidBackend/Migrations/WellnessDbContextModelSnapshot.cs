@@ -93,6 +93,37 @@ namespace AndroidBackend.Migrations
                     b.ToTable("meal_records");
                 });
 
+            modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("SleepHours")
+                        .HasColumnType("double");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId");
+
+                    b.ToTable("sleep_records");
+                });
+
             modelBuilder.Entity("AndroidBackend.Models.User", b =>
                 {
                     b.Property<int>("UserId")
@@ -167,6 +198,15 @@ namespace AndroidBackend.Migrations
                 });
 
             modelBuilder.Entity("AndroidBackend.Models.Meal", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)
                         .WithMany()

@@ -16,6 +16,7 @@ import com.example.androidapp.jwt.createApiService
 import com.example.androidapp.meals.MEALS_CHANGED
 import com.example.androidapp.records.Category
 import com.example.androidapp.repository.SessionExpiredException
+import com.example.androidapp.repository.SleepRepository
 import com.example.androidapp.repository.WellnessRepository
 import com.example.androidapp.returnToLogin
 import kotlinx.coroutines.Job
@@ -82,7 +83,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 val account = response.body() ?: throw IOException("Profile unavailable")
                 dashboard.showAccount(account.username)
                 val today = LocalDate.now().toString()
-                val sleep = records.getSleepRecords().filter { it.date == today }
+                val sleep = SleepRepository(storage).list().filter { it.date == today }
                 val exercise = exerciseRepository.getExercises()
                     .filter { it.date.take(10) == today }
                 val meals = records.getMeals().filter { it.date == today }
