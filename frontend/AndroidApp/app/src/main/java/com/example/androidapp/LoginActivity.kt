@@ -54,6 +54,16 @@ class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
 
     private fun initComponent() {
 
+        binding.btnSignup.setOnClickListener {
+            SignupFragment().show(supportFragmentManager, "signup")
+        }
+        supportFragmentManager.setFragmentResultListener("registered", this) { _, result ->
+            binding.editTextAccount.setText(result.getString("account"))
+            binding.editTextPassword.text.clear()
+            binding.textError.visibility = View.GONE
+            Toast.makeText(this, R.string.signup_done, Toast.LENGTH_LONG).show()
+        }
+
         binding.btnLogin.setOnClickListener {
             login()
         }
@@ -85,7 +95,12 @@ class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
             return
         }
 
-        performLogin(LoginRequest(accountNumber = account, password = password))
+        performLogin(
+            LoginRequest(
+                accountNumber = account,
+                password = password
+            )
+        )
     }
 
     private fun performLogin(request: LoginRequest) {
@@ -114,45 +129,79 @@ class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
                     }
 
                     else -> {
-                        withContext(Dispatchers.IO) { storage.saveToken(token) }
+
+                        withContext(Dispatchers.IO) {
+                            storage.saveToken(token)
+                        }
+
                         binding.editTextPassword.text.clear()
+
                         openProfile()
                     }
                 }
+
             } catch (e: CancellationException) {
+
                 throw e
+
             } catch (_: IOException) {
+
                 showError(R.string.jwt_connection_error)
+
             } catch (_: Exception) {
+
                 showError(R.string.jwt_login_error)
+
             } finally {
+
                 setLoading(false)
             }
         }
     }
 
     private fun openProfile() {
-        startActivity(Intent(this, MainActivity::class.java))
+
+        startActivity(
+            Intent(this, MainActivity::class.java)
+        )
+
         finish()
     }
 
     private fun showError(message: Int) {
+
         binding.textError.setText(message)
         binding.textError.visibility = View.VISIBLE
     }
 
     private fun show() {
+
         isPasswordVisible = !isPasswordVisible
+
         val password = binding.editTextPassword
-        password.transformationMethod = if (isPasswordVisible)
-            HideReturnsTransformationMethod.getInstance() else PasswordTransformationMethod.getInstance()
-        binding.btnshow.setText(if (isPasswordVisible) R.string.hide_password else R.string.show_password)
+
+        password.transformationMethod =
+            if (isPasswordVisible) {
+                HideReturnsTransformationMethod.getInstance()
+            } else {
+                PasswordTransformationMethod.getInstance()
+            }
+
+        binding.btnshow.setText(
+            if (isPasswordVisible) {
+                R.string.hide_password
+            } else {
+                R.string.show_password
+            }
+        )
+
         password.setSelection(password.text.length)
     }
 
     private fun setLoading(isLoading: Boolean) {
 
         binding.btnLogin.isEnabled = !isLoading
+        binding.btnSignup.isEnabled = !isLoading
         binding.editTextAccount.isEnabled = !isLoading
         binding.editTextPassword.isEnabled = !isLoading
         binding.btnshow.isEnabled = !isLoading
