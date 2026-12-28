@@ -75,7 +75,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 val response = authorizedCall(storage, createApiService()::getProfile)
                     ?: throw SessionExpiredException()
                 val account = response.body() ?: throw IOException("Profile unavailable")
-                dashboard.showAccount(account.username)
+                dashboard.showAccount(account)
                 dashboard.showToday(records.getToday(), R.string.today_saved)
             } catch (_: SessionExpiredException) {
                 requireActivity().returnToLogin(R.string.jwt_expired)

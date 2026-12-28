@@ -6,6 +6,7 @@ import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.androidapp.databinding.ActivityLoginBinding
@@ -52,6 +53,16 @@ class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
     }
 
     private fun initComponent() {
+
+        binding.btnSignup.setOnClickListener {
+            SignupFragment().show(supportFragmentManager, "signup")
+        }
+        supportFragmentManager.setFragmentResultListener("registered", this) { _, result ->
+            binding.editTextAccount.setText(result.getString("account"))
+            binding.editTextPassword.text.clear()
+            binding.textError.visibility = View.GONE
+            Toast.makeText(this, R.string.signup_done, Toast.LENGTH_LONG).show()
+        }
 
         binding.btnLogin.setOnClickListener {
             login()
@@ -190,6 +201,7 @@ class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
     private fun setLoading(isLoading: Boolean) {
 
         binding.btnLogin.isEnabled = !isLoading
+        binding.btnSignup.isEnabled = !isLoading
         binding.editTextAccount.isEnabled = !isLoading
         binding.editTextPassword.isEnabled = !isLoading
         binding.btnshow.isEnabled = !isLoading
