@@ -1,6 +1,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/home" android:icon="@drawable/ic_home" android:title="@string/home" />
     <item android:id="@+id/records" android:icon="@drawable/ic_records" android:title="@string/records" />
-    <item android:id="@+id/meals" android:icon="@drawable/ic_nutrition" android:title="@string/meals" />
-    <item android:id="@+id/profile" android:icon="@drawable/ic_profile" android:title="@string/profile" />
+    <item android:id="@+id/chat" android:icon="@drawable/ic_chat" android:title="@string/chat" />
+    <item android:id="@+id/profile" android:icon="@drawable/ic_info" android:title="@string/information" />
 </menu>
+

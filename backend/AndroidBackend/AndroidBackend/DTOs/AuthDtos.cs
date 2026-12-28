@@ -26,6 +26,21 @@ public sealed class LoginResponse {
     public string AccountNumber { get; set; } = string.Empty;
 }
 
+public sealed class RegisterRequest
+{
+    [Required, MaxLength(50)]
+    public string FirstName { get; set; } = string.Empty;
+
+    [Required, MaxLength(50)]
+    public string LastName { get; set; } = string.Empty;
+
+    [Required, MaxLength(20)]
+    public string AccountNumber { get; set; } = string.Empty;
+
+    [Required, StringLength(128, MinimumLength = 8)]
+    public string Password { get; set; } = string.Empty;
+}
+
 // Reserved DTOs from the bbcares1 scaffold.
 public sealed class LogoutRequest { }
 public sealed class RefreshTokenRequest { }

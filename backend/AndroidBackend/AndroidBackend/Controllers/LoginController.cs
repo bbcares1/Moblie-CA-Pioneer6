@@ -33,6 +33,18 @@ public class LoginController(AuthService authService, JwtService jwtService) : C
         return Ok(result);
     }
 
+    [AllowAnonymous, HttpPost("~/api/account/register")]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+    {
+        if (!authService.CanRegister)
+            return Problem(statusCode: 503, title: "Registration requires a database.");
+
+        if (!await authService.RegisterAsync(request))
+            return Conflict(new { message = "Account number already in use." });
+
+        return StatusCode(StatusCodes.Status201Created);
+    }
+
     [Authorize, HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {

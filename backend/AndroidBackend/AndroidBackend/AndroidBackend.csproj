@@ -8,6 +8,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<None Update="Prompts/WellnessChat.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 		<Folder Include="Data\" />
 		<Folder Include="Services\" />
 	</ItemGroup>

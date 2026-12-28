@@ -6,6 +6,7 @@ import com.example.androidapp.jwt.authorizedCall
 import com.example.androidapp.model.UpdateRecordDto
 import java.io.IOException
 import java.security.GeneralSecurityException
+import retrofit2.Response
 
 // Author: Jia
 enum class UpdateResult {
@@ -19,28 +20,35 @@ class UpdateRepository(
 ) {
     suspend fun save(id: Int, data: UpdateRecordDto): UpdateResult {
         if (id <= 0) return UpdateResult.INVALID
-        return try {
-            val response = authorizedCall(storage) { auth ->
-                when (data) {
-                    is UpdateRecordDto.Sleep -> api.updateSleep(auth, id, data)
-                    is UpdateRecordDto.Exercise -> api.updateExercise(auth, id, data)
-                    is UpdateRecordDto.Meal -> api.updateMeal(auth, id, data)
-                }
-            } ?: return UpdateResult.SIGN_IN
-            response.errorBody()?.close()
-            when (response.code()) {
-                204 -> UpdateResult.SAVED
-                400, 422 -> UpdateResult.INVALID
-                403 -> UpdateResult.FORBIDDEN
-                404 -> UpdateResult.NOT_FOUND
-                409 -> UpdateResult.CONFLICT
-                503 -> UpdateResult.UNAVAILABLE
-                else -> UpdateResult.SERVER_ERROR
+        return sendUpdate(storage) { auth ->
+            when (data) {
+                is UpdateRecordDto.Sleep -> api.updateSleep(auth, id, data)
+                is UpdateRecordDto.Exercise -> api.updateExercise(auth, id, data)
+                is UpdateRecordDto.Meal -> api.updateMeal(auth, id, data)
             }
-        } catch (e: IOException) {
-            UpdateResult.NETWORK_ERROR
-        } catch (e: GeneralSecurityException) {
-            UpdateResult.SIGN_IN
         }
     }
+}
+
+// Authors: Jia and Junie
+internal suspend fun <T> sendUpdate(
+    storage: JwtSession,
+    request: suspend (String) -> Response<T>
+): UpdateResult = try {
+    val response = authorizedCall(storage, request)
+    response?.errorBody()?.close()
+    when (response?.code()) {
+        null -> UpdateResult.SIGN_IN
+        201, 204 -> UpdateResult.SAVED
+        400, 422 -> UpdateResult.INVALID
+        403 -> UpdateResult.FORBIDDEN
+        404 -> UpdateResult.NOT_FOUND
+        409 -> UpdateResult.CONFLICT
+        503 -> UpdateResult.UNAVAILABLE
+        else -> UpdateResult.SERVER_ERROR
+    }
+} catch (_: IOException) {
+    UpdateResult.NETWORK_ERROR
+} catch (_: GeneralSecurityException) {
+    UpdateResult.SIGN_IN
 }

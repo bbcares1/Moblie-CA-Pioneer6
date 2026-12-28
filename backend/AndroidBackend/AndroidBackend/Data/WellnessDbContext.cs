@@ -7,10 +7,12 @@ namespace AndroidBackend.Data;
 // Authors: Owen, f11620196-cell and Jia
 public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : DbContext(options)
 {
+    public DbSet<SleepRecord> SleepRecords { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<WellnessRecord> Records { get; set; }
     public DbSet<Meal> Meals { get; set; }
     public DbSet<UserProfile> UserProfiles { get; set; }
+    public DbSet<ExerciseRecord> ExerciseRecords { get; set; }
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Database.GetConnectionString());
 
@@ -26,8 +28,14 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
         var mysqlDate = new ValueConverter<DateOnly, DateTime>(
             date => date.ToDateTime(TimeOnly.MinValue),
             value => DateOnly.FromDateTime(value));
+        modelBuilder.Entity<SleepRecord>().Property(r => r.Date).HasConversion(mysqlDate);
         modelBuilder.Entity<WellnessRecord>().Property(r => r.Date).HasConversion(mysqlDate);
         modelBuilder.Entity<Meal>().Property(m => m.Date).HasConversion(mysqlDate);
+        modelBuilder.Entity<ExerciseRecord>().Property(e => e.Date).HasConversion(mysqlDate);
+
+        modelBuilder.Entity<SleepRecord>()
+            .HasOne<User>().WithMany().HasForeignKey(r => r.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<WellnessRecord>()
             .HasOne<User>().WithMany().HasForeignKey(r => r.ProfileId)
@@ -54,5 +62,9 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
                 .HasForeignKey<UserProfile>(p => p.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+
+        modelBuilder.Entity<ExerciseRecord>()
+            .HasOne<User>().WithMany().HasForeignKey(e => e.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
