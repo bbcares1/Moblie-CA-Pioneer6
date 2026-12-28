@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AndroidBackend.Services;
 
-// Author: Jia
+// Author: Jia + Junie
 public sealed class UpdateService(WellnessDbContext db)
 {
     public bool IsConfigured => db.IsConfigured;
@@ -30,8 +30,14 @@ public sealed class UpdateService(WellnessDbContext db)
 
     public Task<int> UpdateMealAsync(int id, int profileId, UpdateMealRequest data, CancellationToken ct) =>
         db.Meals.Where(m => m.Id == id && m.ProfileId == profileId)
-            .ExecuteUpdateAsync(set => set
-                .SetProperty(m => m.Date, data.Date!.Value)
-                .SetProperty(m => m.Name, data.Name.Trim())
-                .SetProperty(m => m.Calories, data.Calories!.Value), ct);
+           .ExecuteUpdateAsync(set =>
+            {
+                set.SetProperty(m => m.Date, data.Date!.Value)
+                    .SetProperty(m => m.Name, data.Name.Trim())
+                    .SetProperty(m => m.Calories, data.Calories!.Value)
+                    .SetProperty(m => m.MealType, data.MealType)
+                    .SetProperty(m => m.Notes, data.CleanNotes);
+                if (data.Photo != null || data.RemovePhoto)
+                    set.SetProperty(m => m.Photo, data.Photo);
+            }, ct);
 }

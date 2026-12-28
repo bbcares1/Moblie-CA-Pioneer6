@@ -19,6 +19,45 @@ namespace AndroidBackend.Migrations
                 .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("AndroidBackend.Models.ExerciseRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Activity")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ExerciseMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId");
+
+                    b.ToTable("exercise_records");
+                });
+
             modelBuilder.Entity("AndroidBackend.Models.Meal", b =>
                 {
                     b.Property<int>("Id")
@@ -31,9 +70,18 @@ namespace AndroidBackend.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("date");
 
+                    b.Property<string>("MealType")
+                        .HasColumnType("varchar(20)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("longtext");
+
+                    b.Property<byte[]>("Photo")
+                        .HasColumnType("mediumblob");
 
                     b.Property<int>("ProfileId")
                         .HasColumnType("int");
@@ -42,7 +90,38 @@ namespace AndroidBackend.Migrations
 
                     b.HasIndex("ProfileId");
 
-                    b.ToTable("Meals");
+                    b.ToTable("meal_records");
+                });
+
+            modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("SleepHours")
+                        .HasColumnType("double");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId");
+
+                    b.ToTable("sleep_records");
                 });
 
             modelBuilder.Entity("AndroidBackend.Models.User", b =>
@@ -117,7 +196,25 @@ namespace AndroidBackend.Migrations
                     b.ToTable("Records");
                 });
 
+            modelBuilder.Entity("AndroidBackend.Models.ExerciseRecord", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("AndroidBackend.Models.Meal", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)
                         .WithMany()

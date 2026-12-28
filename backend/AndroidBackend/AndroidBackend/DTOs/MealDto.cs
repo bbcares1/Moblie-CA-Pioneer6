@@ -1,6 +1,6 @@
 namespace AndroidBackend.DTOs
 {
-    // Author: f11620196-cell
+    // Author: Junie
     public class MealDto
     {
         public int Id { get; set; }
@@ -12,5 +12,11 @@ namespace AndroidBackend.DTOs
         public string Name { get; set; } = string.Empty;
 
         public int Calories { get; set; }
+
+        public string? MealType { get; set; }
+
+        public string? Notes { get; set; }
+
+        public bool HasPhoto { get; set; }
     }
 }

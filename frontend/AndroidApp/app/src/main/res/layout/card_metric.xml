@@ -81,6 +81,16 @@
                 tools:text="Goal · 8 h" />
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/quickAdd"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/add_meal"
+            android:visibility="gone"
+            app:icon="@drawable/ic_plus" />
+
         <FrameLayout
             android:layout_width="@dimen/metric_ring"
             android:layout_height="@dimen/metric_ring">

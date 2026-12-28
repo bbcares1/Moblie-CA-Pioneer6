@@ -43,7 +43,7 @@ builder.Services.AddWellnessJwt(secret, sessions, seconds);
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UpdateService>();
-builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<DailySummaryService>();
 builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<SleepService>();
 builder.Services.AddScoped<ExerciseService>();
@@ -58,7 +58,8 @@ builder.Services.AddScoped<PromptService>();
 builder.Services.AddHttpClient("OpenRouter", client =>
     client.BaseAddress = new Uri("https://openrouter.ai/api/v1/"));
 builder.Services.AddHttpClient("FastAPI", client =>
-    client.BaseAddress = new Uri(builder.Configuration["AI:FastApiUrl"] ?? "http://127.0.0.1:8000/"));
+    client.BaseAddress = new Uri(builder.Configuration["AI:FastApiUrl"] ?? "http://127.0.0.1:8000/"))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
 
 var app = builder.Build();
 

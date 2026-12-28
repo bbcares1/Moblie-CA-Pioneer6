@@ -4,7 +4,7 @@
 
 ## At a glance
 
-The Android app signs in, loads the current user's wellness history and edits saved entries. One .NET process handles both authentication and records. **Home calculates today's totals on the phone.** A profile or daily preview stays local. To change a saved record, open its history row and save the edit.
+The Android app signs in, loads the current user's wellness history and edits saved entries. One .NET process handles both authentication and records. **Home calculates today's totals on the phone.** Chat uses the current goals and seven days of saved totals. Daily previews stay on the phone. To change a saved record, open its history row and save the edit.
 
 ```text
 Android Studio          VS Code or Visual Studio           MySQL
@@ -27,9 +27,9 @@ AccountActivity     →   LoginController.Logout          →   revoke session
 | Sleep or exercise | [History sheets](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) | [RecordsController](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs) | `Records` |
 | Nutrition | [Meals sheet](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) | [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) | `Meals` |
 | Edit any category | [UpdateActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/UpdateActivity.kt) → [UpdateRepository](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/UpdateRepository.kt) | [UpdateController](backend/AndroidBackend/AndroidBackend/Controllers/UpdateController.cs) → [UpdateService](backend/AndroidBackend/AndroidBackend/Services/UpdateService.cs) | Existing ID and owner |
-| Chatbot or agent | No connected screen | [Chat scaffold](backend/AndroidBackend/AndroidBackend/Controllers/ChatController.cs) → [FastAPI scaffold](backend/AIService/main.py) | No live workflow |
+| Chatbot | [ChatFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatFragment.kt) | [ChatController](backend/AndroidBackend/AndroidBackend/Controllers/ChatController.cs) → [FastAPI](backend/AIService/main.py) → Ollama | [Local setup](BACKEND.md#run-the-local-chatbot) |
 
-**Still open** · Registration, creating and deleting records, persistent profile/goals, chat and agent actions. A `Deleted` filter hides a flagged record. No DELETE endpoint exists.
+**Still open** · Registration, creating and deleting records, persistent profile/goals and agent actions. A `Deleted` filter hides a flagged record. No DELETE endpoint exists.
 
 [Main pseudocode](#main-pseudocode) · [Directory map](#directory-map) · [Android](#android) · [Backend](#backend) · [Database](#database) · [Tests](#tests) · [Scaffolds](#scaffolds) · [Supporting files](#supporting-files)
 
@@ -131,7 +131,7 @@ Moblie-CA-Pioneer6/
 │   │   │   ├── Data/ and Migrations/  EF Core model and schema history
 │   │   │   └── Views/ and wwwroot/  MVC starter website
 │   │   └── database/                Separate session table script
-│   └── AIService/                   Python scaffold
+│   └── AIService/                   Local chat service
 ├── tests/                           Standalone API checks
 └── *.md                             Overview, run guides and handover
 ```
@@ -155,7 +155,7 @@ Folder · [frontend/AndroidApp/app/src/main/java/com/example/androidapp](fronten
 | [Login/LoginApiService.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/Login/LoginApiService.kt) | Send account credentials to POST api/account/login → decode LoginResponse. |
 | [model/LoginRequest.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/model/LoginRequest.kt) | Carry accountNumber and password to the login endpoint. |
 | [model/LoginResponse.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/model/LoginResponse.kt) | Read success, message, userId, accountNumber and the optional token. |
-| [api/RetrofitClient.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/RetrofitClient.kt) | Build Retrofit with BuildConfig.API_URL, Gson and OkHttp → disable redirects → set 15-second connect and read timeouts. |
+| [api/RetrofitClient.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/RetrofitClient.kt) | Build Retrofit with BuildConfig.API_URL, Gson and OkHttp → disable redirects → allow 95 seconds for chat replies and 15 seconds for other calls. |
 | [jwt/TokenStorage.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/jwt/TokenStorage.kt) | Load or create an Android Keystore key → encrypt token with AES-GCM → store ciphertext and IV in private preferences. Decrypt on read or clear unreadable data. |
 | [jwt/ApiService.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/jwt/ApiService.kt) | Bind me, admin and logout. authorizedCall skips an absent token, attaches Bearer once, clears only the matching session on 401 and keeps a valid session on 403. |
 | [jwt/Models.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/jwt/Models.kt) | Decode Profile(profileId, username, role, expiresAt) and AdminResult(message). |
@@ -315,27 +315,27 @@ Folder · [frontend/AndroidApp/app/src/androidTest/java/com/example/androidapp](
 ## Scaffolds
 These files preserve starting points for future work. Empty declarations supply no runtime behaviour. The implemented record paths are in [Backend](#backend).
 
-### Python
+### Local chatbot
 
 Folder · [backend/AIService](backend/AIService)
 
 | File | Pseudocode or purpose |
 |---|---|
-| [main.py](backend/AIService/main.py) | Create a FastAPI app. No chat, inference or agent route has been wired. |
-| [requirements.txt](backend/AIService/requirements.txt) | Pin the FastAPI server dependencies for a future Python environment. |
+| [main.py](backend/AIService/main.py) | Register [POST /chat](backend/AIService/routers/chat_router.py) and call [local Qwen](backend/AIService/services/chatbot.py). |
+| [requirements.txt](backend/AIService/requirements.txt) | Pin the FastAPI server dependencies for local inference. |
 | [.gitignore](backend/AIService/.gitignore) | Keep Python environment and cache files out of version control. |
 
-### Reserved API code
+### Chat API and remaining scaffolds
 
 Folder · [backend/AndroidBackend/AndroidBackend](backend/AndroidBackend/AndroidBackend)
 
 | File | Pseudocode or purpose |
 |---|---|
-| [Controllers/ChatController.cs](backend/AndroidBackend/AndroidBackend/Controllers/ChatController.cs) | Reserved chat entry point. No HTTP action yet. |
-| [Services/ChatService.cs](backend/AndroidBackend/AndroidBackend/Services/ChatService.cs) | No provider call or conversation persistence yet. |
-| [Services/PromptService.cs](backend/AndroidBackend/AndroidBackend/Services/PromptService.cs) | No prompt construction yet. |
-| [DTOs/ChatDtos.cs](backend/AndroidBackend/AndroidBackend/DTOs/ChatDtos.cs) | Empty ChatRequest and ChatResponse shapes. |
-| [Prompts/WellnessChat.txt](backend/AndroidBackend/AndroidBackend/Prompts/WellnessChat.txt) | Empty text file reserved for a prompt. |
+| [Controllers/ChatController.cs](backend/AndroidBackend/AndroidBackend/Controllers/ChatController.cs) | Require JWT for POST /api/chat and return a reply and request ID. |
+| [Services/ChatService.cs](backend/AndroidBackend/AndroidBackend/Services/ChatService.cs) | Read owner-scoped records, aggregate daily values and call the loopback AI service. |
+| [Services/PromptService.cs](backend/AndroidBackend/AndroidBackend/Services/PromptService.cs) | Combine goals, measured totals and weekly statistics with instructions. |
+| [DTOs/ChatDtos.cs](backend/AndroidBackend/AndroidBackend/DTOs/ChatDtos.cs) | Validate goals, message, time offset and recent conversation turns. |
+| [Prompts/WellnessChat.txt](backend/AndroidBackend/AndroidBackend/Prompts/WellnessChat.txt) | Guide wellness replies and handling of missing data. |
 | [Controllers/DashboardController.cs](backend/AndroidBackend/AndroidBackend/Controllers/DashboardController.cs) | No dashboard endpoint. The phone currently adds the three lists. |
 | [Services/DashboardService.cs](backend/AndroidBackend/AndroidBackend/Services/DashboardService.cs) | No server-side aggregation yet. |
 | [Controllers/ProfileController.cs](backend/AndroidBackend/AndroidBackend/Controllers/ProfileController.cs) | No editable profile endpoint. Identity comes from JwtController. |
