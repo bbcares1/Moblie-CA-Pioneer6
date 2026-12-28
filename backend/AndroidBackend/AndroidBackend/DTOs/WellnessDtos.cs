@@ -1,7 +1,13 @@
 namespace AndroidBackend.DTOs;
 
 public sealed class DashboardDto { }
-public sealed class ProfileDto { }
+public sealed class ProfileDto
+{
+    public int ProfileId { get; set; }
+    public string? DisplayName { get; set; }
+    public decimal? HeightCm { get; set; }
+    public decimal? WeightKg { get; set; }
+}
 public sealed class SleepDto { }
 public sealed class ExerciseDto { }
 public sealed class NutritionDto { }
