@@ -20,46 +20,66 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
+
     private lateinit var binding: ActivityLoginBinding
     private lateinit var storage: TokenStorage
+
     private val loginRepo = LoginRepository()
     private var isPasswordVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
         storage = TokenStorage(this)
+
         initComponent()
 
         setLoading(true)
+
         lifecycleScope.launch {
-            val token = withContext(Dispatchers.IO) { storage.readToken() }
-            if (token.isNotBlank()) openProfile() else setLoading(false)
+            val token = withContext(Dispatchers.IO) {
+                storage.readToken()
+            }
+
+            if (token.isNotBlank()) {
+                openProfile()
+            } else {
+                setLoading(false)
+            }
         }
     }
 
     private fun initComponent() {
-        binding.btnSignup.setOnClickListener {
-            SignupFragment().show(supportFragmentManager, "signup")
+
+        binding.btnLogin.setOnClickListener {
+            login()
         }
-        supportFragmentManager.setFragmentResultListener("registered", this) { _, result ->
-            binding.editTextAccount.setText(result.getString("account"))
-            binding.editTextPassword.text.clear()
-            binding.textError.visibility = View.GONE
-            Toast.makeText(this, R.string.signup_done, Toast.LENGTH_LONG).show()
+
+        binding.btnshow.setOnClickListener {
+            show()
         }
-        binding.btnLogin.setOnClickListener { login() }
-        binding.btnshow.setOnClickListener { show() }
+
         binding.editTextPassword.setOnEditorActionListener { _, action, _ ->
-            if (action == EditorInfo.IME_ACTION_DONE) binding.btnLogin.performClick() else false
+
+            if (action == EditorInfo.IME_ACTION_DONE) {
+                binding.btnLogin.performClick()
+                true
+            } else {
+                false
+            }
         }
     }
 
     private fun login() {
+
         if (!binding.btnLogin.isEnabled) return
+
         val account = binding.editTextAccount.text.toString().trim()
         val password = binding.editTextPassword.text.toString()
+
         if (account.isBlank() || password.isBlank()) {
             showError(R.string.jwt_missing_login)
             return
@@ -69,15 +89,30 @@ class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
     }
 
     private fun performLogin(request: LoginRequest) {
+
         binding.textError.visibility = View.GONE
         setLoading(true)
+
         lifecycleScope.launch {
+
             try {
+
                 val response = loginRepo.login(request)
                 val token = response.body()?.token
+
                 when {
-                    response.code() == 401 -> showError(R.string.jwt_invalid_login)
-                    !response.isSuccessful || response.body()?.success != true || token.isNullOrBlank() -> showError(R.string.jwt_login_error)
+
+                    response.code() == 401 -> {
+                        showError(R.string.jwt_invalid_login)
+                    }
+
+                    !response.isSuccessful ||
+                            response.body()?.success != true ||
+                            token.isNullOrBlank() -> {
+
+                        showError(R.string.jwt_login_error)
+                    }
+
                     else -> {
                         withContext(Dispatchers.IO) { storage.saveToken(token) }
                         binding.editTextPassword.text.clear()
@@ -116,11 +151,13 @@ class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
     }
 
     private fun setLoading(isLoading: Boolean) {
+
         binding.btnLogin.isEnabled = !isLoading
-        binding.btnSignup.isEnabled = !isLoading
         binding.editTextAccount.isEnabled = !isLoading
         binding.editTextPassword.isEnabled = !isLoading
         binding.btnshow.isEnabled = !isLoading
-        binding.progressBarLogin.visibility = if (isLoading) View.VISIBLE else View.GONE
+
+        binding.progressBarLogin.visibility =
+            if (isLoading) View.VISIBLE else View.GONE
     }
 }

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import java.io.Serializable
 import com.example.androidapp.R
 import com.example.androidapp.jwt.Profile as AccountProfile
+import com.example.androidapp.model.DailySummary
 
 // Authors: bbcares1 and Ryan
 internal data class DashboardState(

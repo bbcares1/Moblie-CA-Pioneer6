@@ -2,8 +2,10 @@ package com.example.androidapp.dashboard
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.example.androidapp.R
@@ -11,6 +13,8 @@ import com.example.androidapp.databinding.FragmentDashboardBinding
 import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.jwt.authorizedCall
 import com.example.androidapp.jwt.createApiService
+import com.example.androidapp.meals.MEALS_CHANGED
+import com.example.androidapp.records.Category
 import com.example.androidapp.repository.SessionExpiredException
 import com.example.androidapp.repository.WellnessRepository
 import com.example.androidapp.returnToLogin
@@ -18,7 +22,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
-import java.time.LocalDate
 
 // Authors: bbcares1, f11620196-cell and Ryan
 class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
@@ -38,6 +41,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         }
         binding.nutritionCard.root.setOnClickListener { nav.navigate(R.id.meals) }
         binding.refreshToday.setOnClickListener { loadToday() }
+        parentFragmentManager.setFragmentResultListener(MEALS_CHANGED, viewLifecycleOwner) { _, _ -> loadToday() }
 
         dashboard.state.observe(viewLifecycleOwner) { state ->
             val profile = state.profile
@@ -54,6 +58,15 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     override fun onResume() {
         super.onResume()
         loadToday()
+    }
+
+    private fun showRecords(category: Category) {
+        val nav = findNavController()
+        val options = NavOptions.Builder()
+            .setLaunchSingleTop(true)
+            .setPopUpTo(R.id.home, inclusive = false, saveState = true)
+            .build()
+        nav.navigate(R.id.records, Bundle().apply { putString("category", category.name) }, options)
     }
 
     private fun loadToday() {
