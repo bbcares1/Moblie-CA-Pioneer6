@@ -74,7 +74,7 @@ internal class MealFormViewModel(app: Application, private val saved: SavedState
             val picture = _photo.value.takeIf { photoChanged }
             val request = MealRequest(
                 date = checkNotNull(date.value),
-                name = name,
+                name = name.ifBlank { null },
                 calories = calories,
                 mealType = mealType,
                 notes = notes.ifBlank { null },

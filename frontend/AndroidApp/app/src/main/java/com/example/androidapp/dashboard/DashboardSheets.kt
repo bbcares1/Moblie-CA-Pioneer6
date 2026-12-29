@@ -149,7 +149,8 @@ internal fun SheetEditorBinding.bindEditor(
 
 
 // Read and validate numeric input
-private fun EditText.readNumber(
+// internal: LogRecordFragment also uses this function
+internal fun EditText.readNumber(
     min: Double,
     max: Double,
     decimal: Boolean = false

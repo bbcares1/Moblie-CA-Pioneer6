@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import java.io.Serializable
+import java.time.LocalDate
 import com.example.androidapp.R
 import com.example.androidapp.jwt.Profile as AccountProfile
 import com.example.androidapp.model.DailySummary
@@ -21,13 +22,8 @@ internal class DashboardViewModel(savedState: SavedStateHandle) : ViewModel() {
     val state: LiveData<DashboardState> = session
     val current: DashboardState get() = checkNotNull(session.value)
 
-    fun save(profile: Profile, totals: DailyTotals, preview: Boolean) {
-        session.value = if (preview) {
-            val values = DailySummary(totals.sleepHours, totals.exerciseMinutes, totals.calories)
-            DashboardState(profile, values, R.string.preview_only)
-        } else {
-            current.copy(profile = profile)
-        }
+    fun saveProfile(profile: Profile) {
+        session.value = current.copy(profile = profile)
     }
 
     fun showAccount(account: AccountProfile) {
@@ -39,5 +35,11 @@ internal class DashboardViewModel(savedState: SavedStateHandle) : ViewModel() {
 
     fun showToday(totals: DailySummary?, status: Int) {
         session.value = current.copy(totals = totals, status = status)
+    }
+
+    // A failed refresh keeps the totals already loaded today instead of clearing the cards.
+    fun showFailure(status: Int) {
+        val today = LocalDate.now().toString()
+        session.value = current.copy(totals = current.totals?.takeIf { it.date == today }, status = status)
     }
 }

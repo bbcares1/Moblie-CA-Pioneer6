@@ -29,34 +29,24 @@ internal abstract class DashboardSheet(@LayoutRes layout: Int) :
 }
 
 // Authors: bbcares1 and f11620196-cell
-internal class ProfileFragment : EditorSheet(editProfile = true)
-
-// Authors: bbcares1 and f11620196-cell
-internal class LogRecordFragment : EditorSheet(editProfile = false)
-
-// Authors: bbcares1 and f11620196-cell
-internal abstract class EditorSheet(
-    private val editProfile: Boolean
-) : DashboardSheet(R.layout.sheet_editor) {
+internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val (profile, summary) = dashboard.current
-        val totals = DailyTotals(summary?.sleepHours ?: 0.0, summary?.exerciseMinutes ?: 0, summary?.calories ?: 0)
+        val profile = dashboard.current.profile
+        val totals = DailyTotals(0.0, 0, 0)
 
         val binding = SheetEditorBinding.bind(view)
-        if (editProfile) {
-            binding.accountButton.visibility = View.VISIBLE
-            binding.accountButton.setOnClickListener {
-                startActivity(Intent(requireContext(), AccountActivity::class.java))
-            }
+        binding.accountButton.visibility = View.VISIBLE
+        binding.accountButton.setOnClickListener {
+            startActivity(Intent(requireContext(), AccountActivity::class.java))
         }
         binding.bindEditor(
             profile,
             totals,
-            editProfile
-        ) { updatedProfile, updatedTotals ->
+            editProfile = true
+        ) { updatedProfile, _ ->
 
-            dashboard.save(updatedProfile, updatedTotals, preview = !editProfile)
+            dashboard.saveProfile(updatedProfile)
 
             findNavController().popBackStack()
         }

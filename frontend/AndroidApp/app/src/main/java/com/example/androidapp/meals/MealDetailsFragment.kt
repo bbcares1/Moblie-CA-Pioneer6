@@ -40,7 +40,7 @@ internal class MealDetailsFragment : DialogFragment() {
         if (meal.hasPhoto) loadPhoto()
 
         return MaterialAlertDialogBuilder(requireContext())
-            .setTitle(meal.name)
+            .setTitle(meal.displayName(requireContext()))
             .setView(binding.root)
             .setNeutralButton(R.string.meal_delete, null)
             .setNegativeButton(R.string.meal_close, null)
@@ -73,7 +73,13 @@ internal class MealDetailsFragment : DialogFragment() {
     private fun confirmDelete() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.meal_delete_title)
-            .setMessage(getString(R.string.meal_delete_message, meal.name, meal.date.toReadableDate()))
+            .setMessage(
+                getString(
+                    R.string.meal_delete_message,
+                    meal.displayName(requireContext()),
+                    meal.date.toReadableDate()
+                )
+            )
             .setNegativeButton(R.string.record_cancel, null)
             .setPositiveButton(R.string.meal_delete) { _, _ -> delete() }
             .show()

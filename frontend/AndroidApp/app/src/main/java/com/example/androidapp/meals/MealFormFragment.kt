@@ -45,7 +45,6 @@ internal class MealFormFragment : DialogFragment() {
         if (savedInstanceState == null) fillIn()
 
         binding.mealDate.setOnClickListener { pickDate() }
-        binding.mealName.doAfterTextChanged { binding.nameLayout.error = null }
         binding.mealCalories.doAfterTextChanged { binding.caloriesLayout.error = null }
         binding.gallery.setOnClickListener {
             gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
@@ -126,9 +125,8 @@ internal class MealFormFragment : DialogFragment() {
         val name = binding.mealName.text.toString().trim()
         val calories = binding.mealCalories.text.toString().toIntOrNull()
         val validCalories = calories != null && calories in 0..MAX_CALORIES
-        if (name.isEmpty()) binding.nameLayout.error = getString(R.string.record_food_error)
         if (!validCalories) binding.caloriesLayout.error = getString(R.string.meal_calorie_error, MAX_CALORIES)
-        if (name.isEmpty() || calories == null || !validCalories) return
+        if (calories == null || !validCalories) return
 
         val type = typeChips.firstOrNull { it.first == binding.mealTypes.checkedChipId }?.second
         form.save(name, calories, type, binding.mealNotes.text.toString().trim())
