@@ -68,19 +68,15 @@ internal abstract class EditorSheet(
         ) { updatedProfile, updatedTotals ->
 
             if (editProfile) {
-                // Keep the original Profile editing behavior.
                 dashboard.save(updatedProfile, updatedTotals, preview = false)
                 findNavController().popBackStack()
 
             } else {
-                // Save only Exercise. Sleep and Nutrition are handled separately.
                 viewLifecycleOwner.lifecycleScope.launch {
-
                     binding.save.isEnabled = false
 
                     try {
                         if (updatedTotals.exerciseMinutes > 0) {
-
                             val storage = TokenStorage(requireContext())
                             val repository = ExerciseRepository(storage)
 
@@ -112,6 +108,7 @@ internal abstract class EditorSheet(
                     } catch (_: IOException) {
                         binding.hint.setText(R.string.exercise_network_error)
                         binding.hint.isVisible = true
+
                     } finally {
                         if (isAdded) {
                             binding.save.isEnabled = true
@@ -119,6 +116,11 @@ internal abstract class EditorSheet(
                     }
                 }
             }
+        }
+
+        // Set Exercise input to zero when opening Log record.
+        if (!editProfile) {
+            binding.exerciseMinutes.setText("0")
         }
     }
 }
