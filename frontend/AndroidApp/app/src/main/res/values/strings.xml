@@ -69,4 +69,10 @@
     <string name="exercise_delete_message">Are you sure you want to delete this exercise record?</string>
     <string name="exercise_cancel">Cancel</string>
     <string name="exercise_delete">Delete</string>
+    <string name="exercise_daily_limit_error">Invalid exercise data or daily limit exceeded.</string>
+    <string name="exercise_service_unavailable">Exercise service is currently unavailable.</string>
+    <string name="exercise_save_error">Could not save exercise. Please try again.</string>
+    <string name="exercise_network_error">Network error. Please try again.</string>
+    <string name="exercise_type">Exercise Type</string>
+    <string name="exercise_notes_optional">Notes (Optional)</string>
 </resources>

@@ -12,6 +12,17 @@ import com.example.androidapp.databinding.SheetEditorBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import androidx.lifecycle.lifecycleScope
+import com.example.androidapp.api.ExerciseRequest
+import com.example.androidapp.jwt.TokenStorage
+import com.example.androidapp.repository.ExerciseRepository
+import com.example.androidapp.repository.SessionExpiredException
+import com.example.androidapp.returnToLogin
+import java.io.IOException
+import java.time.LocalDate
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import androidx.core.view.isVisible
 
 // Authors: bbcares1 and f11620196-cell
 internal abstract class DashboardSheet(@LayoutRes layout: Int) :
@@ -56,9 +67,58 @@ internal abstract class EditorSheet(
             editProfile
         ) { updatedProfile, updatedTotals ->
 
-            dashboard.save(updatedProfile, updatedTotals, preview = !editProfile)
+            if (editProfile) {
+                // Keep the original Profile editing behavior.
+                dashboard.save(updatedProfile, updatedTotals, preview = false)
+                findNavController().popBackStack()
 
-            findNavController().popBackStack()
+            } else {
+                // Save only Exercise. Sleep and Nutrition are handled separately.
+                viewLifecycleOwner.lifecycleScope.launch {
+
+                    binding.save.isEnabled = false
+
+                    try {
+                        if (updatedTotals.exerciseMinutes > 0) {
+
+                            val storage = TokenStorage(requireContext())
+                            val repository = ExerciseRepository(storage)
+
+                            val request = ExerciseRequest(
+                                date = LocalDate.now().toString(),
+                                activity = null,
+                                exerciseMinutes = updatedTotals.exerciseMinutes,
+                                notes = "Daily log"
+                            )
+
+                            repository.createExercise(request)
+                        }
+
+                        findNavController().popBackStack()
+
+                    } catch (_: SessionExpiredException) {
+                        requireActivity().returnToLogin(R.string.jwt_expired)
+
+                    } catch (e: HttpException) {
+                        binding.hint.setText(
+                            when (e.code()) {
+                                400 -> R.string.exercise_daily_limit_error
+                                503 -> R.string.exercise_service_unavailable
+                                else -> R.string.exercise_save_error
+                            }
+                        )
+                        binding.hint.isVisible = true
+
+                    } catch (_: IOException) {
+                        binding.hint.setText(R.string.exercise_network_error)
+                        binding.hint.isVisible = true
+                    } finally {
+                        if (isAdded) {
+                            binding.save.isEnabled = true
+                        }
+                    }
+                }
+            }
         }
     }
 }

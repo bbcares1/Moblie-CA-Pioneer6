@@ -79,7 +79,7 @@
             <!-- Exercise Type Dropdown -->
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/InputLayout"
-                android:hint="Exercise Type"
+                android:hint="@string/exercise_type"
                 app:endIconMode="dropdown_menu">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -88,7 +88,9 @@
                     android:layout_height="wrap_content"
                     android:inputType="textCapWords"
                     android:singleLine="true"
-                    android:completionThreshold="0" />
+                    android:completionThreshold="0"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="48dp" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -109,7 +111,7 @@
             <!-- Exercise Notes -->
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/InputLayout"
-                android:hint="Notes (Optional)">
+                android:hint="@string/exercise_notes_optional">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etExerciseNotes"
@@ -128,7 +130,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/gap"
-                android:text="Delete Exercise"
+                android:text="@string/exercise_delete_title"
                 android:textColor="@color/error"
                 android:visibility="gone" />
 

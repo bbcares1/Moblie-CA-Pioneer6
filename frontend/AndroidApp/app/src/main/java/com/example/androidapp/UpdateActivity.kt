@@ -26,6 +26,9 @@ import java.security.GeneralSecurityException
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import com.example.androidapp.exercise.setupExerciseTypes
+import com.example.androidapp.exercise.loadExerciseRecordData
+import com.example.androidapp.exercise.createExerciseRequest
 
 // Author: Jia
 // Exercise CRUD integration
@@ -83,7 +86,7 @@ class UpdateActivity : AppCompatActivity() {
             ?.lowercase() ?: ""
 
         setupRecordType()
-        setupExerciseTypes()
+        setupExerciseTypes(binding.etActivity)
 
         if (savedInstanceState == null) {
             loadRecordData()
@@ -120,46 +123,6 @@ class UpdateActivity : AppCompatActivity() {
 
     // Author: f11620196-cell
     // Exercise type dropdown and custom input
-    private fun setupExerciseTypes() {
-
-        val exerciseTypes = listOf(
-            "Running",
-            "Swimming",
-            "Cycling",
-            "Walking",
-            "Yoga",
-            "Gym",
-            "Hiking",
-            "Dancing",
-            "Basketball",
-            "Football",
-            "Other"
-        )
-
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_dropdown_item_1line,
-            exerciseTypes
-        )
-
-        binding.etActivity.setAdapter(adapter)
-
-        // Show all options without clearing the current text
-        binding.etActivity.setOnClickListener {
-            adapter.filter.filter(null) {
-                binding.etActivity.showDropDown()
-            }
-        }
-
-        binding.etActivity.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
-                adapter.filter.filter(null) {
-                    binding.etActivity.showDropDown()
-                }
-            }
-        }
-    }
-
     private fun setupRecordType() {
 
         binding.layoutSleep.visibility = View.GONE
@@ -215,25 +178,7 @@ class UpdateActivity : AppCompatActivity() {
                 }
             }
 
-            "exercise" -> {
-
-                binding.etActivity.setText(
-                    intent.getStringExtra("activity") ?: "",
-                    false
-                )
-
-                if (intent.hasExtra("exerciseMinutes")) {
-                    binding.etExerciseMinutes.setText(
-                        intent.getIntExtra(
-                            "exerciseMinutes", 0
-                        ).toString()
-                    )
-                }
-
-                binding.etExerciseNotes.setText(
-                    intent.getStringExtra("notes") ?: ""
-                )
-            }
+            "exercise" -> loadExerciseRecordData(binding, intent)
 
             "nutrition" -> {
 
@@ -300,37 +245,10 @@ class UpdateActivity : AppCompatActivity() {
         when (recordType) {
 
             "exercise" -> {
+                val request = createExerciseRequest(binding, date)
+                    ?: return
 
-                val activity = binding.etActivity.text
-                    .toString().trim()
-
-                val minutes = binding.etExerciseMinutes.text
-                    .toString().toIntOrNull()
-
-                val notes = binding.etExerciseNotes.text
-                    .toString().trim()
-                    .takeIf { it.isNotEmpty() }
-
-                if (activity.isBlank() || activity.length > 100) {
-                    binding.etActivity.error =
-                        getString(R.string.record_activity_error)
-                    return
-                }
-
-                if (minutes == null || minutes !in 1..1440) {
-                    binding.etExerciseMinutes.error =
-                        getString(R.string.record_duration_error)
-                    return
-                }
-
-                saveExercise(
-                    ExerciseRequest(
-                        date = date,
-                        activity = activity,
-                        exerciseMinutes = minutes,
-                        notes = notes
-                    )
-                )
+                saveExercise(request)
             }
 
             "sleep" -> {

@@ -26,7 +26,6 @@ namespace AndroidBackend.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Activity")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
@@ -245,20 +244,20 @@ namespace AndroidBackend.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AndroidBackend.Models.UserProfile", b =>
-                {
-                    b.HasOne("AndroidBackend.Models.User", null)
-                        .WithOne()
-                        .HasForeignKey("AndroidBackend.Models.UserProfile", "UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)
                         .WithMany()
                         .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AndroidBackend.Models.UserProfile", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithOne()
+                        .HasForeignKey("AndroidBackend.Models.UserProfile", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
