@@ -58,4 +58,15 @@
     <string name="today_failed">Could not load today’s records</string>
     <string name="unset">—</string>
     <string name="refresh_today">Refresh</string>
+    <!-- Exercise Messages -->
+    <string name="exercise_added_successfully">Exercise added successfully</string>
+    <string name="exercise_updated_successfully">Exercise updated successfully</string>
+    <string name="exercise_deleted_successfully">Exercise deleted successfully</string>
+    <string name="add_exercise_title">Add Exercise</string>
+    <string name="exercise_add">Add</string>
+    <!-- Exercise Delete Confirmation -->
+    <string name="exercise_delete_title">Delete Exercise</string>
+    <string name="exercise_delete_message">Are you sure you want to delete this exercise record?</string>
+    <string name="exercise_cancel">Cancel</string>
+    <string name="exercise_delete">Delete</string>
 </resources>

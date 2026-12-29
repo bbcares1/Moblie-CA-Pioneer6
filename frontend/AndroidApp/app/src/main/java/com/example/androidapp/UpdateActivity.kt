@@ -90,8 +90,8 @@ class UpdateActivity : AppCompatActivity() {
         }
 
         if (isNewExercise) {
-            binding.tvTitle.text = "Add Exercise"
-            binding.btnSave.text = "Add"
+            binding.tvTitle.text = getString(R.string.add_exercise_title)
+            binding.btnSave.text = getString(R.string.exercise_add)
         }
 
         binding.btnDeleteExercise.visibility =
@@ -478,16 +478,14 @@ class UpdateActivity : AppCompatActivity() {
     }
 
     // Author: f11620196-cell
-    // Delete confirmation
+// Delete confirmation
     private fun confirmDeleteExercise() {
 
         AlertDialog.Builder(this)
-            .setTitle("Delete Exercise")
-            .setMessage(
-                "Are you sure you want to delete this exercise record?"
-            )
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Delete") { _, _ ->
+            .setTitle(R.string.exercise_delete_title)
+            .setMessage(R.string.exercise_delete_message)
+            .setNegativeButton(R.string.exercise_cancel, null)
+            .setPositiveButton(R.string.exercise_delete) { _, _ ->
                 deleteExercise()
             }
             .show()
@@ -505,7 +503,7 @@ class UpdateActivity : AppCompatActivity() {
 
                 exerciseRepository.deleteExercise(recordId)
 
-                finishUpdate()
+                finishUpdate(R.string.exercise_deleted_successfully)
 
             } catch (_: SessionExpiredException) {
 
@@ -535,7 +533,7 @@ class UpdateActivity : AppCompatActivity() {
         }
     }
 
-    private fun finishUpdate() {
+    private fun finishUpdate(successMessage: Int? = null) {
 
         setResult(
             RESULT_OK,
@@ -545,9 +543,9 @@ class UpdateActivity : AppCompatActivity() {
             }
         )
 
-        val message = when {
-            isNewExercise -> "Exercise added successfully"
-            recordType == "exercise" -> "Exercise updated successfully"
+        val message = successMessage?.let { getString(it) } ?: when {
+            isNewExercise -> getString(R.string.exercise_added_successfully)
+            recordType == "exercise" -> getString(R.string.exercise_updated_successfully)
             else -> getString(R.string.record_saved)
         }
 
@@ -581,7 +579,7 @@ class UpdateActivity : AppCompatActivity() {
 
             btnSave.text = when {
                 saving -> getString(R.string.record_saving)
-                isNewExercise -> "Add"
+                isNewExercise -> getString(R.string.exercise_add)
                 else -> getString(R.string.record_save)
             }
         }

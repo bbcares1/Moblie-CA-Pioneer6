@@ -6,7 +6,7 @@ namespace AndroidBackend.DTOs;
 public class ExerciseUpdateRequest
 {
     [Required]
-    public DateOnly Date { get; set; }
+    public DateOnly? Date { get; set; }
 
     [Required]
     [MaxLength(100)]

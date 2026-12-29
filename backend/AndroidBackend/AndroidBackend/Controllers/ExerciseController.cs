@@ -22,6 +22,8 @@ public class ExerciseController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ExerciseRecordDto>>> GetExercises()
     {
+        if (!_exerciseService.IsConfigured)
+                return Problem(statusCode: 503, title: "Database connection is not configured.");
         var profileId = User.ProfileId();
 
         var records = await _exerciseService.GetExercisesAsync(profileId);
@@ -33,6 +35,9 @@ public class ExerciseController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ExerciseRecordDto>> GetExercise(int id)
     {
+        if (!_exerciseService.IsConfigured)
+            return Problem(statusCode: 503, title: "Database connection is not configured.");
+
         var profileId = User.ProfileId();
 
         var record = await _exerciseService.GetExerciseByIdAsync(id, profileId);
@@ -48,10 +53,20 @@ public class ExerciseController : ControllerBase
     // POST: api/exercise
     [HttpPost]
     public async Task<ActionResult<ExerciseRecordDto>> CreateExercise(
-    ExerciseCreateRequest request)
+        ExerciseCreateRequest request)
     {
+        if (!_exerciseService.IsConfigured)
+            return Problem(statusCode: 503, title: "Database connection is not configured.");
 
         var profileId = User.ProfileId();
+
+        if (await _exerciseService.ExceedsDailyLimitAsync(
+                profileId,
+                request.Date!.Value,
+                request.ExerciseMinutes))
+        {
+            return BadRequest("Daily exercise duration cannot exceed 1440 minutes.");
+        }
 
         var created = await _exerciseService.CreateExerciseAsync(profileId, request);
 
@@ -66,8 +81,19 @@ public class ExerciseController : ControllerBase
     public async Task<IActionResult> UpdateExercise(
     int id, ExerciseUpdateRequest request)
     {
+       if (!_exerciseService.IsConfigured)
+           return Problem(statusCode: 503, title: "Database connection is not configured.");
 
         var profileId = User.ProfileId();
+
+        if (await _exerciseService.ExceedsDailyLimitAsync(
+                profileId,
+                request.Date!.Value,
+                request.ExerciseMinutes,
+                id))
+        {
+            return BadRequest("Daily exercise duration cannot exceed 1440 minutes.");
+        }
 
         var updated = await _exerciseService.UpdateExerciseAsync(
     id, profileId, request);
@@ -84,6 +110,10 @@ public class ExerciseController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteExercise(int id)
     {
+
+        if (!_exerciseService.IsConfigured)
+            return Problem(statusCode: 503, title: "Database connection is not configured.");
+
         var profileId = User.ProfileId();
 
         var deleted = await _exerciseService.DeleteExerciseAsync(
