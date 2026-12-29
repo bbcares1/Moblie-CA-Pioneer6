@@ -11,7 +11,7 @@
     <string name="metric_value">%1$s %2$s</string>
     <string name="metric_goal">Goal · %1$s %2$s</string>
     <string name="percentage">%1$d%%</string>
-    <string name="log_record">Preview daily totals</string>
+    <string name="log_record">Log record</string>
     <string name="home">Home</string>
     <string name="records">Records</string>
     <string name="meals">Meals</string>
@@ -24,7 +24,7 @@
     <string name="sleep_hours">Sleep (hours)</string>
     <string name="exercise_minutes">Exercise (minutes)</string>
     <string name="nutrition_kcal">Nutrition (kcal)</string>
-    <string name="record_hint">Preview only. Changes here do not update your saved records.</string>
+    <string name="record_hint">Save sleep adds a new entry for today. To edit a saved entry, tap it in Sleep history. Apply preview does not save any records.</string>
     <string name="save_profile">Apply for this session</string>
     <string name="save_record">Apply preview</string>
     <string name="edit_today">Preview daily totals</string>

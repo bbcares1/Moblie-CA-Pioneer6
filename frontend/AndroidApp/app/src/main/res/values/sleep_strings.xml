@@ -10,4 +10,6 @@
     <string name="sleep_missing">This record is no longer available.</string>
     <string name="sleep_saved">Sleep saved</string>
     <string name="sleep_removed">Sleep deleted</string>
+    <string name="save_sleep">Save sleep</string>
+    <string name="saving_sleep">Saving sleep…</string>
 </resources>

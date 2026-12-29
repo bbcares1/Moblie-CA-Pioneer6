@@ -8,6 +8,7 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.LayoutRes
 import androidx.core.widget.doAfterTextChanged
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
@@ -308,7 +309,39 @@ internal abstract class HistorySheet(
 internal class ProfileFragment : EditorSheet(editProfile = true)
 
 // Authors: bbcares1 and f11620196-cell
-internal class LogRecordFragment : EditorSheet(editProfile = false)
+internal class LogRecordFragment : EditorSheet(editProfile = false) {
+    private val sleep by viewModels<HomeSleepViewModel>()
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val binding = SheetEditorBinding.bind(view)
+        binding.saveSleep.visibility = View.VISIBLE
+        binding.saveSleep.setOnClickListener {
+            val hours = binding.sleepHours.readNumber(0.1, 24.0, decimal = true)
+                ?: return@setOnClickListener
+            sleep.save(hours)
+        }
+        sleep.state.observe(viewLifecycleOwner) { state ->
+            val busy = state == HomeSleepViewModel.State.SAVING
+            isCancelable = !busy
+            binding.saveSleep.isEnabled = !busy
+            binding.saveSleep.setText(if (busy) R.string.saving_sleep else R.string.save_sleep)
+            binding.sleepHours.isEnabled = !busy
+            binding.exerciseMinutes.isEnabled = !busy
+            binding.calories.isEnabled = !busy
+            binding.save.visibility = if (busy) View.GONE else View.VISIBLE
+            when (state) {
+                HomeSleepViewModel.State.SAVED -> {
+                    parentFragmentManager.setFragmentResult("sleepChanged", Bundle())
+                    findNavController().popBackStack()
+                }
+                HomeSleepViewModel.State.EXPIRED -> requireActivity().returnToLogin(R.string.jwt_expired)
+                HomeSleepViewModel.State.ERROR -> binding.hint.setText(R.string.sleep_error)
+                else -> binding.hint.setText(R.string.record_hint)
+            }
+        }
+    }
+}
 
 // Authors: bbcares1 and f11620196-cell
 internal abstract class EditorSheet(
