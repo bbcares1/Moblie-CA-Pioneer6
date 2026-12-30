@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Imran -->
+<resources>
+    <string name="agent_goals">Your goals · %1$s h of sleep · %2$d min of exercise</string>
+    <string name="agent_privacy">Analysis shares only goals and activity summaries with OpenRouter.</string>
+    <string name="agent_analyse">Analyse my wellness</string>
+    <string name="agent_open_saved">View saved recommendations</string>
+    <string name="agent_review">Goal review</string>
+    <string name="agent_saved">Saved recommendations</string>
+    <string name="agent_empty">No recommendations saved yet. You can save a suggestion after a goal review.</string>
+    <string name="agent_back">Back to AI</string>
+    <string name="agent_loading">Checking your recent records…</string>
+    <string name="agent_loading_saved">Loading your saved recommendations…</string>
+    <string name="agent_confirming">Updating your recommendation…</string>
+    <string name="agent_save">Save recommendation</string>
+    <string name="agent_dismiss">Dismiss</string>
+    <string name="agent_dismissed">Dismissed. Nothing was saved.</string>
+    <string name="agent_confirmed">Recommendation saved</string>
+    <string name="agent_next">Suggested next step</string>
+    <string name="agent_good">Both averages meet your goals</string>
+    <string name="agent_good_note">Keep up your routine. There is no new suggestion to save.</string>
+    <string name="agent_need">A few more entries will help</string>
+    <string name="agent_need_note">Log sleep and exercise on at least three days this week. Missing days do not count as zero.</string>
+    <string name="agent_no_action">No new suggestion</string>
+    <string name="agent_no_action_note">Review your averages below and check again after your next entry.</string>
+    <string name="agent_avg">%1$s %2$s average</string>
+    <string name="agent_goal">Daily goal · %1$s %2$s</string>
+    <string name="agent_window">%1$d of the last %2$d days logged</string>
+    <string name="agent_nodata">No entries yet</string>
+    <string name="agent_checked">What the agent checked</string>
+    <string name="agent_error">Could not finish the review</string>
+    <string name="agent_unavailable">Unable to complete this request. Please try again later.</string>
+    <string name="agent_decision_error">Could not confirm your choice. Check your saved recommendations before starting another review.</string>
+    <string name="agent_retry">Try again</string>
+    <string name="agent_entry">%1$s · %2$s</string>
+</resources>

@@ -11,17 +11,26 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.navGraphViewModels
+import androidx.navigation.fragment.findNavController
 import com.example.androidapp.R
 import com.example.androidapp.dashboard.DashboardViewModel
+import com.example.androidapp.dashboard.display
 import com.example.androidapp.databinding.FragmentChatBinding
 import com.example.androidapp.returnToLogin
 
+// Authors: bbcares1 (chat) and Imran (review and saved recommendations)
 class ChatFragment : Fragment(R.layout.fragment_chat) {
     private val chat by activityViewModels<ChatViewModel>()
     private val dashboard by navGraphViewModels<DashboardViewModel>(R.id.dashboard_graph)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val binding = FragmentChatBinding.bind(view)
+        binding.analyse.setOnClickListener { findNavController().navigate(R.id.goalReview) }
+        binding.saved.setOnClickListener { findNavController().navigate(R.id.savedRecommendations) }
+        dashboard.state.observe(viewLifecycleOwner) {
+            val goals = it.profile.goals
+            binding.goals.text = getString(R.string.agent_goals, goals.sleepHours.display(), goals.exerciseMinutes)
+        }
         // BottomNavigationView already applies IME insets. Keep the newest bubble in view.
         binding.transcript.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top < oldBottom - oldTop) binding.scrollToLatest()

@@ -258,6 +258,16 @@ On a freshly migrated disposable database with two seeded accounts and empty his
 
 Run `python tests/check_jwt.py` from the repository root with Python 3.10+ and .NET 10. It starts private memory-only hosts and tests both login paths, invalid tokens, roles, expiry, revocation, independent sessions and unavailable record storage. This test does not cover MySQL. For the DB path use the isolated setup, verify both accounts, change all three entries via Android, refresh, and confirm persisted values and logout. See [Android tests](FRONTEND.md#verify-a-change).
 
+### Run the wellness agent
+
+Apply the EF migrations including `AddRecommendations`. Before starting FastAPI, the person deploying the app must confirm the OpenRouter key for this deployment and set `OPENROUTER_API_KEY` in the FastAPI process environment. Do not put the key in Android, source control or the submission archive. Use the Python environment and Uvicorn command below. No Ollama process is needed for goal review.
+
+Open **AI → Analyse my wellness**. The phone sends its current sleep and exercise goals and time offset to `POST /api/agent/review`. The .NET API uses the signed-in account to read daily totals. The [FastAPI agent](backend/AIService/routers/agent_router.py) uses `nvidia/nemotron-3.5-lightning:free` on OpenRouter to choose tools. Only numeric goals and aggregate statistics go to the model. No notes, account identifiers or tokens are included. If the free endpoint is busy, try again later.
+
+For a demo, record three days meeting both goals, then compare with three days below the sleep goal. Look at the checks on the phone. The agent can extend a three-day lookup to seven days. Missing days are excluded from the mean. A suggestion requires at least three logged days for that metric and an average below the target.
+
+The [API](backend/AndroidBackend/AndroidBackend/Controllers/AgentController.cs) holds a suggestion for ten minutes in the current session. `POST /api/agent/proposals/{id}` accepts a single decision (`approved` true or false). Only approval creates a row. `GET /api/agent/recommendations` returns the signed-in account's saved suggestions, newest first.
+
 ### Run the local chatbot
 
 Start Ollama on the backend computer. Check `ollama list` and run `ollama pull qwen3:4b` only if missing. Keep Ollama listening locally on port 11434. In a separate terminal from the repository root, use Python 3.12 and run the following commands. On Windows replace `.venv/bin/python` with `.venv/Scripts/python.exe` and `python3` with `py -3.12`.
@@ -296,4 +306,4 @@ YK *2 RAG*, pp. 6–7, covers structured retrieval. *3 LLM Application Integrati
 - Backend/YK, 4 JWT pp. 25, 27 and 33 and the archives `4 JWTDemo1.zip` and `5 secure-api.zip` demonstrate signing and bearer validation. The active-session check adds immediate revocation.
 - [API walkthrough](https://github.com/darryl1975/APIwalkthrough20261214) demonstrates controller, service and DTO separation in Java. Here ASP.NET Core provides the same roles. The YK FastAPI car-rental archive shows a router and chatbot bridge. The five-turn context follows the chatbot memory example.
 
-Pending features are signup, record creation/deletion, persistent profile/goals and agent. Empty controller or DTO files are reserved names, not usable API routes.
+The goal review follows the Day 1 agent loop. Each model turn requests tools or stops. [AgentService](backend/AndroidBackend/AndroidBackend/Services/AgentService.cs) runs permitted lookups and returns the observations with their call IDs. A save request pauses for user approval.

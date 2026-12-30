@@ -30,6 +30,19 @@
         android:label="@string/chat"
         tools:layout="@layout/fragment_chat" />
 
+    <!-- Author: Imran -->
+    <fragment
+        android:id="@+id/goalReview"
+        android:name="com.example.androidapp.agent.AgentFragment"
+        android:label="@string/agent_review"
+        tools:layout="@layout/fragment_agent" />
+
+    <fragment
+        android:id="@+id/savedRecommendations"
+        android:name="com.example.androidapp.agent.AgentFragment"
+        android:label="@string/agent_saved"
+        tools:layout="@layout/fragment_agent" />
+
     <dialog
         android:id="@+id/profile"
         android:name="com.example.androidapp.dashboard.ProfileFragment"
