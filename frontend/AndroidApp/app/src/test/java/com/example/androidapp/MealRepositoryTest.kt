@@ -65,10 +65,10 @@ class MealRepositoryTest {
         )
 
         server.enqueue(MockResponse().setResponseCode(204))
-        assertEquals(UpdateResult.SAVED, repository.save(7, MealRequest("2026-12-24", "Rice", 450)))
+        assertEquals(UpdateResult.SAVED, repository.save(7, MealRequest("2026-12-24", null, 450)))
         
         assertEquals(
-            JsonParser.parseString("""{"date":"2026-12-24","name":"Rice","calories":450}"""),
+            JsonParser.parseString("""{"date":"2026-12-24","calories":450}"""),
             JsonParser.parseString(takeRequest("PUT", "/api/meals/7").body.readUtf8())
         )
     }

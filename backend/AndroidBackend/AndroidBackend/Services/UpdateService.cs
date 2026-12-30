@@ -33,7 +33,7 @@ public sealed class UpdateService(WellnessDbContext db)
            .ExecuteUpdateAsync(set =>
             {
                 set.SetProperty(m => m.Date, data.Date!.Value)
-                    .SetProperty(m => m.Name, data.Name.Trim())
+                    .SetProperty(m => m.Name, data.CleanName)
                     .SetProperty(m => m.Calories, data.Calories!.Value)
                     .SetProperty(m => m.MealType, data.MealType)
                     .SetProperty(m => m.Notes, data.CleanNotes);

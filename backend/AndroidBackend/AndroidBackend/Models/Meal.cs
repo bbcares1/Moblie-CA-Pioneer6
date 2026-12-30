@@ -13,7 +13,7 @@ namespace AndroidBackend.Models
         [Column(TypeName = "date")]
         public DateOnly Date { get; set; }
 
-        public string Name { get; set; } = string.Empty;
+        public string? Name { get; set; }
 
         public int Calories { get; set; }
 

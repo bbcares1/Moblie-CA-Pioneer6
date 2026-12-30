@@ -7,7 +7,7 @@ data class Meal(
     val id: Int,
     val profileId: Int,
     val date: String,
-    val name: String,
+    val name: String? = null,
     val calories: Int,
     val mealType: String? = null,
     val notes: String? = null,

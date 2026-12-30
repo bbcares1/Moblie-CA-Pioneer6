@@ -2,7 +2,6 @@ package com.example.androidapp.dashboard
 
 import android.os.Bundle
 import android.view.View
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
@@ -36,8 +35,6 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.sleepCard.root.setOnClickListener { showRecords(Category.Sleep) }
         binding.exerciseCard.root.setOnClickListener { showRecords(Category.Exercise) }
         binding.nutritionCard.root.setOnClickListener { showRecords(Category.Nutrition) }
-        binding.nutritionCard.quickAdd.isVisible = true
-        binding.nutritionCard.quickAdd.setOnClickListener { nav.navigate(R.id.mealForm) }
         binding.refreshToday.setOnClickListener { loadToday() }
         parentFragmentManager.setFragmentResultListener(MEALS_CHANGED, viewLifecycleOwner) { _, _ -> loadToday() }
         parentFragmentManager.setFragmentResultListener("sleepChanged", viewLifecycleOwner) { _, _ -> loadToday() }
@@ -81,9 +78,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             } catch (_: SessionExpiredException) {
                 requireActivity().returnToLogin(R.string.jwt_expired)
             } catch (e: HttpException) {
-                dashboard.showToday(null, if (e.code() == 503) R.string.no_store else R.string.today_failed)
+                dashboard.showFailure(if (e.code() == 503) R.string.no_store else R.string.today_failed)
             } catch (_: IOException) {
-                dashboard.showToday(null, R.string.today_failed)
+                dashboard.showFailure(R.string.today_failed)
             }
         }
     }
