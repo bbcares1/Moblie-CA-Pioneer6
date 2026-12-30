@@ -28,16 +28,15 @@ internal fun CardProfileBinding.bindProfile(profile: Profile) {
     }
 }
 
-internal fun CardMetricBinding.bindMetric(metric: Metric, totals: DailyTotals?, goals: DailyTotals) {
+internal fun CardMetricBinding.bindMetric(metric: Metric, value: Double?, goals: DailyTotals) {
     val context = root.context
-    val value = totals?.let(metric::value) ?: 0.0
     val target = metric.value(goals)
-    val progress = value / target
+    val progress = (value ?: 0.0) / target
     val color = context.getColor(metric.color)
     val tint = ColorUtils.blendARGB(context.getColor(R.color.surface), color, 0.14f)
 
     title.setText(metric.title)
-    amount.text = if (totals == null) context.getString(R.string.unset) else value.display()
+    amount.text = if (value == null) context.getString(R.string.unset) else value.display()
     unit.text = metric.unit
     goal.text = context.getString(R.string.metric_goal, target.display(), metric.unit)
     icon.setImageResource(metric.icon)
@@ -48,5 +47,5 @@ internal fun CardMetricBinding.bindMetric(metric: Metric, totals: DailyTotals?, 
     ring.setIndicatorColor(color)
     ring.trackColor = tint
     ring.progress = (progress.coerceAtMost(1.0) * ring.max).roundToInt()
-    percentage.text = if (totals == null) "" else context.getString(R.string.percentage, (progress * 100).roundToInt())
+    percentage.text = if (value == null) "" else context.getString(R.string.percentage, (progress * 100).roundToInt())
 }

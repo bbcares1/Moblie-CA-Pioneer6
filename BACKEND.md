@@ -2,7 +2,7 @@
 
 **Pioneer6 · dv** &nbsp; / &nbsp; [Start here](README.md) · [Android](FRONTEND.md) · [API source](backend/AndroidBackend/AndroidBackend)
 
-One ASP.NET Core process handles account login, sessions, reading saved records and updating them. The dashboard gets its totals from the three lists. There is no second retrieval server. Neither FastAPI nor an LLM provider is needed to run these paths.
+One ASP.NET Core process handles account login, sessions, reading saved records and updating them. Dashboard and Chat share [DailySummaryService](backend/AndroidBackend/AndroidBackend/Services/DailySummaryService.cs). Only Chat needs the local model.
 
 ## Run locally
 
@@ -51,6 +51,7 @@ $db["User ID"] = $login.UserName
 $db["Password"] = $login.GetNetworkCredential().Password
 $env:JWT_DEMO_MYSQL = $db.ConnectionString
 dotnet tool restore
+dotnet restore AndroidBackend.slnx
 dotnet ef database update --project AndroidBackend
 ```
 
@@ -68,15 +69,15 @@ Set-Location ../..
 dotnet run --project backend/AndroidBackend/AndroidBackend --launch-profile Android
 ```
 
-4. Sign in as STUDENT1 or STUDENT2. Fresh history is empty. To exercise the existing edit screens before creation is implemented, the following **optional test fixtures** are for the new disposable schema only. Run once after seeding, using the correct test date for the device. The app does not auto-populate records.
+4. Sign in as STUDENT1 or STUDENT2. Fresh history is empty. Add entries in Records or use these **optional test fixtures** in the new disposable schema. Run once after seeding, using the correct test date for the device. The app does not auto-populate records.
 
 ```sql
 USE pioneer6_dv_test;
-INSERT INTO Records (ProfileId, Date, SleepHours, Deleted)
-SELECT UserId, CURRENT_DATE(), 7.5, 0 FROM users WHERE AccountNumber = 'STUDENT1';
-INSERT INTO Records (ProfileId, Date, Activity, ExerciseMinutes, Deleted)
-SELECT UserId, CURRENT_DATE(), 'Walking', 25, 0 FROM users WHERE AccountNumber = 'STUDENT1';
-INSERT INTO Meals (ProfileId, Date, Name, Calories)
+INSERT INTO sleep_records (ProfileId, Date, SleepHours, Deleted, CreatedAt, UpdatedAt)
+SELECT UserId, CURRENT_DATE(), 7.5, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM users WHERE AccountNumber = 'STUDENT1';
+INSERT INTO exercise_records (ProfileId, Date, Activity, ExerciseMinutes, Deleted, CreatedAt, UpdatedAt)
+SELECT UserId, CURRENT_DATE(), 'Walking', 25, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM users WHERE AccountNumber = 'STUDENT1';
+INSERT INTO meal_records (ProfileId, Date, Name, Calories)
 SELECT UserId, CURRENT_DATE(), 'Test lunch', 475 FROM users WHERE AccountNumber = 'STUDENT1';
 ```
 
@@ -115,14 +116,16 @@ sequenceDiagram
 | Data, Models, Migrations | One WellnessDbContext, users, records, meals and ordered EF migration history |
 | Security | JWT bearer configuration, profile claim access and two IJwtSessions implementations |
 | ../database | ADO.NET session table script, separate from EF migrations |
-| Prompts, ../../AIService | Reserved AI prompt and separate Python service scaffold |
+| Prompts, ../../AIService | Wellness chat prompt and local FastAPI service |
 
 ## Database model
 
 ```mermaid
 erDiagram
     users ||--o{ Records : owns
-    users ||--o{ Meals : owns
+    users ||--o{ sleep_records : owns
+    users ||--o{ exercise_records : owns
+    users ||--o{ meal_records : owns
     users ||..o{ jwt_sessions : identifies
     users {
         int UserId PK
@@ -141,7 +144,22 @@ erDiagram
         string Notes
         bool Deleted
     }
-    Meals {
+    sleep_records {
+        int Id PK
+        int ProfileId FK
+        date Date
+        double SleepHours
+        bool Deleted
+    }
+    exercise_records {
+        int Id PK
+        int ProfileId FK
+        date Date
+        string Activity
+        int ExerciseMinutes
+        bool Deleted
+    }
+    meal_records {
         int Id PK
         int ProfileId FK
         date Date
@@ -157,7 +175,8 @@ erDiagram
 
 - `users.UserId` is the JWT `profileId`. There is no separate durable profile entity. The session link is logical, with no foreign key in `jwt.sql`. Account numbers are unique and normalised to uppercase on lookup.
 - The integration migration restores user ID auto-increment after an earlier rename. It creates owner foreign keys for Records and Meals with restricted deletion. EF converts DateOnly to the provider's DateTime representation while retaining SQL DATE and ISO date JSON.
-- Sleep and exercise share Records. Each may occupy its own row. A combined row has a single date, so changing its date affects both views. Deleted records are filtered from reads and writes. Meals has no deletion flag.
+- Apply EF migrations through `AddSleepRecords` before starting this version. Check existing databases for manually created tables first. The migration leaves legacy `Records` intact and does not copy its rows. The old `/api/records/*` routes still access that table. Entries saved only there stay out of the new history, dashboard and chat.
+- Dashboard and Chat aggregate `sleep_records`, `exercise_records` and `meal_records` by signed-in profile and calendar date. Sleep and exercise exclude soft-deleted rows. Meal deletion removes the row. Missing values return `null` and a saved zero returns `0`.
 - Do not apply the old standalone retrieval project's InitialCreate on top of this migration chain. An existing standalone database needs a team-reviewed import plan.
 
 ## API reference
@@ -171,13 +190,19 @@ Paths are relative to the API host. `{id}` is a positive row ID. Lists are sorte
 | Session | GET | /api/auth/me | — | profileId, username, role, expiresAt | Yes | Jwt | Working |
 | Admin check | GET | /api/auth/admin | — | 200 message or 403 | ADMIN | Jwt | Demo role only |
 | Logout | POST | /api/auth/logout | — | 204 | Yes | Login | Working |
-| Sleep | GET | /api/records/sleep | — | SleepRecordDto[] | Yes | Records | MySQL |
-| Exercise | GET | /api/records/exercise | — | ExerciseRecordDto[] | Yes | Records | MySQL |
+| Dashboard | GET | /api/dashboard/today?offsetMinutes=480 | Device offset in minutes (−840 to 840) | DailySummary | Yes | Dashboard | MySQL |
+| Chat | POST | /api/chat | Message, offset, goals, history | ChatResponse | Yes | Chat | Local AI |
+| Sleep | GET, POST | /api/sleep | POST date, sleepHours | List or created record | Yes | Sleep | MySQL |
+| Sleep | GET, PUT, DELETE | /api/sleep/{id} | PUT date, sleepHours | Record or 204 on delete | Yes | Sleep | MySQL |
+| Exercise | GET, POST | /api/exercise | POST date, activity, exerciseMinutes, optional notes | List or created record | Yes | Exercise | MySQL |
+| Exercise | GET, PUT, DELETE | /api/exercise/{id} | PUT exercise fields | Record or 204 on delete | Yes | Exercise | MySQL |
+| Legacy sleep | GET | /api/records/sleep | — | SleepRecordDto[] | Yes | Records | MySQL |
+| Legacy exercise | GET | /api/records/exercise | — | ExerciseRecordDto[] | Yes | Records | MySQL |
 | Record detail | GET | /api/records/{id} | — | WellnessRecord | Yes | Records | MySQL |
 | Meals | GET | /api/meals | — | MealDto[] | Yes | Meals | MySQL |
 | Meal detail | GET | /api/meals/{id} | — | Meal | Yes | Meals | MySQL |
-| Sleep | PUT | /api/records/sleep/{id} | date, sleepHours | 204 | Yes | Update | MySQL |
-| Exercise | PUT | /api/records/exercise/{id} | date, activity, exerciseMinutes | 204 | Yes | Update | MySQL |
+| Legacy sleep | PUT | /api/records/sleep/{id} | date, sleepHours | 204 | Yes | Update | MySQL |
+| Legacy exercise | PUT | /api/records/exercise/{id} | date, activity, exerciseMinutes | 204 | Yes | Update | MySQL |
 | Nutrition | PUT | /api/meals/{id} | date, name, calories | 204 | Yes | Update | MySQL |
 
 Example login exchange, with sensitive values omitted.
@@ -200,7 +225,7 @@ Example GET response and corresponding PUT body for sleep. The same date format 
 {"date":"2026-12-23","sleepHours":8}
 ```
 
-A sleep update accepts 0–24 hours, exercise requires an activity and at least one minute, and meals require a name and non-negative calories. The phone reloads the list on 204. A 400 indicates invalid input. A 401 means credentials failed or the session is absent, expired or revoked. A 403 retains the session. A missing, deleted, wrong-category or other user's row returns 404 for a targeted update. The no-database demo returns 503 for authenticated record operations.
+A sleep update accepts 0–24 hours, exercise requires an activity and at least one minute, and meals require a name and non-negative calories. The phone reloads history after a successful edit. A 400 indicates invalid input. A 401 means credentials failed or the session is absent, expired or revoked. A 403 retains the session. A missing, deleted, wrong-category or other user's row returns 404 for a targeted update. The no-database demo returns 503 for an authenticated Dashboard request.
 
 ## Security and configuration
 
@@ -214,7 +239,7 @@ A sleep update accepts 0–24 hours, exercise requires an activity and at least 
 | JWT_DEMO_SECONDS | Optional demo lifetime override, default 1800 |
 | ConnectionStrings__Wellness | Normal host database configuration |
 | JWT_SECRET | Supply a private random server key of at least 32 bytes for normal hosting. Demo generates a fresh key at startup, so restart invalidates old tokens even with MySQL. |
-| AI__FastApiUrl | Reserved named client, default http://127.0.0.1:8000/ |
+| AI__FastApiUrl | Local chatbot service, default http://127.0.0.1:8000/ |
 
 All current database accounts have role USER. Only the in-memory demo supplies an admin. Do not infer a role from a submitted name.
 
@@ -229,14 +254,46 @@ private IQueryable<WellnessRecord> OwnedRecord(int id, int profileId) =>
 
 Register new services in Program.cs, mirror the JSON in a Kotlin data class, add the Retrofit route and repository method, then add success and permission-denial tests. Return an empty list for a valid empty history. Test with two distinct users and check the actual database after a write.
 
+On a freshly migrated disposable database with two seeded accounts and empty history, run `dotnet build backend/AndroidBackend/AndroidBackend.slnx` from the repository root. Set `JWT_DEMO_MYSQL` and the same `SLEEP_TEST_PASSWORD_1` and `SLEEP_TEST_PASSWORD_2` variables used by the sleep test. Run `python tests/check_daily_summary.py` before adding sample rows. This launches a private API and a local stub that checks the exact daily values sent for inference. It creates and deletes test entries, including soft-deleted rows.
+
 Run `python tests/check_jwt.py` from the repository root with Python 3.10+ and .NET 10. It starts private memory-only hosts and tests both login paths, invalid tokens, roles, expiry, revocation, independent sessions and unavailable record storage. This test does not cover MySQL. For the DB path use the isolated setup, verify both accounts, change all three entries via Android, refresh, and confirm persisted values and logout. See [Android tests](FRONTEND.md#verify-a-change).
+
+### Run the local chatbot
+
+Start Ollama on the backend computer. Check `ollama list` and run `ollama pull qwen3:4b` only if missing. Keep Ollama listening locally on port 11434. In a separate terminal from the repository root, use Python 3.12 and run the following commands. On Windows replace `.venv/bin/python` with `.venv/Scripts/python.exe` and `python3` with `py -3.12`.
+
+```sh
+cd backend/AIService
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+On subsequent runs only start Uvicorn in that directory. Keep FastAPI and Ollama on loopback. The internal FastAPI route has no public authentication. Android calls only the [signed-in .NET API](#start-the-api) through [ADB reverse](FRONTEND.md#run-the-app). For saved data use the [isolated MySQL setup](#fresh-isolated-mysql-setup), including the optional sample rows. Quick login without MySQL supports general questions and session goals. It cannot retrieve personal records.
+
+`POST /api/chat` requires the active bearer session. Example request body for UTC+8:
+
+```json
+{
+  "message": "How close am I to my exercise goal today?",
+  "offsetMinutes": 480,
+  "goals": {"sleepHours": 8, "exerciseMinutes": 30, "calories": 2000},
+  "history": []
+}
+```
+
+The response contains `reply` and `requestId`. Debug Logcat (tag `WellnessChat`), .NET and Uvicorn use the same request ID. The service logs provider status without message contents. A 401 ends an expired session. Check FastAPI and Ollama on 502, saved storage on 503, and model latency on 504. Retry after restoring the service.
+
+[ChatService](backend/AndroidBackend/AndroidBackend/Services/ChatService.cs) requests seven calendar days ending today from the same [DailySummaryService](backend/AndroidBackend/AndroidBackend/Services/DailySummaryService.cs) that supplies today's Dashboard card values. Both requests use the phone's UTC offset. [PromptService](backend/AndroidBackend/AndroidBackend/Services/PromptService.cs) calculates averages over days with entries, including recorded zeroes. Only those figures, app goals, the question and up to five recent question/reply pairs are sent to local inference. User-entered text may itself contain personal information. No chat table or cloud API key is needed. Responses are generated and may contain errors.
+
+**Smoke test** · Ask about sleep on an account with saved records, then ask “What about today?” Change a goal, change a preview and ask again. Check that only the new goal and saved records count. Rotate, switch tabs, log out, then sign in as an empty account and verify that old messages and measurements are absent. Stop FastAPI and send a question to check Retry.
 
 ### AI and course references
 
-[AIService/main.py](backend/AIService/main.py) creates a FastAPI app. It has no implemented wellness route. Importing the module with the installed FastAPI 0.166.0 yielded no OpenAPI paths. The separately pinned Python environment was not verified. The .NET ChatController, ChatService, PromptService and named HTTP clients are integration points. The intended flow is Android → .NET → AI service → provider. No model, RAG, agent or chat persistence is active. Keep provider secrets on the server. A future developer can run the scaffold from `backend/AIService` in a separate Python environment with `python -m pip install -r requirements.txt` and `python -m uvicorn main:app`.
+YK *2 RAG*, pp. 6–7, covers structured retrieval. *3 LLM Application Integration*, pp. 5–15, illustrates the FastAPI router and service. Workshop 2, pp. 2–4, connects retrieval, API access and JWT. The implementation uses the existing MySQL tables and the local Ollama model.
 
 - Backend/Vincent, MVC and Conventions plus Entity Framework Core pp. 26–32 cover controllers, DbContext, DbSet and service registration. Compare ADO.NET parameterised SQL with MySqlJwtSessions.
 - Backend/YK, 4 JWT pp. 25, 27 and 33 and the archives `4 JWTDemo1.zip` and `5 secure-api.zip` demonstrate signing and bearer validation. The active-session check adds immediate revocation.
-- [API walkthrough](https://github.com/darryl1975/APIwalkthrough20261214) demonstrates controller, service and DTO separation in Java. Here ASP.NET Core provides the same roles. The YK FastAPI car-rental archive shows a router and chatbot bridge. The prompt engineering and RAG notes inform later work.
+- [API walkthrough](https://github.com/darryl1975/APIwalkthrough20261214) demonstrates controller, service and DTO separation in Java. Here ASP.NET Core provides the same roles. The YK FastAPI car-rental archive shows a router and chatbot bridge. The five-turn context follows the chatbot memory example.
 
-Pending features are signup, record creation/deletion, persistent profile/goals, chatbot and agent. Empty controller or DTO files are reserved names, not usable API routes.
+Pending features are signup, record creation/deletion, persistent profile/goals and agent. Empty controller or DTO files are reserved names, not usable API routes.

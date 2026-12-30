@@ -1,0 +1,32 @@
+<resources>
+    <string name="chatbot">Chatbot</string>
+    <string name="chat_title">Wellness chat</string>
+    <string name="chat_subtitle">AI assistant · General wellness only</string>
+    <string name="chat_welcome">What would you like to explore?</string>
+    <string name="chat_intro">Ask about your last 7 days of saved records and your current goals. This chat stays in this session.</string>
+    <string name="chat_sleep">How was my sleep over the last 7 days?</string>
+    <string name="chat_exercise">How active was I today?</string>
+    <string name="chat_meals">How many calories did I log today?</string>
+    <string name="chat_hint">Ask a question…</string>
+    <string name="chat_send">Send message</string>
+    <string name="chat_wait">Preparing a reply…</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_offline">Cannot reach the server. Check your connection.</string>
+    <string name="chat_unavailable">The AI service is unavailable. Try again shortly.</string>
+    <string name="chat_failed">Could not get a reply. Please try again.</string>
+    <string name="chat_timeout">The reply took too long. Please try again.</string>
+
+    <style name="ChatSuggestion" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:minHeight">58dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:backgroundTint">@color/surface</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="iconPadding">12dp</item>
+        <item name="iconSize">22dp</item>
+    </style>
+</resources>

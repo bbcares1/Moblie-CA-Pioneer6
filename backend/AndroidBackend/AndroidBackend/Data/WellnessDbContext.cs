@@ -11,6 +11,8 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
     public DbSet<User> Users { get; set; }
     public DbSet<WellnessRecord> Records { get; set; }
     public DbSet<Meal> Meals { get; set; }
+    public DbSet<UserProfile> UserProfiles { get; set; }
+    public DbSet<ExerciseRecord> ExerciseRecords { get; set; }
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Database.GetConnectionString());
 
@@ -29,6 +31,11 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
         modelBuilder.Entity<SleepRecord>().Property(r => r.Date).HasConversion(mysqlDate);
         modelBuilder.Entity<WellnessRecord>().Property(r => r.Date).HasConversion(mysqlDate);
         modelBuilder.Entity<Meal>().Property(m => m.Date).HasConversion(mysqlDate);
+        modelBuilder.Entity<ExerciseRecord>().Property(e => e.Date).HasConversion(mysqlDate);
+
+        modelBuilder.Entity<SleepRecord>()
+            .HasOne<User>().WithMany().HasForeignKey(r => r.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<WellnessRecord>()
             .HasOne<User>().WithMany().HasForeignKey(r => r.ProfileId)
@@ -36,6 +43,28 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
 
         modelBuilder.Entity<Meal>()
             .HasOne<User>().WithMany().HasForeignKey(m => m.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<UserProfile>(entity =>
+        {
+            entity.ToTable("user_profiles");
+
+            entity.HasKey(p => p.ProfileId);
+
+            entity.Property(p => p.HeightCm)
+                .HasPrecision(5, 2);
+
+            entity.Property(p => p.WeightKg)
+                .HasPrecision(5, 2);
+
+            entity.HasOne<User>()
+                .WithOne()
+                .HasForeignKey<UserProfile>(p => p.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ExerciseRecord>()
+            .HasOne<User>().WithMany().HasForeignKey(e => e.ProfileId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
