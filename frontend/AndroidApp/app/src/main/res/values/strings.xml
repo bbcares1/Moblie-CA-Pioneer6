@@ -17,7 +17,6 @@
     <string name="chat">Chat</string>
     <string name="chat_coming">The wellness assistant is coming soon.</string>
     <string name="information">Information</string>
-    <string name="your_profile">Profile for this session</string>
     <string name="first_name">First name</string>
     <string name="height_cm">Height (cm)</string>
     <string name="weight_kg">Weight (kg)</string>
@@ -28,7 +27,8 @@
     <string name="record_hint">Adds to today’s records. Leave a field empty to skip it.</string>
     <string name="log_record_empty">Enter sleep, exercise or calories first.</string>
     <string name="log_record_saved">Record saved.</string>
-    <string name="save_profile">Apply for this session</string>
+    <string name="your_profile">Your Profile</string>
+    <string name="save_profile">Save Profile</string>
     <string name="save_record">Save record</string>
     <string name="invalid_range">Enter a value from %1$s to %2$s</string>
     <string name="name_required">Enter a name</string>

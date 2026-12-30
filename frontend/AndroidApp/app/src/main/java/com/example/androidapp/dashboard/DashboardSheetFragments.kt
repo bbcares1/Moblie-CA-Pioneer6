@@ -1,12 +1,12 @@
 package com.example.androidapp.dashboard
 
-import androidx.navigation.navGraphViewModels
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
 import com.example.androidapp.AccountActivity
 import com.example.androidapp.R
 import com.example.androidapp.api.UpdateProfileRequest
@@ -36,7 +36,6 @@ internal abstract class DashboardSheet(
 }
 
 // Authors: bbcares1, f11620196-cell and Tai Yu Ko
-// ProfileFragment
 internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
 
     override fun onViewCreated(
@@ -63,7 +62,7 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
             TokenStorage(requireContext())
         )
 
-        // Load saved Profile from Backend.
+        // Load saved Profile and Daily Goals from Backend.
         binding.save.isEnabled = false
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -74,7 +73,12 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
                     profile.copy(
                         name = saved.displayName ?: profile.name,
                         heightCm = saved.heightCm ?: 0.0,
-                        weightKg = saved.weightKg ?: 0.0
+                        weightKg = saved.weightKg ?: 0.0,
+                        goals = DailyTotals(
+                            saved.sleepGoalHours,
+                            saved.exerciseGoalMinutes,
+                            saved.nutritionGoalCalories
+                        )
                     )
                 } else {
                     profile
@@ -96,10 +100,16 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
                             val request = UpdateProfileRequest(
                                 displayName = updatedProfile.name,
                                 heightCm = updatedProfile.heightCm,
-                                weightKg = updatedProfile.weightKg
+                                weightKg = updatedProfile.weightKg,
+                                sleepGoalHours =
+                                    updatedProfile.goals.sleepHours,
+                                exerciseGoalMinutes =
+                                    updatedProfile.goals.exerciseMinutes,
+                                nutritionGoalCalories =
+                                    updatedProfile.goals.calories
                             )
 
-                            // Save Profile to Backend.
+                            // Save Profile and Daily Goals to Backend.
                             val savedProfile =
                                 repository.saveProfile(request)
 
@@ -109,9 +119,15 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
                                 heightCm = savedProfile.heightCm
                                     ?: updatedProfile.heightCm,
                                 weightKg = savedProfile.weightKg
-                                    ?: updatedProfile.weightKg
+                                    ?: updatedProfile.weightKg,
+                                goals = DailyTotals(
+                                    savedProfile.sleepGoalHours,
+                                    savedProfile.exerciseGoalMinutes,
+                                    savedProfile.nutritionGoalCalories
+                                )
                             )
 
+                            // Update Home after Backend success.
                             dashboard.saveProfile(confirmedProfile)
 
                             findNavController().popBackStack()
