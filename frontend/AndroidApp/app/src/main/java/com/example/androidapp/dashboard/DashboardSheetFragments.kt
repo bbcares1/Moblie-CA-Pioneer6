@@ -117,12 +117,16 @@ internal abstract class EditorSheet(
                         val request = UpdateProfileRequest(
                             displayName = updatedProfile.name,
                             heightCm = updatedProfile.heightCm,
-                            weightKg = updatedProfile.weightKg
+                            weightKg = updatedProfile.weightKg,
+                            sleepGoalHours = updatedProfile.goals.sleepHours,
+                            exerciseGoalMinutes = updatedProfile.goals.exerciseMinutes,
+                            calorieGoalKcal = updatedProfile.goals.calories
                         )
 
                         // PUT /api/profile/me
                         val saved = requireNotNull(repository)
                             .saveProfile(request)
+
 
                         // Use confirmed Backend values.
                         val confirmedProfile = updatedProfile.copy(
@@ -173,13 +177,16 @@ internal abstract class EditorSheet(
 
                     val loadedProfile = if (saved != null) {
                         profile.copy(
-                            name = saved.displayName
-                                ?: profile.name,
+                            name = saved.displayName ?: profile.name,
                             heightCm = saved.heightCm ?: 0.0,
-                            weightKg = saved.weightKg ?: 0.0
+                            weightKg = saved.weightKg ?: 0.0,
+                            goals = DailyTotals(
+                                saved.sleepGoalHours ?: profile.goals.sleepHours,
+                                saved.exerciseGoalMinutes ?: profile.goals.exerciseMinutes,
+                                saved.calorieGoalKcal ?: profile.goals.calories
+                            )
                         )
                     } else {
-                        // First-time user: no saved Profile.
                         profile
                     }
 

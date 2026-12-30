@@ -26,11 +26,17 @@ data class ProfileResponse(
     val profileId: Int,
     val displayName: String?,
     val heightCm: Double?,
-    val weightKg: Double?
+    val weightKg: Double?,
+    val sleepGoalHours: Double?,
+    val exerciseGoalMinutes: Int?,
+    val calorieGoalKcal: Int?
 )
 
 data class UpdateProfileRequest(
     val displayName: String?,
     val heightCm: Double?,
-    val weightKg: Double?
+    val weightKg: Double?,
+    val sleepGoalHours: Double?,
+    val exerciseGoalMinutes: Int?,
+    val calorieGoalKcal: Int?
 )
