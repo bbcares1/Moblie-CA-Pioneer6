@@ -21,12 +21,12 @@ internal class HomeSleepViewModel(app: Application) : AndroidViewModel(app) {
     private val result = MutableLiveData(State.IDLE)
     val state: LiveData<State> = result
 
-    fun save(hours: Double) {
+    fun save(hours: Double, notes: String) {
         if (result.value != State.IDLE && result.value != State.ERROR) return
         result.value = State.SAVING
         viewModelScope.launch {
             result.value = try {
-                repository.create(UpdateRecordDto.Sleep(LocalDate.now().toString(), hours))
+                repository.create(UpdateRecordDto.Sleep(LocalDate.now().toString(), hours, notes.trim().ifEmpty { null }))
                 State.SAVED
             } catch (e: CancellationException) {
                 throw e

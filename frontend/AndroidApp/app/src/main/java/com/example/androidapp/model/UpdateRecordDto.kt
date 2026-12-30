@@ -7,7 +7,8 @@ sealed interface UpdateRecordDto {
     // Author: Jia
     data class Sleep(
         @SerializedName("date") val date: String,
-        @SerializedName("sleepHours") val sleepHours: Double
+        @SerializedName("sleepHours") val sleepHours: Double,
+        @SerializedName("notes") val notes: String? = null
     ) : UpdateRecordDto
 
     // Author: Jia

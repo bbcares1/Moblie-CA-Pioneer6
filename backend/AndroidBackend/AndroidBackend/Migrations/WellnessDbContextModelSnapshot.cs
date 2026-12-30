@@ -108,6 +108,10 @@ namespace AndroidBackend.Migrations
                     b.Property<bool>("Deleted")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<int>("ProfileId")
                         .HasColumnType("int");
 
@@ -245,20 +249,20 @@ namespace AndroidBackend.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AndroidBackend.Models.UserProfile", b =>
-                {
-                    b.HasOne("AndroidBackend.Models.User", null)
-                        .WithOne()
-                        .HasForeignKey("AndroidBackend.Models.UserProfile", "UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)
                         .WithMany()
                         .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AndroidBackend.Models.UserProfile", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithOne()
+                        .HasForeignKey("AndroidBackend.Models.UserProfile", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

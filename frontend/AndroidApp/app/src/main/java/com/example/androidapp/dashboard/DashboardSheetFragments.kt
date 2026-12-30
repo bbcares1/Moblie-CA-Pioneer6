@@ -40,11 +40,12 @@ internal class LogRecordFragment : EditorSheet(editProfile = false) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val binding = SheetEditorBinding.bind(view)
+        binding.sleepNotesLayout.visibility = View.VISIBLE
         binding.saveSleep.visibility = View.VISIBLE
         binding.saveSleep.setOnClickListener {
             val hours = binding.sleepHours.readNumber(0.1, 24.0, decimal = true)
                 ?: return@setOnClickListener
-            sleep.save(hours)
+            sleep.save(hours, binding.sleepNotes.text.toString())
         }
         sleep.state.observe(viewLifecycleOwner) { state ->
             val busy = state == HomeSleepViewModel.State.SAVING
@@ -52,6 +53,7 @@ internal class LogRecordFragment : EditorSheet(editProfile = false) {
             binding.saveSleep.isEnabled = !busy
             binding.saveSleep.setText(if (busy) R.string.saving_sleep else R.string.save_sleep)
             binding.sleepHours.isEnabled = !busy
+            binding.sleepNotes.isEnabled = !busy
             binding.exerciseMinutes.isEnabled = !busy
             binding.calories.isEnabled = !busy
             binding.save.visibility = if (busy) View.GONE else View.VISIBLE
