@@ -1,5 +1,6 @@
 package com.example.androidapp.meals
 
+import android.content.Context
 import androidx.annotation.StringRes
 import com.example.androidapp.R
 import com.example.androidapp.model.Meal
@@ -23,6 +24,10 @@ internal val Meal.typeLabel: Int?
         "Snack" -> R.string.snack
         else -> null
     }
+
+// A meal without a food name is shown by its type, or simply as "Meal".
+internal fun Meal.displayName(context: Context): String =
+    name?.takeIf { it.isNotBlank() } ?: context.getString(typeLabel ?: R.string.meal_type)
 
 @StringRes
 internal fun UpdateResult.message(): Int = when (this) {

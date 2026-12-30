@@ -195,7 +195,7 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
 
                 if (nav.currentDestination?.id == R.id.records) {
                     nav.navigate(
-                        R.id.mealDetails,
+                        R.id.mealForm,
                         Bundle().apply {
                             putSerializable("meal", item)
                         }
