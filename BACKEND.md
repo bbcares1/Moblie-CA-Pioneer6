@@ -61,7 +61,7 @@ dotnet ef database update --project AndroidBackend
 mysql -h 127.0.0.1 -P 3306 -u pioneer6_dev -p pioneer6_dv_test -e "source database/jwt.sql"
 ```
 
-3. If there are no user accounts, the following opt-in development command hashes and inserts two test users. It refuses a non-empty users table. Record the two temporary passwords locally when printed. They are not printed again by the database-backed API. This is a developer fixture. Signup remains pending.
+3. Choose one way to sign in. To register in the app, skip the seed command, return to the repository root and [start the API](#start-the-api) in the same terminal. To create two test users in an empty database instead, run the commands below. Keep the generated passwords locally. The database-backed API does not print them again.
 
 ```powershell
 dotnet run --project AndroidBackend --no-launch-profile -- --seed-test-users
@@ -69,7 +69,7 @@ Set-Location ../..
 dotnet run --project backend/AndroidBackend/AndroidBackend --launch-profile Android
 ```
 
-4. Sign in as STUDENT1 or STUDENT2. Fresh history is empty. Add entries in Records or use these **optional test fixtures** in the new disposable schema. Run once after seeding, using the correct test date for the device. The app does not auto-populate records.
+4. Sign in with your registered account or a seeded account. Fresh history is empty. Add entries in Records or use these **optional test fixtures** for STUDENT1 in the new disposable schema. Run once after seeding, using the correct test date for the device.
 
 ```sql
 USE pioneer6_dv_test;
@@ -258,9 +258,64 @@ On a freshly migrated disposable database with two seeded accounts and empty his
 
 Run `python tests/check_jwt.py` from the repository root with Python 3.10+ and .NET 10. It starts private memory-only hosts and tests both login paths, invalid tokens, roles, expiry, revocation, independent sessions and unavailable record storage. This test does not cover MySQL. For the DB path use the isolated setup, verify both accounts, change all three entries via Android, refresh, and confirm persisted values and logout. See [Android tests](FRONTEND.md#verify-a-change).
 
+### Run the wellness agent
+
+Use your own [OpenRouter API key](https://openrouter.ai/settings/keys) on your computer. The agent uses the free model `nvidia/nemotron-3.5-lightning:free`. It needs MySQL, .NET 10 and Python 3.12. Ollama is only needed for chat.
+
+**1. Start MySQL and the .NET API.** Start in the repository root in PowerShell.
+
+- **New database** — follow [Fresh isolated MySQL setup](#fresh-isolated-mysql-setup) through step 3, including `database/jwt.sql`. Quick login without MySQL cannot read records or save suggestions.
+- **Existing development database** — stop your previous API process. In the terminal with your local `JWT_DEMO_MYSQL` connection, run the commands below. They apply pending migrations including `AddRecommendations` and start the API. Keep this terminal open.
+
+```powershell
+Set-Location backend/AndroidBackend
+$env:DOTNET_ENVIRONMENT = "Development"
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+$env:JWT_DEMO_PORT = "5288"
+dotnet tool restore
+dotnet ef database update --project AndroidBackend
+dotnet run --project AndroidBackend --launch-profile Android
+```
+
+**2. Set up FastAPI.** Open a second PowerShell terminal at the repository root. Run this once and repeat the install command when requirements change.
+
+```powershell
+Set-Location backend/AIService
+if (!(Test-Path .venv)) { py -3.12 -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+```
+
+In the editor, paste your own key after `OPENROUTER_API_KEY=`, save as `.env` beside `main.py`, then close the editor. Leave [the template](backend/AIService/.env.example) empty. Never send your key to the group, put it in Android, or include `.env` in the submission ZIP.
+
+**3. Start FastAPI** in that same terminal. Keep it open. On later runs, open PowerShell in `backend/AIService` and run just this command after starting MySQL and the API.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+On macOS or Linux, use `python3.12 -m venv .venv`, `.venv/bin/python` for Python commands and `cp -n .env.example .env` to create the file. Restart FastAPI after changing the key. A process environment variable takes precedence over the file. For a shared deployment, the operator sets one approved `OPENROUTER_API_KEY` in the server environment.
+
+**4. Try the review.** Open `frontend/AndroidApp` in Android Studio, start a device and [forward port 5288](FRONTEND.md#run-the-app). Run **app**, sign in and add entries under **Records** for today and the previous two days. For example, use sleep values of 5, 6 and 5.5 hours and exercise values of 40, 32 and 30 minutes. With goals of 8 hours and 30 minutes, tap **AI → Analyse my wellness**. Look for a sleep suggestion. Save it and reopen **View saved recommendations**. Dismiss leaves the suggestion unsaved.
+
+| What you see | What to check |
+| --- | --- |
+| Missing or invalid key | Check the filename and key, including any existing environment variable, then restart FastAPI. The rest of the app still works without this key. |
+| Free model request limit | Wait and try later. One analysis can take several model requests. The app does not switch to a paid model. |
+| Review service unavailable | Check the FastAPI terminal, port 8000 and internet access. |
+| Records unavailable | Check the MySQL connection, the migrations and the terminal that started the API. |
+| More entries needed | Log each metric on three different dates. Missing days are excluded from the mean. |
+
+**How it works**
+
+The phone sends session goals and time offset to `POST /api/agent/review`. The .NET API reads only the signed-in user's records. The [FastAPI agent](backend/AIService/routers/agent_router.py) sends numeric goals and aggregate statistics to OpenRouter, excluding personal notes, account IDs and login tokens. It can extend a three-day check to seven days. Suggestions require an average below the target over at least three logged days.
+
+The [API](backend/AndroidBackend/AndroidBackend/Controllers/AgentController.cs) holds a suggestion for ten minutes in the current session. `POST /api/agent/proposals/{id}` accepts a single decision (`approved` true or false). Only approval creates a row. `GET /api/agent/recommendations` returns the signed-in account's saved suggestions, newest first.
+
 ### Run the local chatbot
 
-Start Ollama on the backend computer. Check `ollama list` and run `ollama pull qwen3:4b` only if missing. Keep Ollama listening locally on port 11434. In a separate terminal from the repository root, use Python 3.12 and run the following commands. On Windows replace `.venv/bin/python` with `.venv/Scripts/python.exe` and `python3` with `py -3.12`.
+Start Ollama on the backend computer. Check `ollama list` and run `ollama pull qwen3:4b` only if missing. Keep Ollama listening locally on port 11434. If FastAPI is already running for goal review, reuse it. Otherwise, in a separate terminal from the repository root, use Python 3.12 and run the following commands. On Windows replace `.venv/bin/python` with `.venv/Scripts/python.exe` and `python3` with `py -3.12`.
 
 ```sh
 cd backend/AIService
@@ -296,4 +351,4 @@ YK *2 RAG*, pp. 6–7, covers structured retrieval. *3 LLM Application Integrati
 - Backend/YK, 4 JWT pp. 25, 27 and 33 and the archives `4 JWTDemo1.zip` and `5 secure-api.zip` demonstrate signing and bearer validation. The active-session check adds immediate revocation.
 - [API walkthrough](https://github.com/darryl1975/APIwalkthrough20261214) demonstrates controller, service and DTO separation in Java. Here ASP.NET Core provides the same roles. The YK FastAPI car-rental archive shows a router and chatbot bridge. The five-turn context follows the chatbot memory example.
 
-Pending features are signup, record creation/deletion, persistent profile/goals and agent. Empty controller or DTO files are reserved names, not usable API routes.
+The goal review follows the Day 1 agent loop. Each model turn requests tools or stops. [AgentService](backend/AndroidBackend/AndroidBackend/Services/AgentService.cs) runs permitted lookups and returns the observations with their call IDs. A save request pauses for user approval.
