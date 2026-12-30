@@ -29,7 +29,7 @@
     <string name="log_record_empty">Enter sleep, exercise or calories first.</string>
     <string name="log_record_saved">Record saved.</string>
     <string name="save_profile">Apply for this session</string>
-    <string name="save_record">Apply preview</string>
+    <string name="save_record">Save record</string>
     <string name="invalid_range">Enter a value from %1$s to %2$s</string>
     <string name="name_required">Enter a name</string>
     <string name="loading_records">Loading records…</string>
