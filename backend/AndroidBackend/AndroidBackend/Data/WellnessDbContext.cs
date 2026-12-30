@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace AndroidBackend.Data;
 
-// Authors: Owen, f11620196-cell and Jia
+// Authors: Owen, f11620196-cell, Jia and Imran
 public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : DbContext(options)
 {
     public DbSet<SleepRecord> SleepRecords { get; set; }
@@ -13,6 +13,7 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
     public DbSet<Meal> Meals { get; set; }
     public DbSet<UserProfile> UserProfiles { get; set; }
     public DbSet<ExerciseRecord> ExerciseRecords { get; set; }
+    public DbSet<Recommendation> Recommendations { get; set; }
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Database.GetConnectionString());
 
@@ -77,6 +78,10 @@ modelBuilder.Entity<UserProfile>(entity =>
 
         modelBuilder.Entity<ExerciseRecord>()
             .HasOne<User>().WithMany().HasForeignKey(e => e.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Recommendation>()
+            .HasOne<User>().WithMany().HasForeignKey(r => r.UserId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

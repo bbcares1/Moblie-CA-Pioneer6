@@ -28,9 +28,11 @@ The debug API URL is `http://127.0.0.1:5288/` through ADB reverse. The release v
 
 **Build output** On Windows, Gradle writes generated files for OneDrive checkouts to `%LOCALAPPDATA%\Pioneer6\<checkout-id>\app`. This avoids file locks and unreadable synced placeholders. Other checkouts use `app/build`. After pulling the change, sync Gradle in Android Studio. The commands under [Verify a change](#verify-a-change) locate the current APKs.
 
-## Chatbot
+## AI tab
 
-[Start the local model and FastAPI](BACKEND.md#run-the-local-chatbot) and sign in. The fifth tab opens [ChatFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatFragment.kt). Tap a suggested question or type and send one. The activity-scoped ViewModel retains the transcript and draft when rotating or switching tabs. Closing the task, logout or process death clears them. Only completed turns enter the next request. Retry uses the current goals and re-queries the saved records. Previews never enter the request.
+The AI tab opens [ChatFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatFragment.kt). For [local chat](BACKEND.md#run-the-local-chatbot), tap a suggested question or type and send one. The activity-scoped ViewModel retains the transcript and draft when rotating or switching tabs. Closing the task, logout or process death clears them. Only completed turns enter the next request. Retry uses the current goals and re-queries the saved records. Previews never enter the request.
+
+For [goal review](BACKEND.md#run-the-wellness-agent), check the current goals above **Analyse my wellness**. Tap the button to see your averages, the records checked and any suggested action. Save or dismiss the suggestion. **View saved recommendations** reopens approved suggestions after a restart.
 
 ## Navigation and screen ownership
 
@@ -40,7 +42,8 @@ flowchart TD
     M --> H[DashboardFragment]
     H -->|Metric card| R[RecordsFragment]
     M -->|Records tab| R
-    M -->|Chatbot tab| C[ChatFragment]
+    M -->|AI tab| C[ChatFragment]
+    C -->|Review or saved recommendations| A[AgentFragment]
     R -->|Select exercise| U[UpdateActivity]
     R -->|Select sleep| E[SleepEditor]
     R -->|Select meal| N[MealDetailsFragment]

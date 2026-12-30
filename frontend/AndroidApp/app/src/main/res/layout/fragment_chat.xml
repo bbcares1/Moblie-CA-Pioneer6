@@ -47,6 +47,43 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Author: Imran. Keep both actions available after the first chat reply. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/goals"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/ink"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="@string/agent_privacy"
+            android:textColor="@color/secondary_text"
+            android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/analyse"
+            style="@style/ActionButton"
+            android:text="@string/agent_analyse" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/saved"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/agent_open_saved" />
+    </LinearLayout>
+
     <ScrollView
         android:id="@+id/transcript"
         android:layout_width="match_parent"
@@ -65,7 +102,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="24dp">
+                android:layout_marginTop="0dp">
 
                 <TextView
                     android:layout_width="match_parent"

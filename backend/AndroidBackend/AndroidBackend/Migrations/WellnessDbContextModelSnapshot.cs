@@ -91,6 +91,35 @@ namespace AndroidBackend.Migrations
                     b.ToTable("meal_records");
                 });
 
+            modelBuilder.Entity("AndroidBackend.Models.Recommendation", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Advice")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("varchar(12)");
+
+                    b.Property<DateTime>("SavedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("recommendations");
+                });
+
             modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -105,6 +134,10 @@ namespace AndroidBackend.Migrations
 
                     b.Property<bool>("Deleted")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<int>("ProfileId")
                         .HasColumnType("int");
@@ -259,6 +292,14 @@ namespace AndroidBackend.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("AndroidBackend.Models.Recommendation", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
             modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)
