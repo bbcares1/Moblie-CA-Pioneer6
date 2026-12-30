@@ -10,9 +10,30 @@ public class ExerciseService
 {
     private readonly WellnessDbContext _context;
 
+    private const int MaxDailyExerciseMinutes = 1440;
+
     public ExerciseService(WellnessDbContext context)
     {
         _context = context;
+    }
+
+    public bool IsConfigured => _context.IsConfigured;
+
+    public async Task<bool> ExceedsDailyLimitAsync(
+        int profileId,
+        DateOnly date,
+        int exerciseMinutes,
+        int? excludeRecordId = null)
+    {
+        var existingMinutes = await _context.ExerciseRecords
+            .Where(e =>
+                e.ProfileId == profileId &&
+                e.Date == date &&
+                !e.Deleted &&
+                (!excludeRecordId.HasValue || e.Id != excludeRecordId.Value))
+            .SumAsync(e => (int?)e.ExerciseMinutes) ?? 0;
+
+        return existingMinutes + exerciseMinutes > MaxDailyExerciseMinutes;
     }
 
     public async Task<List<ExerciseRecordDto>> GetExercisesAsync(int profileId)
@@ -63,7 +84,7 @@ public class ExerciseService
         var record = new ExerciseRecord
         {
             ProfileId = profileId,
-            Date = request.Date,
+            Date = request.Date!.Value,
             Activity = request.Activity,
             ExerciseMinutes = request.ExerciseMinutes,
             Notes = request.Notes,
@@ -104,7 +125,7 @@ public class ExerciseService
             return null;
         }
 
-        record.Date = request.Date;
+        record.Date = request.Date!.Value;
         record.Activity = request.Activity;
         record.ExerciseMinutes = request.ExerciseMinutes;
         record.Notes = request.Notes;

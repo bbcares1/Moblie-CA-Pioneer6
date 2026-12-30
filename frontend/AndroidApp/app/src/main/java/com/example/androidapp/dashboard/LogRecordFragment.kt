@@ -51,7 +51,9 @@ internal class LogRecordFragment : DashboardSheet(R.layout.sheet_editor) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val binding = SheetEditorBinding.bind(view)
         binding.profileFields.isVisible = false
-        binding.save.setOnClickListener { validateAndSave(binding) }
+        binding.save.setOnClickListener {
+            validateAndSave(binding)
+        }
 
         model.saving.observe(viewLifecycleOwner) { saving ->
             isCancelable = !saving

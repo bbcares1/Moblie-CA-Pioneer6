@@ -128,14 +128,14 @@ private fun WellnessRecord.sleepEntry(
     this
 )
 
-// Exercise uses the independent ExerciseRecord
+/// Exercise uses the independent ExerciseRecord
 // Author: f11620196-cell
 private fun ExerciseRecord.exerciseEntry(
     context: Context
 ) = RecordItem.Entry(
     Metric.Exercise,
     id,
-    activity,
+    activity ?: context.getString(R.string.exercise_label),
     notes.orEmpty(),
     context.getString(
         R.string.minutes_unit,

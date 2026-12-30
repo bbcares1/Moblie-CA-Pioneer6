@@ -4,8 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.annotation.LayoutRes
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
@@ -24,7 +22,7 @@ import kotlinx.coroutines.launch
 
 // Authors: bbcares1 and f11620196-cell
 internal abstract class DashboardSheet(
-    @LayoutRes layout: Int
+    layout: Int
 ) : BottomSheetDialogFragment(layout) {
 
     protected val dashboard by navGraphViewModels<DashboardViewModel>(
@@ -33,14 +31,12 @@ internal abstract class DashboardSheet(
 
     override fun onStart() {
         super.onStart()
-
         (requireDialog() as BottomSheetDialog).behavior.state =
             BottomSheetBehavior.STATE_EXPANDED
     }
 }
 
 // Authors: bbcares1, f11620196-cell and Tai Yu Ko
-// LogRecordFragment is in its own file.
 internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
 
     override fun onViewCreated(
@@ -50,9 +46,9 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
         super.onViewCreated(view, savedInstanceState)
 
         val profile = dashboard.current.profile
-
         val binding = SheetEditorBinding.bind(view)
 
+        // Account button
         binding.accountButton.visibility = View.VISIBLE
         binding.accountButton.setOnClickListener {
             startActivity(
@@ -63,89 +59,94 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
             )
         }
 
-        // Reuse the team's existing Retrofit and JWT architecture.
         val repository = ProfileRepository(
             TokenStorage(requireContext())
         )
 
-        // Bind Profile data and handle the Save button.
-        fun showEditor(loadedProfile: Profile) {
-
-            binding.bindEditor(
-                loadedProfile,
-                DailyTotals(0.0, 0, 0),
-                editProfile = true
-            ) { updatedProfile, _ ->
-
-                // Prevent repeated submissions.
-                binding.save.isEnabled = false
-
-                viewLifecycleOwner.lifecycleScope.launch {
-                    try {
-                        val request = UpdateProfileRequest(
-                            displayName = updatedProfile.name,
-                            heightCm = updatedProfile.heightCm,
-                            weightKg = updatedProfile.weightKg
-                        )
-
-                        // PUT /api/profile/me
-                        val saved = repository.saveProfile(request)
-
-                        // Use confirmed Backend values.
-                        val confirmedProfile = updatedProfile.copy(
-                            name = saved.displayName
-                                ?: updatedProfile.name,
-                            heightCm = saved.heightCm
-                                ?: updatedProfile.heightCm,
-                            weightKg = saved.weightKg
-                                ?: updatedProfile.weightKg
-                        )
-
-                        // Update Android UI after Backend success.
-                        dashboard.saveProfile(confirmedProfile)
-
-                        // Close the Bottom Sheet.
-                        findNavController().popBackStack()
-
-                    } catch (e: CancellationException) {
-                        throw e
-
-                    } catch (e: Exception) {
-                        binding.save.isEnabled = true
-
-                        Toast.makeText(
-                            requireContext(),
-                            "Unable to save profile: ${e.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-            }
-        }
-
-        // ProfileFragment: load saved data from MySQL.
+        // Load saved Profile and Daily Goals from Backend.
         binding.save.isEnabled = false
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                // GET /api/profile/me
                 val saved = repository.getProfile()
 
                 val loadedProfile = if (saved != null) {
                     profile.copy(
-                        name = saved.displayName
-                            ?: profile.name,
+                        name = saved.displayName ?: profile.name,
                         heightCm = saved.heightCm ?: 0.0,
-                        weightKg = saved.weightKg ?: 0.0
+                        weightKg = saved.weightKg ?: 0.0,
+                        goals = DailyTotals(
+                            saved.sleepGoalHours,
+                            saved.exerciseGoalMinutes,
+                            saved.nutritionGoalCalories
+                        )
                     )
                 } else {
-                    // First-time user: no saved Profile.
                     profile
                 }
 
                 dashboard.saveProfile(loadedProfile)
 
-                showEditor(loadedProfile)
+                // Display Profile editor.
+                binding.bindEditor(
+                    loadedProfile,
+                    DailyTotals(0.0, 0, 0),
+                    editProfile = true
+                ) { updatedProfile, _ ->
+
+                    binding.save.isEnabled = false
+
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        try {
+                            val request = UpdateProfileRequest(
+                                displayName = updatedProfile.name,
+                                heightCm = updatedProfile.heightCm,
+                                weightKg = updatedProfile.weightKg,
+                                sleepGoalHours =
+                                    updatedProfile.goals.sleepHours,
+                                exerciseGoalMinutes =
+                                    updatedProfile.goals.exerciseMinutes,
+                                nutritionGoalCalories =
+                                    updatedProfile.goals.calories
+                            )
+
+                            // Save Profile and Daily Goals to Backend.
+                            val savedProfile =
+                                repository.saveProfile(request)
+
+                            val confirmedProfile = updatedProfile.copy(
+                                name = savedProfile.displayName
+                                    ?: updatedProfile.name,
+                                heightCm = savedProfile.heightCm
+                                    ?: updatedProfile.heightCm,
+                                weightKg = savedProfile.weightKg
+                                    ?: updatedProfile.weightKg,
+                                goals = DailyTotals(
+                                    savedProfile.sleepGoalHours,
+                                    savedProfile.exerciseGoalMinutes,
+                                    savedProfile.nutritionGoalCalories
+                                )
+                            )
+
+                            // Update Home after Backend success.
+                            dashboard.saveProfile(confirmedProfile)
+
+                            findNavController().popBackStack()
+
+                        } catch (e: CancellationException) {
+                            throw e
+
+                        } catch (e: Exception) {
+                            binding.save.isEnabled = true
+
+                            Toast.makeText(
+                                requireContext(),
+                                "Unable to save profile: ${e.message}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
 
             } catch (e: CancellationException) {
                 throw e

@@ -1,4 +1,3 @@
-
 package com.example.androidapp.api
 
 import retrofit2.Response
@@ -26,11 +25,17 @@ data class ProfileResponse(
     val profileId: Int,
     val displayName: String?,
     val heightCm: Double?,
-    val weightKg: Double?
+    val weightKg: Double?,
+    val sleepGoalHours: Double,
+    val exerciseGoalMinutes: Int,
+    val nutritionGoalCalories: Int
 )
 
 data class UpdateProfileRequest(
     val displayName: String?,
     val heightCm: Double?,
-    val weightKg: Double?
+    val weightKg: Double?,
+    val sleepGoalHours: Double,
+    val exerciseGoalMinutes: Int,
+    val nutritionGoalCalories: Int
 )

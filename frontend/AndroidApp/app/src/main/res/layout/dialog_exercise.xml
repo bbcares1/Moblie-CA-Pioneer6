@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="4dp">
+
+        <!-- Exercise Date -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/exerciseDate"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- Exercise Type -->
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/InputLayout"
+            android:hint="@string/exercise_type"
+            app:endIconMode="dropdown_menu">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/exerciseActivity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapWords"
+                android:singleLine="true"
+                android:completionThreshold="0"
+                android:paddingStart="16dp"
+                android:paddingEnd="48dp" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Exercise Minutes -->
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/InputLayout"
+            android:hint="@string/exercise_minutes">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/exerciseMinutes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:singleLine="true"
+                android:imeOptions="actionNext" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Exercise Notes -->
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/InputLayout"
+            android:hint="@string/exercise_notes_optional">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/exerciseNotes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="500"
+                android:maxLines="3" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Status -->
+        <TextView
+            android:id="@+id/status"
+            style="@style/FormStatus" />
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

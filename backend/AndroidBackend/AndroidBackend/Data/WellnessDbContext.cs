@@ -46,23 +46,35 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
             .HasOne<User>().WithMany().HasForeignKey(m => m.ProfileId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<UserProfile>(entity =>
-        {
-            entity.ToTable("user_profiles");
 
-            entity.HasKey(p => p.ProfileId);
+modelBuilder.Entity<UserProfile>(entity =>
+{
+    entity.ToTable("user_profiles");
 
-            entity.Property(p => p.HeightCm)
-                .HasPrecision(5, 2);
+    entity.HasKey(p => p.ProfileId);
 
-            entity.Property(p => p.WeightKg)
-                .HasPrecision(5, 2);
+    entity.Property(p => p.HeightCm)
+        .HasPrecision(5, 2);
 
-            entity.HasOne<User>()
-                .WithOne()
-                .HasForeignKey<UserProfile>(p => p.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+    entity.Property(p => p.WeightKg)
+        .HasPrecision(5, 2);
+
+    // Persistent daily goals
+    entity.Property(p => p.SleepGoalHours)
+        .HasPrecision(4, 1)
+        .HasDefaultValue(8.0m);
+
+    entity.Property(p => p.ExerciseGoalMinutes)
+        .HasDefaultValue(30);
+
+    entity.Property(p => p.NutritionGoalCalories)
+        .HasDefaultValue(2000);
+
+    entity.HasOne<User>()
+        .WithOne()
+        .HasForeignKey<UserProfile>(p => p.UserId)
+        .OnDelete(DeleteBehavior.Restrict);
+});
 
         modelBuilder.Entity<ExerciseRecord>()
             .HasOne<User>().WithMany().HasForeignKey(e => e.ProfileId)

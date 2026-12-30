@@ -26,7 +26,6 @@ namespace AndroidBackend.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Activity")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
@@ -203,9 +202,25 @@ namespace AndroidBackend.Migrations
                     b.Property<string>("DisplayName")
                         .HasColumnType("longtext");
 
+                    b.Property<int>("ExerciseGoalMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(30);
+
                     b.Property<decimal?>("HeightCm")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("NutritionGoalCalories")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(2000);
+
+                    b.Property<decimal>("SleepGoalHours")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)")
+                        .HasDefaultValue(8.0m);
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
@@ -285,7 +300,6 @@ namespace AndroidBackend.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
-
             modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)

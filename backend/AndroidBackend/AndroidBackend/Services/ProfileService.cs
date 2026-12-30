@@ -1,4 +1,3 @@
-
 using AndroidBackend.Data;
 using AndroidBackend.DTOs;
 using AndroidBackend.Models;
@@ -18,7 +17,10 @@ public class ProfileService(WellnessDbContext db)
                 ProfileId = p.ProfileId,
                 DisplayName = p.DisplayName,
                 HeightCm = p.HeightCm,
-                WeightKg = p.WeightKg
+                WeightKg = p.WeightKg,
+                SleepGoalHours = p.SleepGoalHours,
+                ExerciseGoalMinutes = p.ExerciseGoalMinutes,
+                NutritionGoalCalories = p.NutritionGoalCalories
             })
             .FirstOrDefaultAsync();
     }
@@ -44,6 +46,12 @@ public class ProfileService(WellnessDbContext db)
         profile.DisplayName = request.DisplayName?.Trim();
         profile.HeightCm = request.HeightCm;
         profile.WeightKg = request.WeightKg;
+
+        // Save persistent daily goals.
+        profile.SleepGoalHours = request.SleepGoalHours;
+        profile.ExerciseGoalMinutes = request.ExerciseGoalMinutes;
+        profile.NutritionGoalCalories = request.NutritionGoalCalories;
+
         profile.UpdatedAt = DateTime.UtcNow;
 
         await db.SaveChangesAsync();
@@ -53,7 +61,10 @@ public class ProfileService(WellnessDbContext db)
             ProfileId = profile.ProfileId,
             DisplayName = profile.DisplayName,
             HeightCm = profile.HeightCm,
-            WeightKg = profile.WeightKg
+            WeightKg = profile.WeightKg,
+            SleepGoalHours = profile.SleepGoalHours,
+            ExerciseGoalMinutes = profile.ExerciseGoalMinutes,
+            NutritionGoalCalories = profile.NutritionGoalCalories
         };
     }
 }
