@@ -57,6 +57,9 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
             entity.Property(p => p.WeightKg)
                 .HasPrecision(5, 2);
 
+            entity.Property(p => p.SleepGoalHours)
+                .HasPrecision(4, 2);
+
             entity.HasOne<User>()
                 .WithOne()
                 .HasForeignKey<UserProfile>(p => p.UserId)

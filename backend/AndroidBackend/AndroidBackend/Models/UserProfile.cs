@@ -14,5 +14,11 @@ public class UserProfile
 
     public decimal? WeightKg { get; set; }
 
+    public decimal? SleepGoalHours { get; set; }
+
+    public int? ExerciseGoalMinutes { get; set; }
+
+    public int? CalorieGoalKcal { get; set; }
+
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }

@@ -18,7 +18,10 @@ public class ProfileService(WellnessDbContext db)
                 ProfileId = p.ProfileId,
                 DisplayName = p.DisplayName,
                 HeightCm = p.HeightCm,
-                WeightKg = p.WeightKg
+                WeightKg = p.WeightKg,
+                SleepGoalHours = p.SleepGoalHours,
+                ExerciseGoalMinutes = p.ExerciseGoalMinutes,
+                CalorieGoalKcal = p.CalorieGoalKcal
             })
             .FirstOrDefaultAsync();
     }
@@ -45,6 +48,9 @@ public class ProfileService(WellnessDbContext db)
         profile.HeightCm = request.HeightCm;
         profile.WeightKg = request.WeightKg;
         profile.UpdatedAt = DateTime.UtcNow;
+        profile.SleepGoalHours = request.SleepGoalHours;
+        profile.ExerciseGoalMinutes = request.ExerciseGoalMinutes;
+        profile.CalorieGoalKcal = request.CalorieGoalKcal;
 
         await db.SaveChangesAsync();
 
@@ -53,7 +59,10 @@ public class ProfileService(WellnessDbContext db)
             ProfileId = profile.ProfileId,
             DisplayName = profile.DisplayName,
             HeightCm = profile.HeightCm,
-            WeightKg = profile.WeightKg
+            WeightKg = profile.WeightKg,
+            SleepGoalHours = profile.SleepGoalHours,
+            ExerciseGoalMinutes = profile.ExerciseGoalMinutes,
+            CalorieGoalKcal = profile.CalorieGoalKcal
         };
     }
 }

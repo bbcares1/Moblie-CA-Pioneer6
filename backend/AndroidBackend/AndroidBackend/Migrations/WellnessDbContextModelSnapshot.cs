@@ -168,12 +168,22 @@ namespace AndroidBackend.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    b.Property<int?>("CalorieGoalKcal")
+                        .HasColumnType("int");
+
                     b.Property<string>("DisplayName")
                         .HasColumnType("longtext");
+
+                    b.Property<int?>("ExerciseGoalMinutes")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("HeightCm")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("SleepGoalHours")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
@@ -245,20 +255,20 @@ namespace AndroidBackend.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AndroidBackend.Models.UserProfile", b =>
-                {
-                    b.HasOne("AndroidBackend.Models.User", null)
-                        .WithOne()
-                        .HasForeignKey("AndroidBackend.Models.UserProfile", "UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)
                         .WithMany()
                         .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AndroidBackend.Models.UserProfile", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithOne()
+                        .HasForeignKey("AndroidBackend.Models.UserProfile", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
