@@ -59,7 +59,12 @@ internal class AgentViewModel(app: Application) : AndroidViewModel(app) {
                     e is SessionExpiredException -> R.string.jwt_expired
                     before.review != null -> R.string.agent_decision_error
                     e is IOException -> R.string.chat_offline
-                    e is HttpException && e.code() == 503 -> R.string.records_unavailable
+                    e is HttpException -> when (e.code()) {
+                        424 -> R.string.agent_key_error
+                        429 -> R.string.agent_rate_limit
+                        503 -> R.string.records_unavailable
+                        else -> R.string.agent_unavailable
+                    }
                     else -> R.string.agent_unavailable
                 }
                 current.value = before.copy(error = message)

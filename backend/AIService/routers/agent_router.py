@@ -5,7 +5,7 @@ import os
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
-from openai import OpenAI, OpenAIError
+from openai import AuthenticationError, OpenAI, OpenAIError, RateLimitError
 from pydantic import BaseModel, Field
 
 router = APIRouter()
@@ -81,7 +81,7 @@ def messages_for(turns):
 def next_step(turns: list[list[Observation]]) -> list[ToolCall]:
     key = os.getenv("OPENROUTER_API_KEY", "").strip()
     if not key:
-        raise HTTPException(503, "Agent key not configured.")
+        raise HTTPException(424, "OpenRouter key not configured.")
     try:
         with OpenAI(api_key=key, base_url="https://openrouter.ai/api/v1",
                     timeout=22, max_retries=0) as client:
@@ -102,6 +102,11 @@ def next_step(turns: list[list[Observation]]) -> list[ToolCall]:
                 raise ValueError("Invalid tool arguments")
             calls.append(ToolCall(id=call.id, name=call.function.name, **args))
         return calls
+    except AuthenticationError:
+        # A provider credential failure must never sign the Android user out.
+        raise HTTPException(424, "OpenRouter rejected the API key.") from None
+    except RateLimitError:
+        raise HTTPException(429, "The free model is rate limited.") from None
     except (OpenAIError, ValueError, IndexError, TypeError, AttributeError) as error:
         log.warning("Agent turn failed (%s, %s)", type(error).__name__, getattr(error, "status_code", None))
         raise HTTPException(502, "Unable to complete the agent turn.") from None

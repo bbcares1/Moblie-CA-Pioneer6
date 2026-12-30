@@ -29,7 +29,9 @@
     <string name="agent_nodata">No entries yet</string>
     <string name="agent_checked">What the agent checked</string>
     <string name="agent_error">Could not finish the review</string>
-    <string name="agent_unavailable">Unable to complete this request. Please try again later.</string>
+    <string name="agent_key_error">The OpenRouter key is missing or invalid. Check the key on the AI server and restart FastAPI.</string>
+    <string name="agent_rate_limit">The free model has reached a request limit. Wait before trying again.</string>
+    <string name="agent_unavailable">The review service is unavailable. Please try again later.</string>
     <string name="agent_decision_error">Could not confirm your choice. Check your saved recommendations before starting another review.</string>
     <string name="agent_retry">Try again</string>
     <string name="agent_entry">%1$s · %2$s</string>

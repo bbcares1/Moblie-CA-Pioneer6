@@ -6,10 +6,12 @@
 
 ## Run locally
 
+**Trying the wellness agent?** Start with the [goal review setup](BACKEND.md#run-the-wellness-agent). Each developer uses a personal OpenRouter key in `backend/AIService/.env`. The template is included. You can skip the key if you only need the other features.
+
 1. Start an emulator or connect a USB debugging device. Open this repository in VS Code and [frontend/AndroidApp](frontend/AndroidApp) in Android Studio.
 2. In VS Code choose **Terminal → Run Task → Run Android backend**. In a terminal the equivalent is `dotnet run --project backend/AndroidBackend/AndroidBackend --launch-profile Android`. Keep it running.
 3. Run **Connect Android device** from the same task menu, then run **app** in Android Studio. See [device setup](FRONTEND.md#run-the-app) for a custom SDK path or multiple devices.
-4. For the AI tab, [set up goal review](BACKEND.md#run-the-wellness-agent) and [start FastAPI](BACKEND.md#run-the-local-chatbot) on the backend computer. Chat needs Ollama. Goal review needs MySQL and an OpenRouter key on the FastAPI server.
+4. For AI, start one FastAPI process. [Goal review](BACKEND.md#run-the-wellness-agent) uses MySQL and OpenRouter. [Chat](BACKEND.md#run-the-local-chatbot) uses local Ollama.
 
 ## Quick links
 

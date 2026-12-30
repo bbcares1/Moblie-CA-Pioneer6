@@ -26,6 +26,14 @@ public class AgentController(AgentService agent, WellnessDbContext db, IMemoryCa
             return await agent.ReviewAsync(User.ProfileId(), SessionId, request, ct);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return StatusCode(504); }
+        catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.FailedDependency)
+        {
+            return Problem(statusCode: 424, title: "Check the OpenRouter key on the AI server.");
+        }
+        catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+        {
+            return Problem(statusCode: 429, title: "Free model request limit reached.");
+        }
         catch (Exception e) when (e is HttpRequestException or InvalidDataException or System.Text.Json.JsonException)
         {
             return Problem(statusCode: 502, title: "The review could not be completed.");
