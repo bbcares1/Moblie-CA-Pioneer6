@@ -40,6 +40,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.nutritionCard.quickAdd.setOnClickListener { nav.navigate(R.id.mealForm) }
         binding.refreshToday.setOnClickListener { loadToday() }
         parentFragmentManager.setFragmentResultListener(MEALS_CHANGED, viewLifecycleOwner) { _, _ -> loadToday() }
+        parentFragmentManager.setFragmentResultListener("sleepChanged", viewLifecycleOwner) { _, _ -> loadToday() }
 
         dashboard.state.observe(viewLifecycleOwner) { state ->
             val profile = state.profile

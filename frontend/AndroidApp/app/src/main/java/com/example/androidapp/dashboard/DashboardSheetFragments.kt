@@ -57,6 +57,7 @@ internal class LogRecordFragment : EditorSheet(editProfile = false) {
             binding.save.visibility = if (busy) View.GONE else View.VISIBLE
             when (state) {
                 HomeSleepViewModel.State.SAVED -> {
+                    parentFragmentManager.setFragmentResult("sleepChanged", Bundle())
                     android.widget.Toast.makeText(requireContext(), R.string.sleep_saved, android.widget.Toast.LENGTH_SHORT).show()
                     findNavController().popBackStack()
                 }
