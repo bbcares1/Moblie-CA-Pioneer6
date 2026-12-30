@@ -15,13 +15,10 @@
     <string name="meal_gallery">Gallery</string>
     <string name="meal_remove_photo">Remove photo</string>
     <string name="meal_photo_failed">Could not open that photo. Try another one.</string>
-    <string name="meal_photo_missing">The photo could not be loaded.</string>
     <string name="meal_no_camera">No camera app is available. Choose a photo from the gallery.</string>
     <string name="meal_calorie_error">Enter a whole number from 0 to %1$d</string>
     <string name="meal_save">Save</string>
     <string name="meal_saved">Meal saved.</string>
-    <string name="meal_edit">Edit</string>
-    <string name="meal_close">Close</string>
     <string name="meal_delete">Delete</string>
     <string name="meal_deleted">Meal deleted.</string>
     <string name="meal_delete_title">Delete this meal?</string>

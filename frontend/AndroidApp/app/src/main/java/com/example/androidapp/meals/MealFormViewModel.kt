@@ -41,6 +41,8 @@ internal class MealFormViewModel(app: Application, private val saved: SavedState
     val saving: LiveData<Boolean> = _saving
     private val _result = MutableLiveData<UpdateResult?>()
     val result: LiveData<UpdateResult?> = _result
+    var deleting = false
+        private set
 
     init {
         if (meal?.hasPhoto == true) viewModelScope.launch {
@@ -68,6 +70,7 @@ internal class MealFormViewModel(app: Application, private val saved: SavedState
 
     fun save(name: String, calories: Int, mealType: String?, notes: String) {
         if (_saving.value == true) return
+        deleting = false
         _saving.value = true
         _result.value = null
         viewModelScope.launch {
@@ -84,6 +87,18 @@ internal class MealFormViewModel(app: Application, private val saved: SavedState
                 removePhoto = true.takeIf { meal?.hasPhoto == true && photoChanged && picture == null }
             )
             _result.value = repository.save(meal?.id, request)
+            _saving.value = false
+        }
+    }
+
+    fun delete() {
+        val id = meal?.id ?: return
+        if (_saving.value == true) return
+        deleting = true
+        _saving.value = true
+        _result.value = null
+        viewModelScope.launch {
+            _result.value = repository.delete(id)
             _saving.value = false
         }
     }

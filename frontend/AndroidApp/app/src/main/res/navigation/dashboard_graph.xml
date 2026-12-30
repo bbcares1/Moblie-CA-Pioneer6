@@ -6,12 +6,6 @@
     app:startDestination="@id/home">
 
   
-    <action
-        android:id="@+id/editMeal"
-        app:destination="@id/mealForm"
-        app:popUpTo="@id/mealDetails"
-        app:popUpToInclusive="true" />
-
     <fragment
         android:id="@+id/home"
         android:name="com.example.androidapp.dashboard.DashboardFragment"
@@ -48,9 +42,4 @@
         android:label="@string/add_meal"
         tools:layout="@layout/dialog_meal_form" />
 
-    <dialog
-        android:id="@+id/mealDetails"
-        android:name="com.example.androidapp.meals.MealDetailsFragment"
-        android:label="@string/nutrition"
-        tools:layout="@layout/dialog_meal_details" />
 </navigation>
