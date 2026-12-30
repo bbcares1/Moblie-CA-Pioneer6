@@ -136,6 +136,10 @@ namespace AndroidBackend.Migrations
                     b.Property<bool>("Deleted")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<int>("ProfileId")
                         .HasColumnType("int");
 

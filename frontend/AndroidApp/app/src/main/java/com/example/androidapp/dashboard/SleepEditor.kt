@@ -31,6 +31,7 @@ class SleepEditor : DialogFragment() {
             editor.arguments = Bundle().apply {
                 putInt("id", record?.id ?: 0)
                 putString("date", record?.date?.take(10) ?: LocalDate.now().toString())
+                putString("notes", record?.notes)
                 putString("hours", record?.sleepHours?.toString().orEmpty())
             }
             editor.show(manager, "sleepEditor")
@@ -59,6 +60,7 @@ class SleepEditor : DialogFragment() {
         val fields = DialogSleepBinding.inflate(android.view.LayoutInflater.from(context))
         val repository = SleepRepository(TokenStorage(context))
         fields.sleepDuration.setText(requireArguments().getString("hours"))
+        fields.sleepNotes.setText(requireArguments().getString("notes"))
         fields.sleepDate.text = getString(R.string.sleep_date, date)
         fields.sleepDate.setOnClickListener {
             childDialog = DatePickerDialog(context, { _, year, month, day ->
@@ -79,6 +81,7 @@ class SleepEditor : DialogFragment() {
             isCancelable = enabled
             fields.sleepDate.isEnabled = enabled
             fields.sleepDuration.isEnabled = enabled
+            fields.sleepNotes.isEnabled = enabled
             editor.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = enabled
             editor.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = enabled
             editor.getButton(AlertDialog.BUTTON_NEUTRAL)?.isEnabled = enabled
@@ -120,7 +123,7 @@ class SleepEditor : DialogFragment() {
                 if (hours == null || hours !in 0.0..24.0) {
                     fields.sleepDuration.error = getString(R.string.sleep_invalid)
                 } else {
-                    submit(UpdateRecordDto.Sleep(date.toString(), hours))
+                    submit(UpdateRecordDto.Sleep(date.toString(), hours, fields.sleepNotes.text.toString().trim()))
                 }
             }
             if (id != 0) editor.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {

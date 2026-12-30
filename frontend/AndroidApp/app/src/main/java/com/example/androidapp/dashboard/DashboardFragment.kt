@@ -37,6 +37,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.nutritionCard.root.setOnClickListener { showRecords(Category.Nutrition) }
         binding.refreshToday.setOnClickListener { loadToday() }
         parentFragmentManager.setFragmentResultListener(MEALS_CHANGED, viewLifecycleOwner) { _, _ -> loadToday() }
+        parentFragmentManager.setFragmentResultListener("sleepChanged", viewLifecycleOwner) { _, _ -> loadToday() }
 
         dashboard.state.observe(viewLifecycleOwner) { state ->
             val profile = state.profile

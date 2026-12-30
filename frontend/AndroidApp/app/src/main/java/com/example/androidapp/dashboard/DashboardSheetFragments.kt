@@ -5,9 +5,11 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.annotation.LayoutRes
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
+import com.example.androidapp.returnToLogin
 import com.example.androidapp.AccountActivity
 import com.example.androidapp.R
 import com.example.androidapp.api.UpdateProfileRequest

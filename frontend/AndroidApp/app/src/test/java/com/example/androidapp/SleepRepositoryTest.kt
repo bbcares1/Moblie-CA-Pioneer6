@@ -73,6 +73,20 @@ class SleepRepositoryTest {
     }
 
     @Test
+    fun notesRoundTripAndExplicitClear() = runBlocking {
+        val input = UpdateRecordDto.Sleep("2026-12-24", 7.5, "Quiet night")
+        val noted = JsonParser.parseString(row).asJsonObject.apply { addProperty("notes", input.notes) }
+        server.enqueue(MockResponse().setResponseCode(201).setBody(noted.toString()))
+        server.enqueue(MockResponse().setBody(row))
+        assertEquals(input.notes, repository.create(input).notes)
+        repository.update(7, input.copy(notes = ""))
+        for (expected in listOf(input.notes, "")) {
+            val request = requireNotNull(server.takeRequest(2, TimeUnit.SECONDS))
+            assertEquals(expected, JsonParser.parseString(request.body.readUtf8()).asJsonObject["notes"].asString)
+        }
+    }
+
+    @Test
     fun failedDeleteIsNotSuccessAndOnlyUnauthorizedClearsLogin() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(404))
         val missing = runCatching { repository.delete(7) }.exceptionOrNull()
