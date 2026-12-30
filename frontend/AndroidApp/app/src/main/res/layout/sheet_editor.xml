@@ -112,6 +112,10 @@
                 android:inputType="number" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <TextView
+            android:id="@+id/status"
+            style="@style/FormStatus" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/save"
             style="@style/ActionButton"

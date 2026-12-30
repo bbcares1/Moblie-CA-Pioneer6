@@ -74,7 +74,6 @@ namespace AndroidBackend.Migrations
                         .HasColumnType("varchar(20)");
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("Notes")

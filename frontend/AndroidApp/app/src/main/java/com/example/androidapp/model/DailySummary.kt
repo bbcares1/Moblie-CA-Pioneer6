@@ -6,5 +6,6 @@ import java.io.Serializable
 data class DailySummary(
     val sleepHours: Double?,
     val exerciseMinutes: Int?,
-    val calories: Int?
+    val calories: Int?,
+    val date: String? = null
 ) : Serializable

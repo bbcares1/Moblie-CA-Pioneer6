@@ -1,4 +1,3 @@
-
 package com.example.androidapp.dashboard
 
 import android.content.Intent
@@ -38,16 +37,9 @@ internal abstract class DashboardSheet(
     }
 }
 
-// Authors: bbcares1 and f11620196-cell
-internal class ProfileFragment : EditorSheet(editProfile = true)
-
-// Authors: bbcares1 and f11620196-cell
-internal class LogRecordFragment : EditorSheet(editProfile = false)
-
 // Authors: bbcares1, f11620196-cell and Tai Yu Ko
-internal abstract class EditorSheet(
-    private val editProfile: Boolean
-) : DashboardSheet(R.layout.sheet_editor) {
+// LogRecordFragment is in its own file.
+internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
 
     override fun onViewCreated(
         view: View,
@@ -55,59 +47,33 @@ internal abstract class EditorSheet(
     ) {
         super.onViewCreated(view, savedInstanceState)
 
-        val (profile, summary) = dashboard.current
-
-        val totals = DailyTotals(
-            summary?.sleepHours ?: 0.0,
-            summary?.exerciseMinutes ?: 0,
-            summary?.calories ?: 0
-        )
+        val profile = dashboard.current.profile
 
         val binding = SheetEditorBinding.bind(view)
 
-        // Only ProfileFragment displays the Account button.
-        if (editProfile) {
-            binding.accountButton.visibility = View.VISIBLE
-
-            binding.accountButton.setOnClickListener {
-                startActivity(
-                    Intent(
-                        requireContext(),
-                        AccountActivity::class.java
-                    )
+        binding.accountButton.visibility = View.VISIBLE
+        binding.accountButton.setOnClickListener {
+            startActivity(
+                Intent(
+                    requireContext(),
+                    AccountActivity::class.java
                 )
-            }
+            )
         }
 
         // Reuse the team's existing Retrofit and JWT architecture.
-        val repository = if (editProfile) {
-            ProfileRepository(
-                TokenStorage(requireContext())
-            )
-        } else {
-            null
-        }
+        val repository = ProfileRepository(
+            TokenStorage(requireContext())
+        )
 
         // Bind Profile data and handle the Save button.
         fun showEditor(loadedProfile: Profile) {
 
             binding.bindEditor(
                 loadedProfile,
-                totals,
-                editProfile
-            ) { updatedProfile, updatedTotals ->
-
-                // Preserve LogRecordFragment behavior.
-                if (!editProfile) {
-                    dashboard.save(
-                        updatedProfile,
-                        updatedTotals,
-                        preview = true
-                    )
-
-                    findNavController().popBackStack()
-                    return@bindEditor
-                }
+                DailyTotals(0.0, 0, 0),
+                editProfile = true
+            ) { updatedProfile, _ ->
 
                 // Prevent repeated submissions.
                 binding.save.isEnabled = false
@@ -121,8 +87,7 @@ internal abstract class EditorSheet(
                         )
 
                         // PUT /api/profile/me
-                        val saved = requireNotNull(repository)
-                            .saveProfile(request)
+                        val saved = repository.saveProfile(request)
 
                         // Use confirmed Backend values.
                         val confirmedProfile = updatedProfile.copy(
@@ -135,11 +100,7 @@ internal abstract class EditorSheet(
                         )
 
                         // Update Android UI after Backend success.
-                        dashboard.save(
-                            confirmedProfile,
-                            updatedTotals,
-                            preview = false
-                        )
+                        dashboard.saveProfile(confirmedProfile)
 
                         // Close the Bottom Sheet.
                         findNavController().popBackStack()
@@ -161,51 +122,39 @@ internal abstract class EditorSheet(
         }
 
         // ProfileFragment: load saved data from MySQL.
-        if (editProfile) {
+        binding.save.isEnabled = false
 
-            binding.save.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // GET /api/profile/me
+                val saved = repository.getProfile()
 
-            viewLifecycleOwner.lifecycleScope.launch {
-                try {
-                    // GET /api/profile/me
-                    val saved = requireNotNull(repository)
-                        .getProfile()
-
-                    val loadedProfile = if (saved != null) {
-                        profile.copy(
-                            name = saved.displayName
-                                ?: profile.name,
-                            heightCm = saved.heightCm ?: 0.0,
-                            weightKg = saved.weightKg ?: 0.0
-                        )
-                    } else {
-                        // First-time user: no saved Profile.
-                        profile
-                    }
-
-                    dashboard.save(
-                        loadedProfile,
-                        totals,
-                        preview = false
+                val loadedProfile = if (saved != null) {
+                    profile.copy(
+                        name = saved.displayName
+                            ?: profile.name,
+                        heightCm = saved.heightCm ?: 0.0,
+                        weightKg = saved.weightKg ?: 0.0
                     )
-
-                    showEditor(loadedProfile)
-
-                } catch (e: CancellationException) {
-                    throw e
-
-                } catch (e: Exception) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Unable to load profile: ${e.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
+                } else {
+                    // First-time user: no saved Profile.
+                    profile
                 }
-            }
 
-        } else {
-            // LogRecordFragment does not require Profile API.
-            showEditor(profile)
+                dashboard.saveProfile(loadedProfile)
+
+                showEditor(loadedProfile)
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+                Toast.makeText(
+                    requireContext(),
+                    "Unable to load profile: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         }
     }
 }

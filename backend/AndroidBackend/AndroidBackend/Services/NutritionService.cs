@@ -30,7 +30,7 @@ public class NutritionService(WellnessDbContext db)
         {
             ProfileId = profileId,
             Date = data.Date!.Value,
-            Name = data.Name.Trim(),
+            Name = data.CleanName,
             Calories = data.Calories!.Value,
             MealType = data.MealType,
             Notes = data.CleanNotes,

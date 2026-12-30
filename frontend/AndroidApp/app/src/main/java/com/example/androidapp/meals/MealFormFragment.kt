@@ -45,7 +45,6 @@ internal class MealFormFragment : DialogFragment() {
         if (savedInstanceState == null) fillIn()
 
         binding.mealDate.setOnClickListener { pickDate() }
-        binding.mealName.doAfterTextChanged { binding.nameLayout.error = null }
         binding.mealCalories.doAfterTextChanged { binding.caloriesLayout.error = null }
         binding.gallery.setOnClickListener {
             gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
@@ -72,6 +71,7 @@ internal class MealFormFragment : DialogFragment() {
             .setView(binding.root)
             .setNegativeButton(R.string.record_cancel, null)
             .setPositiveButton(R.string.meal_save, null)
+            .apply { if (form.meal != null) setNeutralButton(R.string.meal_delete, null) }
             .create()
             .apply { setCanceledOnTouchOutside(false) }
     }
@@ -82,11 +82,15 @@ internal class MealFormFragment : DialogFragment() {
         val dialog = requireDialog() as AlertDialog
         val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
         save.setOnClickListener { validateAndSave() }
+        val delete = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+        delete.setTextColor(requireContext().getColor(R.color.error))
+        delete.setOnClickListener { confirmDelete() }
         form.saving.observe(this) { saving ->
             isCancelable = !saving
             save.isEnabled = !saving
-            save.setText(if (saving) R.string.record_saving else R.string.meal_save)
+            save.setText(if (saving && !form.deleting) R.string.record_saving else R.string.meal_save)
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = !saving
+            delete.isEnabled = !saving
         }
     }
 
@@ -126,19 +130,38 @@ internal class MealFormFragment : DialogFragment() {
         val name = binding.mealName.text.toString().trim()
         val calories = binding.mealCalories.text.toString().toIntOrNull()
         val validCalories = calories != null && calories in 0..MAX_CALORIES
-        if (name.isEmpty()) binding.nameLayout.error = getString(R.string.record_food_error)
         if (!validCalories) binding.caloriesLayout.error = getString(R.string.meal_calorie_error, MAX_CALORIES)
-        if (name.isEmpty() || calories == null || !validCalories) return
+        if (calories == null || !validCalories) return
 
         val type = typeChips.firstOrNull { it.first == binding.mealTypes.checkedChipId }?.second
         form.save(name, calories, type, binding.mealNotes.text.toString().trim())
+    }
+
+    private fun confirmDelete() {
+        val meal = form.meal ?: return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.meal_delete_title)
+            .setMessage(
+                getString(
+                    R.string.meal_delete_message,
+                    meal.displayName(requireContext()),
+                    meal.date.toReadableDate()
+                )
+            )
+            .setNegativeButton(R.string.record_cancel, null)
+            .setPositiveButton(R.string.meal_delete) { _, _ ->
+                binding.status.isVisible = false
+                form.delete()
+            }
+            .show()
     }
 
     private fun showResult(result: UpdateResult?) {
         when (result) {
             null -> Unit
             UpdateResult.SAVED -> {
-                Toast.makeText(requireContext(), R.string.meal_saved, Toast.LENGTH_SHORT).show()
+                val message = if (form.deleting) R.string.meal_deleted else R.string.meal_saved
+                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
                 parentFragmentManager.setFragmentResult(MEALS_CHANGED, Bundle.EMPTY)
                 findNavController().popBackStack(R.id.mealForm, true)
             }

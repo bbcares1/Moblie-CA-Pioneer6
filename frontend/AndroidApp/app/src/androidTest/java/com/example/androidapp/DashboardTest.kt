@@ -10,7 +10,6 @@ import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.example.androidapp.databinding.CardMetricBinding
 import android.widget.TextView
-import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -63,15 +62,19 @@ class DashboardTest {
     }
 
     @Test
-    fun quickAddMealChecksInputAndBackReturnsHome() {
-        onView(allOf(withId(R.id.quickAdd), withEffectiveVisibility(Visibility.VISIBLE))).perform(scrollTo(), click())
+    fun addMealNeedsOnlyCaloriesAndBackReturnsToRecords() {
+        onView(withId(R.id.nutritionCard)).perform(scrollTo(), click())
+        onView(withId(R.id.addMeal)).perform(click())
+        var calorieError = ""
         checkDestination(R.id.mealForm)
         onView(withId(android.R.id.button1)).perform(click())
         checkDestination(R.id.mealForm)
-        onView(withText(R.string.record_food_error)).check(matches(isDisplayed()))
+        activity.scenario.onActivity { main ->
+            calorieError = main.getString(R.string.meal_calorie_error, 99999)
+        }
+        onView(withText(calorieError)).check(matches(isDisplayed()))
         pressBack()
-        onView(withId(R.id.greeting)).inRoot(not(isDialog())).check(matches(isDisplayed()))
-        checkDestination(R.id.home)
+        checkDestination(R.id.records)
     }
 
     @Test
@@ -84,14 +87,12 @@ class DashboardTest {
     }
 
     @Test
-    fun recordUpdatesDailyProgress() {
+    fun logRecordRejectsInvalidSleep() {
         onView(withId(R.id.logRecord)).perform(scrollTo(), click())
-        onView(withId(R.id.sleepHours)).perform(replaceText("25"))
-        onView(withId(R.id.save)).check(matches(not(isEnabled())))
-        onView(withId(R.id.sleepHours)).perform(replaceText("8.5"), closeSoftKeyboard())
+        onView(withId(R.id.sleepHours)).perform(replaceText("25"), closeSoftKeyboard())
         onView(withId(R.id.save)).perform(scrollTo(), click())
-        onView(withText("8.5")).check(matches(isDisplayed()))
-        onView(withId(R.id.dayStatus)).check(matches(withText(R.string.preview_only)))
+        checkDestination(R.id.logRecordSheet)
+        onView(withId(R.id.sleepHours)).check(matches(hasErrorText("Enter a value from 0 to 24")))
     }
 
     @Test
@@ -128,16 +129,12 @@ class DashboardTest {
     }
 
     @Test
-    fun previewIsSeparateFromSavedHistory() {
+    fun emptyLogRecordIsNotSaved() {
         onView(withId(R.id.logRecord)).perform(scrollTo(), click())
-        onView(withId(R.id.calories)).perform(replaceText("1600"), closeSoftKeyboard())
         onView(withId(R.id.save)).perform(scrollTo(), click())
+        checkDestination(R.id.logRecordSheet)
+        onView(withText(R.string.log_record_empty)).check(matches(isDisplayed()))
+        pressBack()
         checkDestination(R.id.home)
-        onView(withId(R.id.dayStatus)).check(matches(withText(R.string.preview_only)))
-        // Returning from Records reads the saved totals again.
-        onView(withId(R.id.records)).perform(click())
-        checkDestination(R.id.records)
-        onView(withId(R.id.home)).perform(click())
-        onView(withId(R.id.dayStatus)).check(matches(not(withText(R.string.preview_only))))
     }
 }

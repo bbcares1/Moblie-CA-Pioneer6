@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using System.Security.Cryptography;
 
-var builder = WebApplication.CreateBuilder(args);  // Contributors: bbcares1, Owen, Jia and Ryan
+var builder = WebApplication.CreateBuilder(args);  // Contributors: bbcares1, Owen, Jia, Junie and Ryan
 builder.Services.AddControllersWithViews();
 
 var port = builder.Configuration.GetValue<int?>("JWT_DEMO_PORT");
@@ -48,6 +48,7 @@ builder.Services.AddScoped<ProfileService>();
 builder.Services.AddScoped<SleepService>();
 builder.Services.AddScoped<ExerciseService>();
 builder.Services.AddScoped<NutritionService>();
+builder.Services.AddScoped<LogRecordService>();
 builder.Services.AddScoped<RecordsService>();
 builder.Services.AddScoped<GoalsService>();
 builder.Services.AddScoped<ChatService>();
