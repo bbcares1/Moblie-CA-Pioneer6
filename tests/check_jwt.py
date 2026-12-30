@@ -1,4 +1,4 @@
-"""Ryan | Run against a private instance of AndroidBackend using Python 3.10+ and .NET 10."""
+"""Ryan and Imran | Run against a private instance of AndroidBackend using Python 3.10+ and .NET 10."""
 import json
 import os
 import re
@@ -58,9 +58,16 @@ def run_tests(port, passwords, expiry):
     if not account["success"] or account["userId"] != 1:
         raise AssertionError("Account login contract changed")
     for route in ("/api/records/sleep", "/api/records/exercise", "/api/meals",
-                  "/api/dashboard/today?offsetMinutes=480"):
+                  "/api/dashboard/today?offsetMinutes=480", "/api/agent/recommendations"):
         check(port, "GET", route, 401)
         check(port, "GET", route, 503, account["token"])
+    # Reject unauthorised actions before accessing a database or calling a model.
+    review = {"sleepHours": 8, "exerciseMinutes": 30, "offsetMinutes": 480}
+    check(port, "POST", "/api/agent/review", 401, data=review)
+    check(port, "POST", "/api/agent/review", 503, first, review)
+    check(port, "POST", "/api/agent/review", 400, first, dict(review, userId=2))
+    check(port, "POST", "/api/agent/proposals/unknown", 401, data={"approved": True})
+    check(port, "POST", "/api/agent/proposals/unknown", 404, first, {"approved": True})
     check(port, "POST", "logout", 204, account["token"])
     print("PASS  Android login route and explicit no-database responses")
 

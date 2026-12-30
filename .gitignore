@@ -20,6 +20,7 @@ __pycache__/
 # Environment variables and secrets
 .env
 .env.*
+!backend/AIService/.env.example
 *.log
 *.jks
 *.keystore
