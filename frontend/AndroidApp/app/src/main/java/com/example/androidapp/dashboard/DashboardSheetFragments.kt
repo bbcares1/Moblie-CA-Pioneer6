@@ -88,6 +88,8 @@ internal abstract class EditorSheet(
             null
         }
 
+        var isSaving = false
+
         // Bind Profile data and handle the Save button.
         fun showEditor(loadedProfile: Profile) {
 
@@ -96,6 +98,7 @@ internal abstract class EditorSheet(
                 totals,
                 editProfile
             ) { updatedProfile, updatedTotals ->
+                if (isSaving) return@bindEditor
 
                 // Preserve LogRecordFragment behavior.
                 if (!editProfile) {
@@ -109,8 +112,16 @@ internal abstract class EditorSheet(
                     return@bindEditor
                 }
 
-                // Prevent repeated submissions.
+                isSaving = true
                 binding.save.isEnabled = false
+                listOf(
+                    binding.firstName,
+                    binding.heightCm,
+                    binding.weightKg,
+                    binding.sleepHours,
+                    binding.exerciseMinutes,
+                    binding.calories
+                ).forEach { it.isEnabled = false }
 
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
@@ -152,6 +163,15 @@ internal abstract class EditorSheet(
                         throw e
 
                     } catch (e: Exception) {
+                        isSaving = false
+                        listOf(
+                            binding.firstName,
+                            binding.heightCm,
+                            binding.weightKg,
+                            binding.sleepHours,
+                            binding.exerciseMinutes,
+                            binding.calories
+                        ).forEach { it.isEnabled = true }
                         binding.save.isEnabled = true
 
                         Toast.makeText(
