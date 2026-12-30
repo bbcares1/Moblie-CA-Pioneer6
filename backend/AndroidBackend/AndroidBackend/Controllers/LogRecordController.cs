@@ -13,11 +13,31 @@ namespace AndroidBackend.Controllers;
 public class LogRecordController(LogRecordService service) : ControllerBase
 {
     [HttpPost]
-    public async Task<IActionResult> Create(LogRecordRequest data, CancellationToken ct)
+    public async Task<IActionResult> Create(
+        LogRecordRequest data,
+        CancellationToken ct)
     {
         if (!service.IsConfigured)
-            return Problem(statusCode: 503, title: "Database connection is not configured.");
-        await service.SaveAsync(User.ProfileId(), data, ct);
+        {
+            return Problem(
+                statusCode: 503,
+                title: "Database connection is not configured."
+            );
+        }
+
+        var saved = await service.SaveAsync(
+            User.ProfileId(),
+            data,
+            ct
+        );
+
+        if (!saved)
+        {
+            return BadRequest(
+                "Daily exercise duration cannot exceed 1440 minutes."
+            );
+        }
+
         return NoContent();
     }
 }
