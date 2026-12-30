@@ -75,7 +75,7 @@ internal fun SheetEditorBinding.bindEditor(
 
         val cm = if (editProfile) {
             heightCm.readNumber(
-                1.0,
+                50.0,
                 300.0,
                 decimal = true
             )
@@ -86,7 +86,7 @@ internal fun SheetEditorBinding.bindEditor(
         val kg = if (editProfile) {
             weightKg.readNumber(
                 1.0,
-                999.0,
+                500.0,
                 decimal = true
             )
         } else {
