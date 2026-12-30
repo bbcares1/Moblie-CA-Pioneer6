@@ -66,10 +66,9 @@
         </com.google.android.material.chip.ChipGroup>
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/nameLayout"
             style="@style/InputLayout"
             android:layout_marginTop="0dp"
-            android:hint="@string/record_food">
+            android:hint="@string/meal_name">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/mealName"
