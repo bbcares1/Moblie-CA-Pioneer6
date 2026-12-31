@@ -15,9 +15,8 @@ public class ExerciseRecord
     [Column(TypeName = "date")]
     public DateOnly Date { get; set; }
 
-    [Required]
     [MaxLength(100)]
-    public string Activity { get; set; } = string.Empty;
+    public string? Activity { get; set; }
 
     [Required]
     [Range(1, 1440)]

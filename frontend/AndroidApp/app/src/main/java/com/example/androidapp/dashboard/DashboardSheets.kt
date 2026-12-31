@@ -33,7 +33,7 @@ internal fun SheetEditorBinding.bindEditor(
         totals
     }
 
-    sleepHours.setText(initial.sleepHours.display())
+    if (editProfile) sleepHours.setText(initial.sleepHours.display())
 
     exerciseMinutes.setText(
         String.format(
@@ -55,7 +55,9 @@ internal fun SheetEditorBinding.bindEditor(
 
         val minimum = if (editProfile) 1.0 else 0.0
 
-        val hours = sleepHours.readNumber(
+        val hours = if (!editProfile && sleepHours.text.isNullOrBlank()) {
+            initial.sleepHours
+        } else sleepHours.readNumber(
             if (editProfile) 0.1 else 0.0,
             24.0,
             decimal = true
@@ -75,7 +77,7 @@ internal fun SheetEditorBinding.bindEditor(
 
         val cm = if (editProfile) {
             heightCm.readNumber(
-                1.0,
+                50.0,
                 300.0,
                 decimal = true
             )
@@ -86,7 +88,7 @@ internal fun SheetEditorBinding.bindEditor(
         val kg = if (editProfile) {
             weightKg.readNumber(
                 1.0,
-                999.0,
+                500.0,
                 decimal = true
             )
         } else {
@@ -149,7 +151,8 @@ internal fun SheetEditorBinding.bindEditor(
 
 
 // Read and validate numeric input
-private fun EditText.readNumber(
+// internal: LogRecordFragment also uses this function
+internal fun EditText.readNumber(
     min: Double,
     max: Double,
     decimal: Boolean = false

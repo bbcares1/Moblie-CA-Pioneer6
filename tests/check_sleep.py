@@ -42,6 +42,24 @@ def run(port, first_password, second_password):
     call("PUT", item, 404, second, entry)
     call("DELETE", item, 404, second)
     call("PUT", item, 400, first, dict(entry, sleepHours=25))
+    # Optional notes, including clients which only send the date and hours.
+    long_note = "x" * 501
+    call("POST", "sleep", 400, first, dict(entry, notes=long_note))
+    call("PUT", item, 400, first, dict(entry, notes=long_note))
+    note = "Quiet night 睡得好"
+    noted = call("POST", "sleep", 201, first, dict(entry, notes="  " + note + "  "))
+    note_path = "sleep/" + str(noted["id"])
+    assert noted["notes"] == note
+    assert noted in call("GET", "sleep", 200, first)
+    assert noted not in call("GET", "sleep", 200, second)
+    call("PUT", note_path, 404, second, dict(entry, notes="changed"))
+    assert call("PUT", note_path, 200, first, entry)["notes"] == note
+    call("PUT", note_path, 200, first, dict(entry, notes="x" * 500))
+    assert call("GET", note_path, 200, first)["notes"] == "x" * 500
+    call("PUT", note_path, 200, first, dict(entry, notes=""))
+    assert call("GET", note_path, 200, first).get("notes") is None
+    call("DELETE", note_path, 204, first)
+    print("PASS Sleep notes: create, edit, preserve, clear, length, ownership")
     for hours in (0, 24, 8):
         changed = dict(entry, date="2026-12-23", sleepHours=hours)
         call("PUT", item, 200, first, changed)

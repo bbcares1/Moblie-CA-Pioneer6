@@ -4,14 +4,16 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace AndroidBackend.Data;
 
-// Authors: Owen, f11620196-cell and Jia
+// Authors: Owen, f11620196-cell, Jia and Imran
 public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : DbContext(options)
 {
     public DbSet<SleepRecord> SleepRecords { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<WellnessRecord> Records { get; set; }
     public DbSet<Meal> Meals { get; set; }
+    public DbSet<UserProfile> UserProfiles { get; set; }
     public DbSet<ExerciseRecord> ExerciseRecords { get; set; }
+    public DbSet<Recommendation> Recommendations { get; set; }
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Database.GetConnectionString());
 
@@ -44,8 +46,42 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
             .HasOne<User>().WithMany().HasForeignKey(m => m.ProfileId)
             .OnDelete(DeleteBehavior.Restrict);
 
+
+modelBuilder.Entity<UserProfile>(entity =>
+{
+    entity.ToTable("user_profiles");
+
+    entity.HasKey(p => p.ProfileId);
+
+    entity.Property(p => p.HeightCm)
+        .HasPrecision(5, 2);
+
+    entity.Property(p => p.WeightKg)
+        .HasPrecision(5, 2);
+
+    // Persistent daily goals
+    entity.Property(p => p.SleepGoalHours)
+        .HasPrecision(4, 1)
+        .HasDefaultValue(8.0m);
+
+    entity.Property(p => p.ExerciseGoalMinutes)
+        .HasDefaultValue(30);
+
+    entity.Property(p => p.NutritionGoalCalories)
+        .HasDefaultValue(2000);
+
+    entity.HasOne<User>()
+        .WithOne()
+        .HasForeignKey<UserProfile>(p => p.UserId)
+        .OnDelete(DeleteBehavior.Restrict);
+});
+
         modelBuilder.Entity<ExerciseRecord>()
             .HasOne<User>().WithMany().HasForeignKey(e => e.ProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Recommendation>()
+            .HasOne<User>().WithMany().HasForeignKey(r => r.UserId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

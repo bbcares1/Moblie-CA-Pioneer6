@@ -10,8 +10,8 @@ public record MealRequest : IValidatableObject
     [Required]
     public DateOnly? Date { get; init; }
 
-    [Required, StringLength(100)]
-    public string Name { get; init; } = string.Empty;
+    [StringLength(100)]
+    public string? Name { get; init; }
 
     [Required, Range(0, 99999)]
     public int? Calories { get; init; }
@@ -26,6 +26,7 @@ public record MealRequest : IValidatableObject
     [MaxLength(MaxPhotoBytes)]
     public byte[]? Photo { get; init; }
 
+    internal string? CleanName => string.IsNullOrWhiteSpace(Name) ? null : Name.Trim();
     internal string? CleanNotes => string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

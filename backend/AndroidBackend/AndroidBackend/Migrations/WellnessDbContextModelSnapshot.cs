@@ -26,7 +26,6 @@ namespace AndroidBackend.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Activity")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
@@ -74,7 +73,6 @@ namespace AndroidBackend.Migrations
                         .HasColumnType("varchar(20)");
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("Notes")
@@ -93,6 +91,35 @@ namespace AndroidBackend.Migrations
                     b.ToTable("meal_records");
                 });
 
+            modelBuilder.Entity("AndroidBackend.Models.Recommendation", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("Advice")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("varchar(12)");
+
+                    b.Property<DateTime>("SavedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("recommendations");
+                });
+
             modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -107,6 +134,10 @@ namespace AndroidBackend.Migrations
 
                     b.Property<bool>("Deleted")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<int>("ProfileId")
                         .HasColumnType("int");
@@ -162,6 +193,53 @@ namespace AndroidBackend.Migrations
                     b.ToTable("users");
                 });
 
+            modelBuilder.Entity("AndroidBackend.Models.UserProfile", b =>
+                {
+                    b.Property<int>("ProfileId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("DisplayName")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("ExerciseGoalMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(30);
+
+                    b.Property<decimal?>("HeightCm")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("NutritionGoalCalories")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(2000);
+
+                    b.Property<decimal>("SleepGoalHours")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)")
+                        .HasDefaultValue(8.0m);
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("ProfileId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("user_profiles", (string)null);
+                });
+
             modelBuilder.Entity("AndroidBackend.Models.WellnessRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -214,11 +292,28 @@ namespace AndroidBackend.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("AndroidBackend.Models.Recommendation", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
             modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)
                         .WithMany()
                         .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AndroidBackend.Models.UserProfile", b =>
+                {
+                    b.HasOne("AndroidBackend.Models.User", null)
+                        .WithOne()
+                        .HasForeignKey("AndroidBackend.Models.UserProfile", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

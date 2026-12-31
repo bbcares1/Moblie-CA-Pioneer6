@@ -13,12 +13,16 @@ public class SleepService(WellnessDbContext db)
     private IQueryable<SleepRecord> ActiveRecords(int profileId) =>
         db.SleepRecords.Where(r => r.ProfileId == profileId && !r.Deleted);
 
+    private static string? CleanNotes(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
     private static SleepRecordDto ToDto(SleepRecord record) => new()
     {
         Id = record.Id,
         ProfileId = record.ProfileId,
         Date = record.Date,
-        SleepHours = record.SleepHours
+        SleepHours = record.SleepHours,
+        Notes = record.Notes
     };
 
     public async Task<List<SleepRecordDto>> ListAsync(int profileId)
@@ -44,6 +48,7 @@ public class SleepService(WellnessDbContext db)
             ProfileId = profileId,
             Date = request.Date!.Value,
             SleepHours = request.SleepHours!.Value,
+            Notes = CleanNotes(request.Notes),
             CreatedAt = now,
             UpdatedAt = now
         };
@@ -59,6 +64,8 @@ public class SleepService(WellnessDbContext db)
 
         record.Date = request.Date!.Value;
         record.SleepHours = request.SleepHours!.Value;
+        // Older clients omit notes. An explicit empty string clears the note.
+        if (request.Notes != null) record.Notes = CleanNotes(request.Notes);
         record.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return ToDto(record);

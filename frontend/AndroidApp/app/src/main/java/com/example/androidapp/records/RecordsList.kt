@@ -5,6 +5,7 @@ import com.example.androidapp.R
 import com.example.androidapp.dashboard.DailyTotals
 import com.example.androidapp.dashboard.Metric
 import com.example.androidapp.dashboard.display
+import com.example.androidapp.meals.displayName
 import com.example.androidapp.meals.typeLabel
 import com.example.androidapp.model.ExerciseRecord
 import com.example.androidapp.model.Meal
@@ -127,14 +128,14 @@ private fun WellnessRecord.sleepEntry(
     this
 )
 
-// Exercise uses the independent ExerciseRecord
+/// Exercise uses the independent ExerciseRecord
 // Author: f11620196-cell
 private fun ExerciseRecord.exerciseEntry(
     context: Context
 ) = RecordItem.Entry(
     Metric.Exercise,
     id,
-    activity,
+    activity ?: context.getString(R.string.exercise_label),
     notes.orEmpty(),
     context.getString(
         R.string.minutes_unit,
@@ -150,9 +151,9 @@ private fun Meal.entry(
 ) = RecordItem.Entry(
     Metric.Nutrition,
     id,
-    name,
+    displayName(context),
     listOfNotNull(
-        typeLabel?.let(context::getString),
+        typeLabel?.takeIf { !name.isNullOrBlank() }?.let(context::getString),
         notes?.takeIf { it.isNotBlank() }
     ).joinToString(" · "),
     context.getString(

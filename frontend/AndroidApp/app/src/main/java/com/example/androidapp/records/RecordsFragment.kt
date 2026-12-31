@@ -1,27 +1,23 @@
 package com.example.androidapp.records
 
-import android.app.Activity
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.example.androidapp.R
-import com.example.androidapp.UpdateActivity
 import com.example.androidapp.dashboard.DashboardViewModel
 import com.example.androidapp.dashboard.SleepEditor
 import com.example.androidapp.databinding.FragmentRecordsBinding
+import com.example.androidapp.exercise.ExerciseEditor
 import com.example.androidapp.meals.MEALS_CHANGED
 import com.example.androidapp.model.ExerciseRecord
 import com.example.androidapp.model.Meal
 import com.example.androidapp.model.WellnessRecord
 import com.example.androidapp.returnToLogin
 import com.google.android.material.tabs.TabLayout
-import java.time.LocalDate
 
 // Authors: Junie and f11620196-cell
 class RecordsFragment : Fragment(R.layout.fragment_records) {
@@ -31,15 +27,6 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
     private val dashboard by navGraphViewModels<DashboardViewModel>(
         R.id.dashboard_graph
     )
-
-    // Reload records after a successful Create, Update or Delete
-    private val editRecord = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            model.load()
-        }
-    }
 
     override fun onViewCreated(
         view: View,
@@ -58,18 +45,32 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
             model.load()
         }
 
+        // Sleep
         binding.addSleep.setOnClickListener {
             SleepEditor.open(childFragmentManager)
         }
-        childFragmentManager.setFragmentResultListener("sleepSaved", viewLifecycleOwner) { _, _ ->
+
+        childFragmentManager.setFragmentResultListener(
+            "sleepSaved",
+            viewLifecycleOwner
+        ) { _, _ ->
             model.load()
         }
 
+        // Exercise: refresh after Create, Update or Delete
+        childFragmentManager.setFragmentResultListener(
+            "exerciseChanged",
+            viewLifecycleOwner
+        ) { _, _ ->
+            model.load()
+        }
+
+        // Nutrition
         binding.addMeal.setOnClickListener {
             findNavController().navigate(R.id.mealForm)
         }
 
-        // Exercise Create button
+        // Exercise Create: open dialog directly
         binding.addExercise.setOnClickListener {
             addExercise()
         }
@@ -137,7 +138,8 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
         val filters = checkNotNull(model.filters.value)
         val state = checkNotNull(model.records.value)
 
-        binding.addSleep.isVisible = filters.category == Category.Sleep
+        binding.addSleep.isVisible =
+            filters.category == Category.Sleep
 
         binding.addMeal.isVisible =
             filters.category == Category.Nutrition
@@ -187,12 +189,13 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
 
         when (val item = entry.open) {
 
+            // Nutrition
             is Meal -> {
                 val nav = findNavController()
 
                 if (nav.currentDestination?.id == R.id.records) {
                     nav.navigate(
-                        R.id.mealDetails,
+                        R.id.mealForm,
                         Bundle().apply {
                             putSerializable("meal", item)
                         }
@@ -200,10 +203,12 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
                 }
             }
 
+            // Exercise: open editing dialog directly
             is ExerciseRecord -> {
-                editExercise(item)
+                ExerciseEditor.open(childFragmentManager, item)
             }
 
+            // Sleep
             is WellnessRecord -> {
                 if (item.sleepHours != null) {
                     SleepEditor.open(childFragmentManager, item)
@@ -212,28 +217,8 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
         }
     }
 
-    private fun editExercise(record: ExerciseRecord) {
-
-        editRecord.launch(
-            Intent(requireContext(), UpdateActivity::class.java).apply {
-                putExtra("recordId", record.id)
-                putExtra("recordType", "exercise")
-                putExtra("date", record.date)
-                putExtra("activity", record.activity)
-                putExtra("exerciseMinutes", record.exerciseMinutes)
-                putExtra("notes", record.notes)
-            }
-        )
-    }
-
+    // Exercise Create
     private fun addExercise() {
-
-        editRecord.launch(
-            Intent(requireContext(), UpdateActivity::class.java).apply {
-                putExtra("recordId", -1)
-                putExtra("recordType", "exercise")
-                putExtra("date", LocalDate.now().toString())
-            }
-        )
+        ExerciseEditor.open(childFragmentManager)
     }
 }

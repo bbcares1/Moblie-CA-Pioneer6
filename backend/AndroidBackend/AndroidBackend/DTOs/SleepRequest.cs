@@ -11,4 +11,8 @@ public class SleepRequest
     [Required]
     [Range(0.0, 24.0)]
     public double? SleepHours { get; set; }
+
+    [MaxLength(500)]
+    public string? Notes { get; set; }
+
 }
