@@ -12,6 +12,7 @@ import com.example.androidapp.model.RegisterRequest
 import kotlinx.coroutines.launch
 import java.io.IOException
 
+// Author: Owen
 class SignupFragment : DialogFragment(R.layout.fragment_auth) {
     private val repository = LoginRepository()
 
