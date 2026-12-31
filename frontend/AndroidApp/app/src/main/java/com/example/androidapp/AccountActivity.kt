@@ -36,6 +36,7 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
     }
 
     private fun initButtons() {
+        binding.backButton.setOnClickListener { finish() }
         binding.reloadButton.setOnClickListener { loadProfile() }
         binding.adminButton.setOnClickListener { checkAdmin() }
         binding.logoutButton.setOnClickListener { logout() }
