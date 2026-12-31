@@ -26,6 +26,7 @@ public sealed class LoginResponse {
     public string AccountNumber { get; set; } = string.Empty;
 }
 
+// Author: Owen
 public sealed class RegisterRequest
 {
     [Required, MaxLength(50)]
