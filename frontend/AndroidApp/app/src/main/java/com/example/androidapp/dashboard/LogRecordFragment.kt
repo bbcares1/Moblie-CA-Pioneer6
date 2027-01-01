@@ -17,13 +17,14 @@ import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.meals.MEALS_CHANGED
 import com.example.androidapp.meals.message
 import com.example.androidapp.model.LogRecordRequest
+import com.example.androidapp.repository.DailySleepLimit
 import com.example.androidapp.repository.LogRecordRepository
 import com.example.androidapp.repository.UpdateResult
 import com.example.androidapp.returnToLogin
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-// Author: Junie
+// Authors: Junie and Jia
 
 internal class LogRecordViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = LogRecordRepository(TokenStorage(app))
@@ -33,13 +34,22 @@ internal class LogRecordViewModel(app: Application) : AndroidViewModel(app) {
     private val _result = MutableLiveData<UpdateResult?>()
     val result: LiveData<UpdateResult?> = _result
 
+    private val _remainingHours = MutableLiveData<String?>()
+    val remainingHours: LiveData<String?> = _remainingHours
+
     fun save(record: LogRecordRequest) {
         if (_saving.value == true) return
         _saving.value = true
         _result.value = null
+        _remainingHours.value = null
         viewModelScope.launch {
-            _result.value = repository.save(record)
-            _saving.value = false
+            try {
+                _result.value = repository.save(record)
+            } catch (e: DailySleepLimit) {
+                _remainingHours.value = e.remainingHours
+            } finally {
+                _saving.value = false
+            }
         }
     }
 }
@@ -59,6 +69,13 @@ internal class LogRecordFragment : DashboardSheet(R.layout.sheet_editor) {
             isCancelable = !saving
             binding.save.isEnabled = !saving
             binding.save.setText(if (saving) R.string.record_saving else R.string.save_record)
+        }
+        model.remainingHours.observe(viewLifecycleOwner) { hours ->
+            if (hours != null) {
+                binding.status.text = getString(R.string.sleep_daily_limit, hours)
+                binding.status.isVisible = true
+                binding.sleepHours.requestFocus()
+            }
         }
         model.result.observe(viewLifecycleOwner) { showResult(binding, it) }
     }

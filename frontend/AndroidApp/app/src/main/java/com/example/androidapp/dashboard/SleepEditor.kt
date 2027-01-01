@@ -13,6 +13,7 @@ import com.example.androidapp.databinding.DialogSleepBinding
 import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.model.UpdateRecordDto
 import com.example.androidapp.model.WellnessRecord
+import com.example.androidapp.repository.DailySleepLimit
 import com.example.androidapp.repository.SessionExpiredException
 import com.example.androidapp.repository.SleepRepository
 import com.example.androidapp.returnToLogin
@@ -64,6 +65,7 @@ class SleepEditor : DialogFragment() {
         fields.sleepDate.text = getString(R.string.sleep_date, date)
         fields.sleepDate.setOnClickListener {
             childDialog = DatePickerDialog(context, { _, year, month, day ->
+                fields.sleepDuration.error = null
                 date = LocalDate.of(year, month + 1, day)
                 fields.sleepDate.text = getString(R.string.sleep_date, date)
             }, date.year, date.monthValue - 1, date.dayOfMonth).also { it.show() }
@@ -104,6 +106,10 @@ class SleepEditor : DialogFragment() {
                     throw e
                 } catch (_: SessionExpiredException) {
                     requireActivity().returnToLogin(R.string.jwt_expired)
+                } catch (e: DailySleepLimit) {
+                    enable(true)
+                    fields.sleepDuration.error = getString(R.string.sleep_daily_limit, e.remainingHours)
+                    fields.sleepDuration.requestFocus()
                 } catch (e: Exception) {
                     enable(true)
                     val message = when ((e as? HttpException)?.code()) {
