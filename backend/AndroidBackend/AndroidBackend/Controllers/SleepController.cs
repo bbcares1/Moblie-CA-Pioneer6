@@ -8,6 +8,7 @@ namespace AndroidBackend.Controllers;
 
 // Author: Jia
 [ApiController]
+[DailySleepLimit]
 [Authorize]
 [ResponseCache(NoStore = true)]
 [Route("api/[controller]")]

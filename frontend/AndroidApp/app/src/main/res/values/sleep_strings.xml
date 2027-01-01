@@ -13,4 +13,5 @@
     <string name="save_sleep">Save sleep</string>
     <string name="saving_sleep">Saving sleep…</string>
     <string name="sleep_notes">Sleep notes (optional)</string>
+    <string name="sleep_daily_limit">Daily sleep limit is 24 hours. You have %1$s hours left for this date. Nothing was saved.</string>
 </resources>

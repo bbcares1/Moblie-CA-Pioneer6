@@ -4,10 +4,11 @@ using AndroidBackend.Models;
 
 namespace AndroidBackend.Services;
 
-// Author: Junie
+// Authors: Junie and Jia
 public class LogRecordService(
     WellnessDbContext db,
-    ExerciseService exerciseService)
+    ExerciseService exerciseService,
+    SleepService sleepService)
 {
     private const string DefaultActivity = "Exercise";
 
@@ -19,6 +20,14 @@ public class LogRecordService(
         CancellationToken ct)
     {
         var date = data.Date!.Value;
+
+        await using var transaction = data.SleepHours.HasValue
+            ? await db.Database.BeginTransactionAsync(ct) : null;
+        if (data.SleepHours is double sleepHours)
+        {
+            await sleepService.LockProfileAsync(profileId, ct);
+            await sleepService.ValidateDailyLimitAsync(profileId, date, sleepHours, ct: ct);
+        }
 
         // Validate the daily Exercise total before adding ANY records.
         // This prevents partial saves when Exercise exceeds the daily limit.
@@ -74,6 +83,7 @@ public class LogRecordService(
         }
 
         await db.SaveChangesAsync(ct);
+        if (transaction != null) await transaction.CommitAsync(ct);
 
         return true;
     }

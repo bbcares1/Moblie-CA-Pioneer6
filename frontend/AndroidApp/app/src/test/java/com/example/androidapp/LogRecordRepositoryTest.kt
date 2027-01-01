@@ -5,6 +5,7 @@ import com.example.androidapp.jwt.JwtSession
 import com.example.androidapp.model.LogRecordRequest
 import com.example.androidapp.repository.LogRecordRepository
 import com.example.androidapp.repository.UpdateResult
+import com.example.androidapp.repository.DailySleepLimit
 import com.google.gson.JsonParser
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
@@ -35,6 +36,14 @@ class LogRecordRepositoryTest {
             override fun clearSession() = Unit
         }
         repository = LogRecordRepository(storage, api)
+    }
+
+    @Test
+    fun reportsRemainingSleepHours() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(400)
+            .setBody("""{"code":"daily_sleep_limit","remainingHours":16.5}"""))
+        val error = runCatching { repository.save(LogRecordRequest("2026-12-24", 18.0, 30, 400)) }.exceptionOrNull()
+        assertEquals("16.5", (error as DailySleepLimit).remainingHours)
     }
 
     @After
