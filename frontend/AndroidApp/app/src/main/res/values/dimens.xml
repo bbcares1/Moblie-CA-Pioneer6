@@ -1,13 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="page_margin">12dp</dimen>
-    <dimen name="gap">8dp</dimen>
-    <dimen name="profile_height">136dp</dimen>
-    <dimen name="avatar_size">46dp</dimen>
-    <dimen name="metric_height">90dp</dimen>
-    <dimen name="metric_padding">14dp</dimen>
-    <dimen name="metric_icon">42dp</dimen>
-    <dimen name="metric_ring">64dp</dimen>
-    <dimen name="metric_size">26sp</dimen>
-    <dimen name="button_height">48dp</dimen>
+    <dimen name="page_margin">18dp</dimen>
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="metric_height">60dp</dimen>
+    <dimen name="metric_size">30sp</dimen>
+    <dimen name="heading_size">32sp</dimen>
+    <dimen name="title_space">10dp</dimen>
+    <dimen name="records_header">82dp</dimen>
+    <dimen name="records_bottom">20dp</dimen>
+    <dimen name="tab_min">0dp</dimen>
+    <dimen name="meter_width">60dp</dimen>
 </resources>

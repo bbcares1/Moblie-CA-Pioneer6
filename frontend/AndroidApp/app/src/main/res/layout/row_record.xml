@@ -1,79 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/outline"
-    app:strokeWidth="1dp">
-
+    android:orientation="vertical"
+    android:foreground="?attr/selectableItemBackground"
+    android:focusable="true"
+    android:clickable="true">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="64dp"
         android:orientation="horizontal"
-        android:padding="12dp">
-
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:paddingVertical="6dp">
         <ImageView
             android:id="@+id/icon"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/circle"
-            android:contentDescription="@null"
-            android:padding="9dp"
-            tools:src="@drawable/ic_nutrition" />
+            android:importantForAccessibility="no"
+            android:background="@drawable/round_icon"
+            android:padding="9dp" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
+            android:orientation="vertical"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1">
             <TextView
                 android:id="@+id/title"
+                style="@style/Strong"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
                 android:maxLines="2"
-                android:textColor="@color/ink"
-                android:textSize="16sp"
-                tools:text="Chicken rice" />
+                android:ellipsize="end" />
 
             <TextView
                 android:id="@+id/details"
+                style="@style/Note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/secondary_text"
-                android:textSize="13sp"
-                tools:text="Lunch · Less rice" />
+                android:ellipsize="end"
+                android:visibility="gone" />
         </LinearLayout>
 
         <ImageView
             android:id="@+id/photo"
             android:layout_width="18dp"
             android:layout_height="18dp"
-            android:layout_marginEnd="8dp"
-            android:contentDescription="@string/meal_has_photo"
-            android:src="@drawable/ic_gallery"
-            app:tint="@color/secondary_text" />
+            android:src="@drawable/ic_camera"
+            android:importantForAccessibility="yes"
+            android:visibility="gone"
+            android:layout_marginEnd="6dp"
+            android:contentDescription="@string/meal_has_photo" />
 
         <TextView
             android:id="@+id/amount"
+            style="@style/Strong"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:textColor="@color/ink"
-            android:textSize="16sp"
-            tools:text="550 kcal" />
+            android:textStyle="bold"
+            android:textSize="16sp" />
+
+        <ImageView
+            android:layout_width="19dp"
+            android:layout_height="19dp"
+            android:src="@drawable/ic_chevron"
+            android:importantForAccessibility="no"
+            android:layout_marginStart="6dp" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/outline" />
+</LinearLayout>

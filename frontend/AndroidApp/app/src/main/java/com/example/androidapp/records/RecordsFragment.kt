@@ -10,6 +10,7 @@ import androidx.navigation.navGraphViewModels
 import com.example.androidapp.R
 import com.example.androidapp.dashboard.DashboardViewModel
 import com.example.androidapp.dashboard.SleepEditor
+import com.example.androidapp.dashboard.Metric
 import com.example.androidapp.databinding.FragmentRecordsBinding
 import com.example.androidapp.exercise.ExerciseEditor
 import com.example.androidapp.meals.MEALS_CHANGED
@@ -19,7 +20,7 @@ import com.example.androidapp.model.WellnessRecord
 import com.example.androidapp.returnToLogin
 import com.google.android.material.tabs.TabLayout
 
-// Authors: Junie and f11620196-cell
+// Authors: Junie, f11620196-cell and Imran
 class RecordsFragment : Fragment(R.layout.fragment_records) {
 
     private val model by viewModels<RecordsViewModel>()
@@ -35,11 +36,12 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
         super.onViewCreated(view, savedInstanceState)
 
         val binding = FragmentRecordsBinding.bind(view)
-        val adapter = RecordsAdapter(::open)
+        val adapter = RecordsAdapter { openEntry(it) }
 
         binding.list.adapter = adapter
 
         setUpTabs(binding)
+        binding.calendar.setOnClickListener { chooseDay() }
 
         binding.retry.setOnClickListener {
             model.load()
@@ -72,7 +74,7 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
 
         // Exercise Create: open dialog directly
         binding.addExercise.setOnClickListener {
-            addExercise()
+            ExerciseEditor.open(childFragmentManager)
         }
 
         fun render() = render(binding, adapter)
@@ -160,6 +162,19 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
 
         adapter.submitList(items)
 
+        val empty = state is RecordsState.Loaded && items.isEmpty()
+        binding.emptyIcon.isVisible = empty
+        binding.emptyHint.isVisible = empty
+        binding.list.isVisible = !empty
+        if (empty) {
+            val metric = Metric.entries[filters.category.ordinal]
+            binding.emptyIcon.setImageResource(metric.icon)
+            binding.emptyHint.setText(when (filters.category) {
+                Category.Sleep -> R.string.empty_sleep
+                Category.Exercise -> R.string.empty_exercise
+                Category.Nutrition -> R.string.empty_meals
+            })
+        }
         val message = when {
             state is RecordsState.SignedOut -> {
                 requireActivity().returnToLogin(R.string.jwt_expired)
@@ -172,8 +187,11 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
             state is RecordsState.Failed ->
                 state.message
 
-            items.isEmpty() ->
-                R.string.no_records_found
+            empty -> when (filters.category) {
+                Category.Sleep -> R.string.no_sleep
+                Category.Exercise -> R.string.no_exercise
+                Category.Nutrition -> R.string.no_meals
+            }
 
             else -> null
         }
@@ -185,40 +203,13 @@ class RecordsFragment : Fragment(R.layout.fragment_records) {
             state is RecordsState.Failed
     }
 
-    private fun open(entry: RecordItem.Entry) {
+}
 
-        when (val item = entry.open) {
-
-            // Nutrition
-            is Meal -> {
-                val nav = findNavController()
-
-                if (nav.currentDestination?.id == R.id.records) {
-                    nav.navigate(
-                        R.id.mealForm,
-                        Bundle().apply {
-                            putSerializable("meal", item)
-                        }
-                    )
-                }
-            }
-
-            // Exercise: open editing dialog directly
-            is ExerciseRecord -> {
-                ExerciseEditor.open(childFragmentManager, item)
-            }
-
-            // Sleep
-            is WellnessRecord -> {
-                if (item.sleepHours != null) {
-                    SleepEditor.open(childFragmentManager, item)
-                }
-            }
-        }
-    }
-
-    // Exercise Create
-    private fun addExercise() {
-        ExerciseEditor.open(childFragmentManager)
+// Authors: Junie, Jia, f11620196-cell and Imran
+internal fun Fragment.openEntry(entry: RecordItem.Entry) {
+    when (val item = entry.open) {
+        is Meal -> findNavController().navigate(R.id.mealForm, Bundle().apply { putSerializable("meal", item) })
+        is ExerciseRecord -> ExerciseEditor.open(childFragmentManager, item)
+        is WellnessRecord -> SleepEditor.open(childFragmentManager, item)
     }
 }

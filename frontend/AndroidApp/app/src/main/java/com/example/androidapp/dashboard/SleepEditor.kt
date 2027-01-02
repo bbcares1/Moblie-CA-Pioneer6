@@ -1,30 +1,31 @@
 package com.example.androidapp.dashboard
 
 import android.app.DatePickerDialog
-import android.app.Dialog
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.DialogFragment
+import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentManager
-import androidx.lifecycle.lifecycleScope
+import androidx.fragment.app.viewModels
 import com.example.androidapp.R
+import com.example.androidapp.confirmAction
 import com.example.androidapp.databinding.DialogSleepBinding
+import com.example.androidapp.expandSheet
 import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.model.UpdateRecordDto
 import com.example.androidapp.model.WellnessRecord
 import com.example.androidapp.repository.DailySleepLimit
-import com.example.androidapp.repository.SessionExpiredException
+import com.example.androidapp.meals.toReadableDate
+import com.example.androidapp.records.RecordSaveViewModel
 import com.example.androidapp.repository.SleepRepository
+import com.example.androidapp.repository.SessionExpiredException
 import com.example.androidapp.returnToLogin
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import java.time.LocalDate
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
-// Author: Jia
-class SleepEditor : DialogFragment() {
+// Authors: Jia and Imran
+class SleepEditor : BottomSheetDialogFragment(R.layout.dialog_sleep) {
     companion object {
         fun open(manager: FragmentManager, record: WellnessRecord? = null) {
             if (manager.findFragmentByTag("sleepEditor") != null) return
@@ -39,8 +40,14 @@ class SleepEditor : DialogFragment() {
         }
     }
 
+    private val model by viewModels<RecordSaveViewModel>()
     private lateinit var date: LocalDate
-    private var childDialog: Dialog? = null
+    private var picker: DatePickerDialog? = null
+
+    override fun onStart() {
+        super.onStart()
+        expandSheet()
+    }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -48,98 +55,83 @@ class SleepEditor : DialogFragment() {
     }
 
     override fun onDestroyView() {
-        childDialog?.dismiss()
-        childDialog = null
+        picker?.dismiss()
+        picker = null
         super.onDestroyView()
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val context = requireContext()
-        val id = requireArguments().getInt("id")
-        val original = requireNotNull(requireArguments().getString("date"))
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val args = requireArguments()
+        val id = args.getInt("id")
+        val original = requireNotNull(args.getString("date"))
         date = LocalDate.parse(savedInstanceState?.getString("date") ?: original)
-        val fields = DialogSleepBinding.inflate(android.view.LayoutInflater.from(context))
-        val repository = SleepRepository(TokenStorage(context))
-        fields.sleepDuration.setText(requireArguments().getString("hours"))
-        fields.sleepNotes.setText(requireArguments().getString("notes"))
-        fields.sleepDate.text = getString(R.string.sleep_date, date)
-        fields.sleepDate.setOnClickListener {
-            childDialog = DatePickerDialog(context, { _, year, month, day ->
-                fields.sleepDuration.error = null
-                date = LocalDate.of(year, month + 1, day)
-                fields.sleepDate.text = getString(R.string.sleep_date, date)
-            }, date.year, date.monthValue - 1, date.dayOfMonth).also { it.show() }
-        }
-
-        val builder = MaterialAlertDialogBuilder(context)
-            .setTitle(if (id == 0) R.string.add_sleep else R.string.edit_sleep)
-            .setView(fields.root)
-            .setPositiveButton(R.string.sleep_save, null)
-            .setNegativeButton(android.R.string.cancel, null)
-        if (id != 0) builder.setNeutralButton(R.string.sleep_delete, null)
-        val editor = builder.create()
-
-        fun enable(enabled: Boolean) {
-            isCancelable = enabled
-            fields.sleepDate.isEnabled = enabled
-            fields.sleepDuration.isEnabled = enabled
-            fields.sleepNotes.isEnabled = enabled
-            editor.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = enabled
-            editor.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = enabled
-            editor.getButton(AlertDialog.BUTTON_NEUTRAL)?.isEnabled = enabled
-        }
-
-        fun submit(input: UpdateRecordDto.Sleep?) {
-            enable(false)
-            lifecycleScope.launch {
-                try {
-                    when {
-                        input == null -> repository.delete(id)
-                        id == 0 -> repository.create(input)
-                        else -> repository.update(id, input)
-                    }
-                    val message = if (input == null) R.string.sleep_removed else R.string.sleep_saved
-                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                    parentFragmentManager.setFragmentResult("sleepSaved", Bundle())
-                    dismissAllowingStateLoss()
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: SessionExpiredException) {
-                    requireActivity().returnToLogin(R.string.jwt_expired)
-                } catch (e: DailySleepLimit) {
-                    enable(true)
-                    fields.sleepDuration.error = getString(R.string.sleep_daily_limit, e.remainingHours)
-                    fields.sleepDuration.requestFocus()
-                } catch (e: Exception) {
-                    enable(true)
-                    val message = when ((e as? HttpException)?.code()) {
-                        400 -> R.string.sleep_invalid
-                        404 -> R.string.sleep_missing
-                        503 -> R.string.records_unavailable
-                        else -> R.string.sleep_error
-                    }
-                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                }
+        val repository = SleepRepository(TokenStorage(requireContext().applicationContext))
+        val fields = DialogSleepBinding.bind(view)
+        with(fields) {
+            title.setText(if (id == 0) R.string.add_sleep else R.string.edit_sleep)
+            save.setText(if (id == 0) R.string.save_sleep else R.string.record_save)
+            close.setOnClickListener { dismiss() }
+            cancel.setOnClickListener { dismiss() }
+            sleepDate.setText(date.toString().toReadableDate())
+            sleepDate.setOnClickListener {
+                picker = DatePickerDialog(requireContext(), { _, year, month, day ->
+                    date = LocalDate.of(year, month + 1, day)
+                    sleepDate.setText(date.toString().toReadableDate())
+                    status.isVisible = false
+                }, date.year, date.monthValue - 1, date.dayOfMonth).also { it.show() }
             }
-        }
 
-        editor.setOnShowListener {
-            editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val hours = fields.sleepDuration.text.toString().trim().replace(',', '.').toDoubleOrNull()
+            sleepDuration.setText(args.getString("hours"))
+            sleepNotes.setText(args.getString("notes"))
+            save.setOnClickListener {
+                status.isVisible = false
+                val hours = sleepDuration.text.toString().trim().replace(',', '.').toDoubleOrNull()
                 if (hours == null || hours !in 0.0..24.0) {
-                    fields.sleepDuration.error = getString(R.string.sleep_invalid)
-                } else {
-                    submit(UpdateRecordDto.Sleep(date.toString(), hours, fields.sleepNotes.text.toString().trim()))
+                    sleepDuration.error = getString(R.string.sleep_invalid)
+                    return@setOnClickListener
+                }
+                val input = UpdateRecordDto.Sleep(date.toString(), hours, sleepNotes.text.toString().trim())
+                model.submit(R.string.sleep_saved) {
+                    if (id == 0) repository.create(input) else repository.update(id, input)
                 }
             }
-            if (id != 0) editor.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-                childDialog = MaterialAlertDialogBuilder(context)
-                    .setMessage(getString(R.string.sleep_confirm, original))
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.sleep_delete) { _, _ -> submit(null) }
-                    .show()
+
+            delete.isVisible = id != 0
+            delete.setOnClickListener {
+                requireContext().confirmAction(
+                    R.string.delete_sleep_title, getString(R.string.sleep_confirm, original.toReadableDate()),
+                    R.string.sleep_delete, destructive = true
+                ) {
+                    model.submit(R.string.sleep_removed) { repository.delete(id) }
+                }
+            }
+            model.saving.observe(viewLifecycleOwner) { saving ->
+                isCancelable = !saving
+                listOf(sleepDate, sleepDuration, sleepNotes, save, cancel, close, delete)
+                    .forEach { it.isEnabled = !saving }
+            }
+            model.saved.observe(viewLifecycleOwner) {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                parentFragmentManager.setFragmentResult("sleepSaved", Bundle.EMPTY)
+                dismiss()
+            }
+            model.failure.observe(viewLifecycleOwner) { error ->
+                if (error == null) return@observe
+                model.failure.value = null
+                if (error is SessionExpiredException) {
+                    requireActivity().returnToLogin(R.string.jwt_expired)
+                    return@observe
+                }
+                status.text = if (error is DailySleepLimit) {
+                    getString(R.string.sleep_daily_limit, error.remainingHours)
+                } else getString(when ((error as? HttpException)?.code()) {
+                    400 -> R.string.sleep_invalid
+                    404 -> R.string.sleep_missing
+                    503 -> R.string.records_unavailable
+                    else -> R.string.sleep_error
+                })
+                status.isVisible = true
             }
         }
-        return editor
     }
 }

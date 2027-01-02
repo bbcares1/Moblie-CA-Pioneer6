@@ -1,77 +1,208 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
-
+    android:layout_height="wrap_content"
+    android:fillViewport="false"
+    android:background="@drawable/sheet"
+    android:overScrollMode="ifContentScrolls">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="4dp">
+        android:paddingHorizontal="@dimen/page_margin"
+        android:paddingTop="10dp"
+        android:paddingBottom="22dp">
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:background="@drawable/sheet_handle"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="16dp" />
 
-        <!-- Exercise Date -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/exerciseDate"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/title"
+                style="@style/SheetTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/add_exercise_title"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/close"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/close"
+                android:src="@drawable/ic_close"
+                android:contentDescription="@string/close" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/FormField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/exerciseDate"
+                    style="@style/FieldText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:focusableInTouchMode="false"
+                    app:drawableEndCompat="@drawable/ic_calendar"
+                    android:gravity="center_vertical" />
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/day_date"
+                    android:layout_marginTop="9dp"
+                    android:labelFor="@id/exerciseDate" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/FormField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content">
+
+                <AutoCompleteTextView
+                    android:id="@+id/exerciseActivity"
+                    android:importantForAutofill="no"
+                    style="@style/FieldText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapWords"
+                    android:drawableEnd="@drawable/ic_dropdown"
+                    android:maxLength="100"
+                    android:completionThreshold="1" />
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/exercise_type"
+                    android:layout_marginTop="9dp"
+                    android:labelFor="@id/exerciseActivity" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/FormField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content">
+
+                <EditText
+                    android:id="@+id/exerciseMinutes"
+                    android:importantForAutofill="no"
+                    style="@style/FieldText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/duration"
+                    android:layout_marginTop="9dp"
+                    android:labelFor="@id/exerciseMinutes" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Note"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/min_unit"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/body" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/FormField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content">
+
+                <EditText
+                    android:id="@+id/exerciseNotes"
+                    android:importantForAutofill="no"
+                    style="@style/FieldText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:maxLength="500"
+                    android:maxLines="4"
+                    android:singleLine="false" />
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/meal_notes"
+                    android:layout_marginTop="9dp"
+                    android:labelFor="@id/exerciseNotes" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/status"
+            style="@style/FormStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <!-- Exercise Type -->
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/InputLayout"
-            android:hint="@string/exercise_type"
-            app:endIconMode="dropdown_menu">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/save"
+            style="@style/ActionButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/save_exercise"
+            android:layout_marginTop="20dp" />
 
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/exerciseActivity"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textCapWords"
-                android:singleLine="true"
-                android:completionThreshold="0"
-                android:paddingStart="16dp"
-                android:paddingEnd="48dp" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/cancel"
+            style="@style/QuietButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/record_cancel" />
 
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- Exercise Minutes -->
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/InputLayout"
-            android:hint="@string/exercise_minutes">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/exerciseMinutes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number"
-                android:singleLine="true"
-                android:imeOptions="actionNext" />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- Exercise Notes -->
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/InputLayout"
-            android:hint="@string/exercise_notes_optional">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/exerciseNotes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textCapSentences|textMultiLine"
-                android:maxLength="500"
-                android:maxLines="3" />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- Status -->
-        <TextView
-            android:id="@+id/status"
-            style="@style/FormStatus" />
-
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/delete"
+            style="@style/WarningButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/delete_exercise"
+            android:visibility="gone" />
     </LinearLayout>
-
-</androidx.core.widget.NestedScrollView>
+</ScrollView>

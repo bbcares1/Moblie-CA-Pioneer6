@@ -27,18 +27,29 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         val binding = FragmentChatBinding.bind(view)
         binding.analyse.setOnClickListener { findNavController().navigate(R.id.goalReview) }
         binding.saved.setOnClickListener { findNavController().navigate(R.id.savedRecommendations) }
+        binding.savedRow.setOnClickListener { binding.saved.performClick() }
+        binding.compactReview.setOnClickListener { binding.analyse.performClick() }
         dashboard.state.observe(viewLifecycleOwner) {
             val goals = it.profile.goals
-            binding.goals.text = getString(R.string.agent_goals, goals.sleepHours.display(), goals.exerciseMinutes)
+            binding.sleepGoal.text = getString(R.string.goal_sleep, goals.sleepHours.display())
+            binding.exerciseGoal.text = getString(R.string.goal_exercise, goals.exerciseMinutes)
+            binding.goals.text = getString(R.string.compact_goals, goals.sleepHours.display(), goals.exerciseMinutes)
         }
-        // BottomNavigationView already applies IME insets. Keep the newest bubble in view.
+        fun fitHeader() {
+            val height = view.height / resources.displayMetrics.density
+            val compact = !binding.welcome.isVisible || height < 470
+            binding.header.isVisible = height >= 200
+            binding.introHeader.isVisible = !compact
+            binding.compactHeader.isVisible = compact
+        }
+        view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitHeader() }
         binding.transcript.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top < oldBottom - oldTop) binding.scrollToLatest()
         }
 
         fun updateSend() {
             binding.send.isEnabled = chat.draft.isNotBlank() && chat.state.value?.sending == false
-            binding.send.alpha = if (binding.send.isEnabled) 1f else 0.45f
+            binding.send.alpha = if (binding.send.isEnabled) 1f else 0.85f
         }
 
         binding.question.setText(chat.draft)
@@ -64,6 +75,7 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
                 return@observe
             }
             binding.welcome.isVisible = state.turns.isEmpty() && state.pending == null
+            fitHeader()
             binding.messages.removeAllViews()
             state.turns.forEach {
                 binding.addBubble(it.question, true)
@@ -96,4 +108,3 @@ class ChatFragment : Fragment(R.layout.fragment_chat) {
         transcript.post { transcript.scrollTo(0, transcript.getChildAt(0).height) }
     }
 }
-

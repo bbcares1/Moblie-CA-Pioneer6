@@ -65,6 +65,7 @@ internal class LogRecordViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 
+// Authors: Junie and Imran
 internal class LogRecordFragment : DashboardSheet(R.layout.sheet_editor) {
     private val model by viewModels<LogRecordViewModel>()
 
@@ -80,6 +81,7 @@ internal class LogRecordFragment : DashboardSheet(R.layout.sheet_editor) {
         model.saving.observe(viewLifecycleOwner) { saving ->
             isCancelable = !saving
             binding.save.isEnabled = !saving
+            isCancelable = !saving
             binding.save.setText(
                 if (saving) R.string.record_saving
                 else R.string.save_record

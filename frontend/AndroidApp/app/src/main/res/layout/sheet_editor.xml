@@ -1,126 +1,307 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:fillViewport="false"
+    android:background="@drawable/sheet"
+    android:overScrollMode="ifContentScrolls">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/page_margin"
+        android:paddingTop="10dp"
+        android:paddingBottom="22dp">
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:background="@drawable/sheet_handle"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="16dp" />
 
-    <LinearLayout style="@style/SheetContent">
-        <TextView
-            android:id="@+id/title"
-            style="@style/SheetTitle"
-            android:text="@string/log_record" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/accountButton"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/gap"
-            android:visibility="gone"
-            android:text="@string/record_account" />
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/title"
+                style="@style/SheetTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/log_record"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/close"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/close"
+                android:src="@drawable/ic_close"
+                android:contentDescription="@string/close" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/hint"
-            style="@style/SheetSubtitle"
-            android:text="@string/record_hint" />
+            style="@style/Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/record_hint"
+            android:textColor="@color/body"
+            android:textSize="15sp"
+            android:layout_marginVertical="10dp" />
 
         <LinearLayout
             android:id="@+id/profileFields"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/InputLayout"
-                android:hint="@string/first_name">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/firstName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPersonName|textCapWords"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
-
+            android:orientation="vertical"
+            android:visibility="gone">
             <LinearLayout
+                style="@style/FormField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="horizontal"
                 android:baselineAligned="false"
-                android:orientation="horizontal">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/InputLayout"
+                android:gravity="center_vertical">
+                <FrameLayout
                     android:layout_width="0dp"
                     android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:hint="@string/height_cm">
+                    android:layout_height="wrap_content">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/heightCm"
+                    <EditText
+                        android:id="@+id/firstName"
+                        android:autofillHints="personGivenName"
+                        style="@style/FieldText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="numberDecimal" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/InputLayout"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:hint="@string/weight_kg">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/weightKg"
-                        android:layout_width="match_parent"
+                        android:inputType="textCapWords"
+                        android:maxLength="100" />
+                    <TextView
+                        style="@style/FieldLabel"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:inputType="numberDecimal" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:text="@string/first_name"
+                        android:layout_marginTop="9dp"
+                        android:labelFor="@id/firstName" />
+                </FrameLayout>
             </LinearLayout>
 
-            <TextView style="@style/SheetSubtitle" android:text="@string/daily_goals" />
+            <LinearLayout
+                style="@style/FormField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:gravity="center_vertical">
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content">
+
+                    <EditText
+                        android:id="@+id/heightCm"
+                        android:importantForAutofill="no"
+                        style="@style/FieldText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal" />
+                    <TextView
+                        style="@style/FieldLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/height"
+                        android:layout_marginTop="9dp"
+                        android:labelFor="@id/heightCm" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cm_unit"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/body" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/FormField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:gravity="center_vertical">
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content">
+
+                    <EditText
+                        android:id="@+id/weightKg"
+                        android:importantForAutofill="no"
+                        style="@style/FieldText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal" />
+                    <TextView
+                        style="@style/FieldLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/weight"
+                        android:layout_marginTop="9dp"
+                        android:labelFor="@id/weightKg" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/kg_unit"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/body" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/daily_goals"
+                android:layout_marginTop="18dp" />
         </LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/InputLayout"
-            android:hint="@string/sleep_hours">
+        <LinearLayout
+            style="@style/FormField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/sleepHours"
-                android:layout_width="match_parent"
+                <EditText
+                    android:id="@+id/sleepHours"
+                    android:importantForAutofill="no"
+                    style="@style/FieldText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="numberDecimal" />
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sleep"
+                    android:layout_marginTop="9dp"
+                    android:labelFor="@id/sleepHours" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Note"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:inputType="numberDecimal" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:text="@string/h_unit"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/body" />
+        </LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/InputLayout"
-            android:hint="@string/exercise_minutes">
+        <LinearLayout
+            style="@style/FormField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/exerciseMinutes"
-                android:layout_width="match_parent"
+                <EditText
+                    android:id="@+id/exerciseMinutes"
+                    android:importantForAutofill="no"
+                    style="@style/FieldText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/exercise"
+                    android:layout_marginTop="9dp"
+                    android:labelFor="@id/exerciseMinutes" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Note"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:text="@string/min_unit"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/body" />
+        </LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/InputLayout"
-            android:hint="@string/nutrition_kcal">
+        <LinearLayout
+            style="@style/FormField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/calories"
-                android:layout_width="match_parent"
+                <EditText
+                    android:id="@+id/calories"
+                    android:importantForAutofill="no"
+                    style="@style/FieldText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:imeOptions="actionDone" />
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nutrition"
+                    android:layout_marginTop="9dp"
+                    android:labelFor="@id/calories" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Note"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:text="@string/unit_calories"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/body" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/status"
-            style="@style/FormStatus" />
+            style="@style/FormStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/save"
             style="@style/ActionButton"
-            android:text="@string/save_record" />
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/save_record"
+            android:layout_marginTop="20dp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/cancel"
+            style="@style/QuietButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/record_cancel" />
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</ScrollView>

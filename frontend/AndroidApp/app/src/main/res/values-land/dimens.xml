@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="title_space">0dp</dimen>
+    <dimen name="records_header">52dp</dimen>
+    <dimen name="records_bottom">6dp</dimen>
+    <dimen name="meter_width">190dp</dimen>
+</resources>

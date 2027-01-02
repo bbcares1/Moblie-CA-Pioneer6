@@ -1,53 +1,175 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/contentScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/page_margin">
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/page_margin"
+            android:background="@color/lime"
+            android:paddingTop="@dimen/title_space"
+            android:paddingBottom="14dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:minHeight="78dp">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1">
+                    <TextView
+                        style="@style/PageTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/today" />
 
-        <include android:id="@+id/profileCard" layout="@layout/card_profile" />
+                    <TextView
+                        android:id="@+id/date"
+                        style="@style/Note"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/body"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/calendar"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:background="@drawable/calendar_ring"
+                    android:src="@drawable/ic_calendar"
+                    android:contentDescription="@string/choose_date" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/week"
+                android:layout_width="match_parent"
+                android:layout_height="84dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical" />
+
+            <include android:id="@+id/sleepCard" layout="@layout/card_metric" />
+
+            <include android:id="@+id/exerciseCard" layout="@layout/card_metric" />
+
+            <include android:id="@+id/nutritionCard" layout="@layout/card_metric" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/page_margin"
+            android:paddingBottom="16dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:minHeight="74dp">
+                <TextView
+                    style="@style/Section"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/entries_today"
+                    android:layout_weight="1"
+                    android:textSize="23sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/logRecord"
+                    style="@style/ActionButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:text="@string/add"
+                    android:minHeight="46dp"
+                    app:icon="@drawable/ic_plus"
+                    app:iconSize="24dp"
+                    app:iconPadding="4dp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/dayStatus"
-                android:layout_width="0dp"
-                android:layout_weight="1"
+                style="@style/Note"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/secondary_text"
-                android:textSize="14sp" />
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/refreshToday"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/QuietButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/refresh_today" />
+                android:text="@string/record_retry"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+            <TextView
+                android:id="@+id/empty"
+                style="@style/Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/empty_day"
+                android:paddingVertical="16dp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/review"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:focusable="true"
+                android:clickable="true"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/panel"
+                android:minHeight="68dp"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="10dp">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1">
+                    <TextView
+                        style="@style/Strong"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/agent_analyse"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/Note"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/review_note"
+                        android:layout_marginTop="3dp"
+                        android:textColor="@color/body" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_arrow"
+                    android:importantForAccessibility="no" />
+            </LinearLayout>
         </LinearLayout>
-
-        <include android:id="@+id/sleepCard" layout="@layout/card_metric" />
-
-        <include android:id="@+id/exerciseCard" layout="@layout/card_metric" />
-
-        <include android:id="@+id/nutritionCard" layout="@layout/card_metric" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/logRecord"
-            style="@style/ActionButton"
-            android:text="@string/log_record"
-            app:icon="@drawable/ic_plus"
-            app:iconGravity="textStart"
-            app:iconSize="22dp" />
     </LinearLayout>
 </ScrollView>
