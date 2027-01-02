@@ -16,7 +16,7 @@ $adb = "$sdk\platform-tools\adb.exe"
 & $adb reverse tcp:5288 tcp:5288
 ```
 
-5. Run **app** with the **debug** build variant. Choose **New here? Create an account** or sign in with a test account. To sign out, go to **Information → Account and sign out → Log out**.
+5. Run **app** with the **debug** build variant. Choose **Create an account** or sign in with a test account. To sign out, go to **Profile → Log out** and confirm.
 
 The debug build calls `http://127.0.0.1:5288/` on the device. ADB forwards that port to the computer running .NET. Repeat the forwarding step after reconnecting. With several devices, use `& $adb -s SERIAL reverse tcp:5288 tcp:5288` with the serial shown by `adb devices`.
 
@@ -28,14 +28,16 @@ The release build uses the Gradle property `wellnessApiUrl`. It needs a reachabl
 
 | Screen | What happens |
 | --- | --- |
-| [Home](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardFragment.kt) | Today's totals appear beside the user's goals. Tapping a card opens the matching category in Records. **Log record** adds today's values in one request. |
+| [Home](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardFragment.kt) | Today's totals appear beside the user's goals. Tap a total to open that category in Records. **Add** saves today's values in one request. The week strip and calendar open the [entries for a past date](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/records/DayEntriesFragment.kt). |
 | [Records](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/records/RecordsFragment.kt) | Each tab has its own editor for [sleep](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/SleepEditor.kt), [exercise](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/exercise/ExerciseEditor.kt) or [nutrition](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/meals/MealFormFragment.kt). Tap an entry to edit or delete it. |
 | [AI](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatFragment.kt) | [ChatViewModel](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatViewModel.kt) keeps the conversation and draft when the screen rotates or the user changes tabs. The [goal review](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/agent/AgentFragment.kt) has separate views for a new review and saved recommendations. |
-| [Information](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) | The profile form waits for the saved values before it accepts input. Rotating the phone keeps the draft. Changing a goal also changes the target on Home. |
+| [Profile](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/ProfileFragment.kt) | The [profile editor](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) waits for the saved values before it accepts input. Rotating the phone keeps the draft. Changing a goal also changes the target on Home. |
+
+See [Wello's design](DESIGN.md) for the screen layouts and shared controls.
 
 ## From a screen to MySQL
 
-For example, saving a walk in **Records → Exercise** sends the date, activity and minutes through the [exercise API](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/ExerciseApiService.kt). The server checks the daily total and saves the entry. Records refreshes the list. Returning to Home loads the updated total from the dashboard API.
+For example, saving a walk in **Records → Exercise** sends the date, activity and minutes through the [exercise API](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/ExerciseApiService.kt). The server checks the daily total and saves the entry. Records refreshes the list. Returning to Home loads the updated total from the dashboard API. Sleep and exercise each keep pending saves in a [ViewModel](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/records/RecordSaveViewModel.kt) so rotating the screen doesn't start a second request.
 
 [RetrofitClient](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/RetrofitClient.kt) supplies the API address. [TokenStorage](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/jwt/TokenStorage.kt) keeps the encrypted session token in private preferences using an Android Keystore key. [authorizedCall](../frontend/AndroidApp/app/src/main/java/com/example/androidapp/jwt/ApiService.kt) attaches it to protected requests. A 401 clears the matching session. A 403 leaves the user signed in.
 

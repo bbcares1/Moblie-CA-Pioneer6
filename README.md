@@ -1,8 +1,8 @@
-# Wellness
+# Wello
 
-Wellness is an Android app by Pioneer6 for the SA4108 Mobile Application Development CA.
+Wello is an Android app by Pioneer6 for the SA4108 Mobile Application Development CA.
 
-Log sleep, exercise and meals on **Home**. Tap a total to see the entries behind it. In **AI**, ask about your recent records or review your goals and decide whether to save a recommendation.
+Track sleep, exercise and meals in one place. Tap a day to see what you logged, or a total to open the history for that category. Wello can answer questions about the past week and suggest a change to your routine.
 
 ![The Android dashboard calls ASP.NET Core. The API stores records in MySQL and calls FastAPI for chat and goal reviews. FastAPI connects to OpenRouter.](docs/images/architecture.png)
 
@@ -14,12 +14,13 @@ Log sleep, exercise and meals on **Home**. Tap a total to see the entries behind
 
 ## Try it
 
-To try the example in the diagram, set your exercise goal to 50 minutes in **Information**. If you have no exercise recorded today, use **Log record** to add 55 minutes. Tap **AI → How active was I today?** and compare the reply with Home.
+In **Profile → Edit goals**, set a daily exercise goal of 55 minutes. On a day with no exercise entries, tap **Add** on Home and record 24 minutes. The exercise row now shows 24 minutes against the 55-minute goal. Ask **AI → How active was I today?** and compare the answer with Home.
 
-For a goal review, add sleep and exercise entries on three different dates in **Records**. Tap **Analyse my wellness**. If the review suggests a habit, choose **Save recommendation** and reopen it under **View saved recommendations**.
+Add sleep and exercise entries on two more dates in **Records**. Tap **Review goals with AI**. If the review suggests a habit, choose **Save recommendation** and open the bookmark in **AI** to find it again.
 
 ## Project guide
 
 - [CA requirements and team responsibilities](docs/REQUIREMENTS.md)
+- [Wello design and screenshots](docs/DESIGN.md)
 - [Android screens, navigation and device tests](docs/FRONTEND.md)
 - [Backend, database, API routes and tests](docs/BACKEND.md)
