@@ -240,40 +240,6 @@ namespace AndroidBackend.Migrations
                     b.ToTable("user_profiles", (string)null);
                 });
 
-            modelBuilder.Entity("AndroidBackend.Models.WellnessRecord", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    b.Property<string>("Activity")
-                        .HasColumnType("longtext");
-
-                    b.Property<DateTime>("Date")
-                        .HasColumnType("date");
-
-                    b.Property<bool>("Deleted")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<int?>("ExerciseMinutes")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("longtext");
-
-                    b.Property<int>("ProfileId")
-                        .HasColumnType("int");
-
-                    b.Property<double?>("SleepHours")
-                        .HasColumnType("double");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProfileId");
-
-                    b.ToTable("Records");
-                });
-
             modelBuilder.Entity("AndroidBackend.Models.ExerciseRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)
@@ -300,6 +266,7 @@ namespace AndroidBackend.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
+
             modelBuilder.Entity("AndroidBackend.Models.SleepRecord", b =>
                 {
                     b.HasOne("AndroidBackend.Models.User", null)
@@ -314,15 +281,6 @@ namespace AndroidBackend.Migrations
                     b.HasOne("AndroidBackend.Models.User", null)
                         .WithOne()
                         .HasForeignKey("AndroidBackend.Models.UserProfile", "UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("AndroidBackend.Models.WellnessRecord", b =>
-                {
-                    b.HasOne("AndroidBackend.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("ProfileId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

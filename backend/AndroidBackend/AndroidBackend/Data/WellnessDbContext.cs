@@ -9,7 +9,6 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
 {
     public DbSet<SleepRecord> SleepRecords { get; set; }
     public DbSet<User> Users { get; set; }
-    public DbSet<WellnessRecord> Records { get; set; }
     public DbSet<Meal> Meals { get; set; }
     public DbSet<UserProfile> UserProfiles { get; set; }
     public DbSet<ExerciseRecord> ExerciseRecords { get; set; }
@@ -29,16 +28,17 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
         var mysqlDate = new ValueConverter<DateOnly, DateTime>(
             date => date.ToDateTime(TimeOnly.MinValue),
             value => DateOnly.FromDateTime(value));
-        modelBuilder.Entity<SleepRecord>().Property(r => r.Date).HasConversion(mysqlDate);
-        modelBuilder.Entity<WellnessRecord>().Property(r => r.Date).HasConversion(mysqlDate);
-        modelBuilder.Entity<Meal>().Property(m => m.Date).HasConversion(mysqlDate);
-        modelBuilder.Entity<ExerciseRecord>().Property(e => e.Date).HasConversion(mysqlDate);
 
         modelBuilder.Entity<SleepRecord>()
-            .HasOne<User>().WithMany().HasForeignKey(r => r.ProfileId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .Property(r => r.Date).HasConversion(mysqlDate);
 
-        modelBuilder.Entity<WellnessRecord>()
+        modelBuilder.Entity<Meal>()
+            .Property(m => m.Date).HasConversion(mysqlDate);
+
+        modelBuilder.Entity<ExerciseRecord>()
+            .Property(e => e.Date).HasConversion(mysqlDate);
+
+        modelBuilder.Entity<SleepRecord>()
             .HasOne<User>().WithMany().HasForeignKey(r => r.ProfileId)
             .OnDelete(DeleteBehavior.Restrict);
 
@@ -46,35 +46,34 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
             .HasOne<User>().WithMany().HasForeignKey(m => m.ProfileId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        modelBuilder.Entity<UserProfile>(entity =>
+        {
+            entity.ToTable("user_profiles");
 
-modelBuilder.Entity<UserProfile>(entity =>
-{
-    entity.ToTable("user_profiles");
+            entity.HasKey(p => p.ProfileId);
 
-    entity.HasKey(p => p.ProfileId);
+            entity.Property(p => p.HeightCm)
+                .HasPrecision(5, 2);
 
-    entity.Property(p => p.HeightCm)
-        .HasPrecision(5, 2);
+            entity.Property(p => p.WeightKg)
+                .HasPrecision(5, 2);
 
-    entity.Property(p => p.WeightKg)
-        .HasPrecision(5, 2);
+            // Persistent daily goals
+            entity.Property(p => p.SleepGoalHours)
+                .HasPrecision(4, 1)
+                .HasDefaultValue(8.0m);
 
-    // Persistent daily goals
-    entity.Property(p => p.SleepGoalHours)
-        .HasPrecision(4, 1)
-        .HasDefaultValue(8.0m);
+            entity.Property(p => p.ExerciseGoalMinutes)
+                .HasDefaultValue(30);
 
-    entity.Property(p => p.ExerciseGoalMinutes)
-        .HasDefaultValue(30);
+            entity.Property(p => p.NutritionGoalCalories)
+                .HasDefaultValue(2000);
 
-    entity.Property(p => p.NutritionGoalCalories)
-        .HasDefaultValue(2000);
-
-    entity.HasOne<User>()
-        .WithOne()
-        .HasForeignKey<UserProfile>(p => p.UserId)
-        .OnDelete(DeleteBehavior.Restrict);
-});
+            entity.HasOne<User>()
+                .WithOne()
+                .HasForeignKey<UserProfile>(p => p.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
 
         modelBuilder.Entity<ExerciseRecord>()
             .HasOne<User>().WithMany().HasForeignKey(e => e.ProfileId)

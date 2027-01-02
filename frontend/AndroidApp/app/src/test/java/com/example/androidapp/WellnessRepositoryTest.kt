@@ -1,5 +1,9 @@
 package com.example.androidapp
 
+import com.example.androidapp.api.SleepApiService
+import com.example.androidapp.api.ExerciseApiService
+import com.example.androidapp.repository.SleepRepository
+import com.example.androidapp.repository.ExerciseRepository
 import com.example.androidapp.api.WellnessApiService
 import com.example.androidapp.jwt.JwtSession
 import com.example.androidapp.repository.SessionExpiredException
@@ -20,21 +24,43 @@ import java.util.concurrent.TimeUnit
 class WellnessRepositoryTest {
     private val server = MockWebServer()
     private lateinit var repository: WellnessRepository
+    private lateinit var sleepRepository: SleepRepository
+    private lateinit var exerciseRepository: ExerciseRepository
     private var token = "test-only"
+
 
     @Before
     fun setup() {
         server.start()
+
         val api = Retrofit.Builder()
             .baseUrl(server.url("/"))
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(WellnessApiService::class.java)
+
         val storage = object : JwtSession {
             override fun readToken() = token
-            override fun clearSession() { token = "" }
+            override fun clearSession() {
+                token = ""
+            }
         }
+
+        val sleepApi = Retrofit.Builder()
+            .baseUrl(server.url("/"))
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(SleepApiService::class.java)
+
+        val exerciseApi = Retrofit.Builder()
+            .baseUrl(server.url("/"))
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(ExerciseApiService::class.java)
+
         repository = WellnessRepository(storage, api)
+        sleepRepository = SleepRepository(storage, sleepApi)
+        exerciseRepository = ExerciseRepository(storage, exerciseApi)
     }
 
     @After
@@ -56,21 +82,49 @@ class WellnessRepositoryTest {
     }
 
     @Test
-    fun historyUsesTheBearerSessionAndReturnsTheCorrectRowIds() = runBlocking {
-        server.enqueue(MockResponse().setBody("""[{"id":3,"profileId":2,"date":"2026-12-23","sleepHours":7.5}]"""))
-        server.enqueue(MockResponse().setBody("""[{"id":4,"profileId":2,"date":"2026-12-23","activity":"Walk","exerciseMinutes":25}]"""))
-        server.enqueue(MockResponse().setBody("""[{"id":5,"profileId":2,"date":"2026-12-23","name":"Rice","calories":400}]"""))
+    fun historyUsesNewAuthenticatedRepositoriesAndReturnsCorrectIds() = runBlocking {
+        server.enqueue(
+            MockResponse().setBody(
+                """[{"id":3,"profileId":2,"date":"2026-12-23","sleepHours":7.5}]"""
+            )
+        )
 
-        assertEquals(3, repository.getSleepRecords().single().id)
-        assertEquals(4, repository.getExerciseRecords().single().id)
+        server.enqueue(
+            MockResponse().setBody(
+                """[{"id":4,"profileId":2,"date":"2026-12-23","activity":"Walk","exerciseMinutes":25}]"""
+            )
+        )
+
+        server.enqueue(
+            MockResponse().setBody(
+                """[{"id":5,"profileId":2,"date":"2026-12-23","name":"Rice","calories":400}]"""
+            )
+        )
+
+        assertEquals(3, sleepRepository.list().single().id)
+        assertEquals(4, exerciseRepository.getExercises().single().id)
         assertEquals(5, repository.getMeals().single().id)
 
-        for (path in listOf("/api/records/sleep", "/api/records/exercise", "/api/meals")) {
-            val request = requireNotNull(server.takeRequest(2, TimeUnit.SECONDS))
+        val expectedPaths = listOf(
+            "/api/Sleep",
+            "/api/exercise",
+            "/api/meals"
+        )
+
+        for (path in expectedPaths) {
+            val request = requireNotNull(
+                server.takeRequest(2, TimeUnit.SECONDS)
+            )
+
             assertEquals("GET", request.method)
             assertEquals(path, request.path)
-            assertEquals("Bearer test-only", request.getHeader("Authorization"))
+            assertEquals(
+                "Bearer test-only",
+                request.getHeader("Authorization")
+            )
         }
+
+        assertEquals(3, server.requestCount)
     }
 
     @Test

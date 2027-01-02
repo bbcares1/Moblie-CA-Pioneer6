@@ -57,7 +57,7 @@ def run_tests(port, passwords, expiry):
                     data={"accountNumber": "student1", "password": passwords["student1"]})
     if not account["success"] or account["userId"] != 1:
         raise AssertionError("Account login contract changed")
-    for route in ("/api/records/sleep", "/api/records/exercise", "/api/meals",
+    for route in ("/api/sleep", "/api/exercise", "/api/meals",
                   "/api/dashboard/today?offsetMinutes=480", "/api/agent/recommendations"):
         check(port, "GET", route, 401)
         check(port, "GET", route, 503, account["token"])

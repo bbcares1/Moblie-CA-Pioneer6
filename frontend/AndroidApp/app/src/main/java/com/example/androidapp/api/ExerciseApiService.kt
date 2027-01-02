@@ -1,4 +1,3 @@
-
 package com.example.androidapp.api
 
 import com.example.androidapp.model.ExerciseRecord

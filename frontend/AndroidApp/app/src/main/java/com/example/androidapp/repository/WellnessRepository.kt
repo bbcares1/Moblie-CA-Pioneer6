@@ -15,20 +15,25 @@ class SessionExpiredException : IOException()
 // Author: f11620196-cell
 class WellnessRepository(
     private val storage: JwtSession,
-    private val apiService: WellnessApiService = RetrofitClient.retrofit.create(WellnessApiService::class.java)
+    private val apiService: WellnessApiService =
+        RetrofitClient.retrofit.create(WellnessApiService::class.java)
 ) {
-    suspend fun getToday(offsetMinutes: Int = OffsetDateTime.now().offset.totalSeconds / 60) =
-        retrieve { apiService.getToday(it, offsetMinutes) }
-
-    suspend fun getSleepRecords() = retrieve(apiService::getSleepRecords)
-
-    suspend fun getExerciseRecords() = retrieve(apiService::getExerciseRecords)
+    suspend fun getToday(
+        offsetMinutes: Int = OffsetDateTime.now().offset.totalSeconds / 60
+    ) = retrieve {
+        apiService.getToday(it, offsetMinutes)
+    }
 
     suspend fun getMeals() = retrieve(apiService::getMeals)
 
-    private suspend fun <T> retrieve(request: suspend (String) -> Response<T>): T {
-        val response = authorizedCall(storage, request) ?: throw SessionExpiredException()
+    private suspend fun <T> retrieve(
+        request: suspend (String) -> Response<T>
+    ): T {
+        val response = authorizedCall(storage, request)
+            ?: throw SessionExpiredException()
+
         if (!response.isSuccessful) throw HttpException(response)
+
         return response.body() ?: throw IOException("Missing response body")
     }
 }
