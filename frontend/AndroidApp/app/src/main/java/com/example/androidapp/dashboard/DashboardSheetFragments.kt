@@ -2,7 +2,6 @@ package com.example.androidapp.dashboard
 
 import android.app.Application
 import android.content.DialogInterface
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.viewModels
@@ -14,7 +13,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.example.androidapp.returnToLogin
-import com.example.androidapp.AccountActivity
+import com.example.androidapp.expandSheet
 import com.example.androidapp.R
 import com.example.androidapp.api.ProfileResponse
 import com.example.androidapp.api.UpdateProfileRequest
@@ -22,13 +21,11 @@ import com.example.androidapp.databinding.SheetEditorBinding
 import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.repository.ProfileRepository
 import com.example.androidapp.repository.SessionExpiredException
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-// Authors: bbcares1 and f11620196-cell
+// Authors: bbcares1, f11620196-cell and Imran
 internal abstract class DashboardSheet(
     layout: Int
 ) : BottomSheetDialogFragment(layout) {
@@ -39,13 +36,15 @@ internal abstract class DashboardSheet(
 
     override fun onStart() {
         super.onStart()
-        (requireDialog() as BottomSheetDialog).behavior.state =
-            BottomSheetBehavior.STATE_EXPANDED
+        expandSheet()
+        val close = View.OnClickListener { if (isCancelable) dismiss() }
+        requireView().findViewById<View>(R.id.close).setOnClickListener(close)
+        requireView().findViewById<View>(R.id.cancel).setOnClickListener(close)
     }
 }
 
 // Authors: Tai Yu Ko, f11620196-cell and Imran
-private fun ProfileResponse.toProfile(fallback: Profile) = Profile(
+internal fun ProfileResponse.toProfile(fallback: Profile) = Profile(
     name = displayName ?: fallback.name,
     heightCm = heightCm ?: fallback.heightCm,
     weightKg = weightKg ?: fallback.weightKg,
@@ -92,7 +91,7 @@ internal class ProfileSaveViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 // Authors: bbcares1, f11620196-cell, Tai Yu Ko, Ryan and Imran
-internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
+internal class ProfileEditor : DashboardSheet(R.layout.sheet_editor) {
     private val saveModel by viewModels<ProfileSaveViewModel>()
 
     override fun onViewCreated(
@@ -106,15 +105,7 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
 
         binding.title.setText(R.string.your_profile)
         binding.hint.visibility = View.GONE
-        binding.accountButton.visibility = View.VISIBLE
-        binding.accountButton.setOnClickListener {
-            startActivity(
-                Intent(
-                    requireContext(),
-                    AccountActivity::class.java
-                )
-            )
-        }
+        binding.profileFields.visibility = View.VISIBLE
 
         val repository = ProfileRepository(
             TokenStorage(requireContext())

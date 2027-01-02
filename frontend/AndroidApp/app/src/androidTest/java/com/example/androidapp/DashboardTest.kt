@@ -41,17 +41,24 @@ class DashboardTest {
     }
 
     private fun checkDestination(id: Int) {
-        activity.scenario.onActivity { main ->
-            val host = main.supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
-            assertEquals(id, host.navController.currentDestination?.id)
+        // A bottom sheet finishes its dismissal animation before Navigation removes it.
+        var current: Int? = null
+        repeat(40) {
+            activity.scenario.onActivity { main ->
+                val host = main.supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
+                current = host.navController.currentDestination?.id
+            }
+            if (current == id) return
+            SystemClock.sleep(50)
         }
+        assertEquals(id, current)
     }
 
     @Test
     fun profileIsLockedWhileLoading() {
         activity.scenario.onActivity { main ->
             val host = main.supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
-            host.navController.navigate(R.id.profile)
+            host.navController.navigate(R.id.editProfile)
             host.childFragmentManager.executePendingTransactions()
             val sheet = host.childFragmentManager.fragments.filterIsInstance<androidx.fragment.app.DialogFragment>().single()
             val form = SheetEditorBinding.bind(sheet.requireView())
@@ -66,10 +73,11 @@ class DashboardTest {
     @Test
     fun profileDraftSurvivesRecreationAndBackDiscardsIt() {
         checkDestination(R.id.home)
+        onView(withId(R.id.profile)).perform(click())
         var before = ""
         onView(withId(R.id.greeting)).check { view, _ -> before = (view as TextView).text.toString() }
-        onView(withId(R.id.profile)).perform(click())
-        checkDestination(R.id.profile)
+        onView(withId(R.id.editProfile)).perform(scrollTo(), click())
+        checkDestination(R.id.editProfile)
         onView(withId(R.id.firstName)).perform(replaceText("Draft"), closeSoftKeyboard())
         onView(withId(R.id.heightCm)).perform(replaceText("177"), closeSoftKeyboard())
         onView(withId(R.id.weightKg)).perform(replaceText("72"), closeSoftKeyboard())
@@ -85,7 +93,7 @@ class DashboardTest {
         onView(withId(R.id.calories)).check(matches(withText("2100")))
         pressBack()
         onView(withId(R.id.greeting)).inRoot(not(isDialog())).check(matches(withText(before)))
-        checkDestination(R.id.home)
+        checkDestination(R.id.profile)
     }
 
     @Test
@@ -94,7 +102,7 @@ class DashboardTest {
         onView(withId(R.id.accountButton)).perform(click())
         onView(withId(R.id.back_button)).perform(click())
         checkDestination(R.id.profile)
-        onView(withId(R.id.firstName)).check(matches(isDisplayed()))
+        onView(withId(R.id.editGoals)).check(matches(isDisplayed()))
     }
 
     @Test
@@ -103,7 +111,7 @@ class DashboardTest {
         onView(withId(R.id.addMeal)).perform(click())
         var calorieError = ""
         checkDestination(R.id.mealForm)
-        onView(withId(android.R.id.button1)).perform(click())
+        onView(withId(R.id.save)).perform(scrollTo(), click())
         checkDestination(R.id.mealForm)
         activity.scenario.onActivity { main ->
             calorieError = main.getString(R.string.meal_calorie_error, 99999)
@@ -133,33 +141,35 @@ class DashboardTest {
 
     @Test
     fun profileChangesGreetingBmiAndGoal() {
-        onView(withId(R.id.profileCard)).perform(click())
+        onView(withId(R.id.profile)).perform(click())
+        onView(withId(R.id.editProfile)).perform(scrollTo(), click())
         onView(withId(R.id.firstName)).perform(replaceText("Sam"))
         onView(withId(R.id.heightCm)).perform(replaceText("175"))
         onView(withId(R.id.weightKg)).perform(replaceText("70"))
         onView(withId(R.id.exerciseMinutes)).perform(replaceText("50"), closeSoftKeyboard())
         onView(withId(R.id.save)).perform(scrollTo(), click())
         activity.scenario.recreate()
-        onView(withId(R.id.greeting)).check(matches(withText("Hi, Sam!")))
+        onView(withId(R.id.greeting)).check(matches(withText("Sam")))
         onView(withId(R.id.bmiValue)).check(matches(withText("22.9")))
-        onView(withText("Goal · 50 min")).check(matches(isDisplayed()))
+        onView(withId(R.id.home)).perform(click())
+        onView(withText("Goal 50 min")).check(matches(isDisplayed()))
     }
 
     @Test
-    fun recreationRestoresEachRingSeparately() {
+    fun recreationRestoresEachMetricSeparately() {
         val cards = listOf(R.id.sleepCard, R.id.exerciseCard, R.id.nutritionCard)
         val expected = mutableMapOf<Int, Int>()
         for (id in cards) {
             onView(withId(id)).check { view, error ->
                 if (error != null) throw error
-                expected[id] = CardMetricBinding.bind(view).ring.progress
+                expected[id] = CardMetricBinding.bind(view).progress.progress
             }
         }
         activity.scenario.recreate()
         for (id in cards) {
             onView(withId(id)).check { view, error ->
                 if (error != null) throw error
-                assertEquals(expected.getValue(id), CardMetricBinding.bind(view).ring.progress)
+                assertEquals(expected.getValue(id), CardMetricBinding.bind(view).progress.progress)
             }
         }
     }

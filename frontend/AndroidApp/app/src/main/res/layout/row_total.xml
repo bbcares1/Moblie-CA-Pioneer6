@@ -1,10 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/total"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="4dp"
-    android:paddingBottom="12dp"
-    android:textSize="14sp"
-    tools:text="Daily Nutrition: 950 / 2000 kcal" />
+    android:orientation="vertical"
+    android:padding="18dp"
+    android:background="@drawable/panel"
+    android:layout_marginBottom="10dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/total"
+            style="@style/Section"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:textSize="28sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="17sp"
+            android:autoSizeMaxTextSize="28sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/target"
+            style="@style/Note"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/body" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="7dp"
+        android:layout_marginTop="8dp"
+        app:indicatorColor="@color/ink"
+        app:trackColor="#26151819"
+        app:trackThickness="7dp"
+        app:trackCornerRadius="3dp"
+        app:trackStopIndicatorSize="0dp"
+        app:indicatorTrackGapSize="0dp"
+        android:saveEnabled="false" />
+</LinearLayout>

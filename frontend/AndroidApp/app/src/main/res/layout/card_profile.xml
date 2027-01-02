@@ -1,89 +1,125 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="@dimen/profile_height"
-    android:gravity="center_vertical"
     android:orientation="vertical"
-    android:background="@drawable/profile_background"
-    android:padding="@dimen/page_margin"
-    android:foreground="?attr/selectableItemBackground"
-    android:clickable="true"
-    android:focusable="true">
-
+    android:paddingHorizontal="@dimen/page_margin"
+    android:paddingTop="@dimen/title_space"
+    android:paddingBottom="26dp"
+    android:background="@color/lime">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:minHeight="76dp">
+        <TextView
+            style="@style/PageTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/information"
+            android:layout_weight="1" />
 
-        <ImageView
-            android:layout_width="@dimen/avatar_size"
-            android:layout_height="@dimen/avatar_size"
-            android:background="@drawable/circle"
-            android:id="@+id/avatar"
-            android:contentDescription="@null"
-            android:src="@drawable/profile_avatar" />
-
-        <LinearLayout
-            style="@style/ProfileColumn"
-            android:layout_marginHorizontal="12dp">
-
-            <TextView
-                android:id="@+id/greeting"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@android:color/white"
-                android:textStyle="bold"
-                android:textSize="24sp"
-                tools:text="Hi, Alex!" />
-
-            <TextView
-                android:id="@+id/date"
-                style="@style/ProfileLabel"
-                android:gravity="start"
-                tools:text="Monday, 21 December" />
-        </LinearLayout>
-
-        <ImageView
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/circle"
-            android:backgroundTint="#26FFFFFF"
-            android:contentDescription="@string/edit_profile"
-            android:padding="10dp"
+        <ImageButton
+            android:id="@+id/edit"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_edit"
-            app:tint="@android:color/white" />
+            android:contentDescription="@string/edit_profile" />
     </LinearLayout>
 
-    <View
+    <TextView
+        android:id="@+id/greeting"
+        style="@style/SheetTitle"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginVertical="@dimen/gap"
-        android:background="#3BFFFFFF" />
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:maxLines="2"
+        android:ellipsize="end" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:layout_marginTop="20dp">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <TextView
+                android:id="@+id/heightValue"
+                style="@style/Section"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:text="@string/unset"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="15sp"
+                android:autoSizeMaxTextSize="26sp"
+                android:maxLines="1"
+                android:textSize="26sp" />
 
-        <LinearLayout style="@style/ProfileColumn">
-            <TextView style="@style/ProfileLabel" android:text="@string/height" />
-            <TextView android:id="@+id/heightValue" style="@style/ProfileValue" tools:text="175 cm" />
+            <TextView
+                style="@style/Note"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/height"
+                android:textColor="@color/body" />
         </LinearLayout>
 
-        <LinearLayout style="@style/ProfileColumn">
-            <TextView style="@style/ProfileLabel" android:text="@string/weight" />
-            <TextView android:id="@+id/weightValue" style="@style/ProfileValue" tools:text="68 kg" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <TextView
+                android:id="@+id/weightValue"
+                style="@style/Section"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:text="@string/unset"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="15sp"
+                android:autoSizeMaxTextSize="26sp"
+                android:maxLines="1"
+                android:textSize="26sp" />
+
+            <TextView
+                style="@style/Note"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/weight"
+                android:textColor="@color/body" />
         </LinearLayout>
 
-        <LinearLayout style="@style/ProfileColumn">
-            <TextView style="@style/ProfileLabel" android:text="@string/bmi" />
-            <TextView android:id="@+id/bmiValue" style="@style/ProfileValue" tools:text="22.2" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <TextView
+                android:id="@+id/bmiValue"
+                style="@style/Section"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:text="@string/unset"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="15sp"
+                android:autoSizeMaxTextSize="26sp"
+                android:maxLines="1"
+                android:textSize="26sp" />
+
+            <TextView
+                style="@style/Note"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/bmi_label"
+                android:textColor="@color/body" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

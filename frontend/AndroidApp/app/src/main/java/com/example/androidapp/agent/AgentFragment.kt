@@ -1,6 +1,5 @@
 package com.example.androidapp.agent
 
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.isVisible
@@ -21,7 +20,6 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.roundToInt
 
 // Author: Imran
 class AgentFragment : Fragment(R.layout.fragment_agent) {
@@ -33,6 +31,8 @@ class AgentFragment : Fragment(R.layout.fragment_agent) {
         val nav = findNavController()
         val history = nav.currentDestination?.id == R.id.savedRecommendations
         ui.title.setText(if (history) R.string.agent_saved else R.string.agent_review)
+        ui.saved.isVisible = !history
+        ui.saved.setOnClickListener { nav.navigate(R.id.savedRecommendations) }
         ui.back.setOnClickListener { nav.popBackStack() }
         ui.save.setOnClickListener { model.decide(true) }
         if (model.state.value == null) model.load(dashboard.current.profile.goals, history)
@@ -45,6 +45,9 @@ class AgentFragment : Fragment(R.layout.fragment_agent) {
             ui.save.isEnabled = !state.busy
             ui.secondary.isEnabled = !state.busy
             ui.secondary.isVisible = !history && review != null || state.error != null
+            ui.result.isVisible = state.history.isNullOrEmpty()
+            ui.suggestion.isVisible = false
+            ui.summary.isVisible = false
             ui.headline.isVisible = state.history == null
             ui.detail.isVisible = !state.busy && state.history.isNullOrEmpty()
 
@@ -85,8 +88,18 @@ class AgentFragment : Fragment(R.layout.fragment_agent) {
 
     private fun showReview(ui: FragmentAgentBinding, review: Review) {
         if (review.proposalId != null) {
-            ui.headline.setText(R.string.agent_next)
-            ui.detail.text = review.advice
+            val metric = if (review.category == "Sleep") Metric.Sleep else Metric.Exercise
+            val values = if (metric == Metric.Sleep) review.sleep else review.exercise
+            ui.suggestion.isVisible = true
+            ui.suggestion.setCompoundDrawablesRelativeWithIntrinsicBounds(metric.icon, 0, 0, 0)
+            val average = values.average
+            ui.headline.text = if (average != null) {
+                getString(R.string.shortfall, (values.goal - average).display(), metric.unit)
+            } else getString(R.string.agent_next)
+            val advice = review.advice.orEmpty()
+            ui.detail.text = advice.substringAfter(". ")
+            ui.summary.text = advice.substringBefore(". ", "").let { if (it.isEmpty()) "" else "$it." }
+            ui.summary.isVisible = ui.summary.text.isNotEmpty()
             ui.secondary.setText(R.string.agent_dismiss)
             ui.secondary.setOnClickListener { model.decide(false) }
             return
@@ -117,19 +130,28 @@ class AgentFragment : Fragment(R.layout.fragment_agent) {
             ?: getString(R.string.agent_nodata)
         ui.goal.text = getString(R.string.agent_goal, check.goal.display(), metric.unit)
         ui.count.text = getString(R.string.agent_window, check.records.size, check.days)
-        ui.progress.progressTintList = ColorStateList.valueOf(color)
-        ui.progress.progress = ((check.average ?: 0.0) / check.goal * 100).roundToInt().coerceAtMost(100)
     }
 
     private fun showHistory(ui: FragmentAgentBinding, items: List<Recommendation>) {
         ui.history.removeAllViews()
-        val format = DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a", Locale.ENGLISH)
+        val date = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH)
+        val clock = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
+        var previousDay = ""
         for (item in items) {
             val card = AgentRecommendationBinding.inflate(layoutInflater, ui.history, true)
             val saved = LocalDateTime.parse(item.savedAtUtc.removeSuffix("Z")).atOffset(ZoneOffset.UTC)
-            val time = saved.atZoneSameInstant(ZoneId.systemDefault()).format(format)
-            card.heading.text = getString(R.string.agent_entry, item.category, time)
-            card.advice.text = item.advice
+            val local = saved.atZoneSameInstant(ZoneId.systemDefault())
+            val day = local.format(date)
+            card.day.isVisible = previousDay != day
+            card.day.text = day
+            previousDay = day
+            card.heading.text = item.category
+            val icon = if (item.category == "Sleep") Metric.Sleep.icon else Metric.Exercise.icon
+            card.heading.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+            card.time.text = local.format(clock)
+            card.advice.text = item.advice.substringAfter(". ")
+            card.summary.text = item.advice.substringBefore(". ", "").let { if (it.isEmpty()) "" else "$it." }
+            card.summary.isVisible = card.summary.text.isNotEmpty()
         }
     }
 }
