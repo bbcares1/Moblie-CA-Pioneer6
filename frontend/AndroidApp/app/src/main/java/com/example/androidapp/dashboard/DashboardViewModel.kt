@@ -16,14 +16,44 @@ internal data class DashboardState(
     val status: Int = R.string.loading_records
 ) : Serializable
 
+internal data class ProfileEditorDraft(
+    val name: String,
+    val heightCm: String,
+    val weightKg: String,
+    val sleepGoalHours: String,
+    val exerciseGoalMinutes: String,
+    val nutritionGoalCalories: String
+) : Serializable {
+    companion object {
+        fun from(profile: Profile) = ProfileEditorDraft(
+            name = profile.name,
+            heightCm = profile.heightCm.takeIf { it > 0 }?.display().orEmpty(),
+            weightKg = profile.weightKg.takeIf { it > 0 }?.display().orEmpty(),
+            sleepGoalHours = profile.goals.sleepHours.display(),
+            exerciseGoalMinutes = profile.goals.exerciseMinutes.toString(),
+            nutritionGoalCalories = profile.goals.calories.toString()
+        )
+    }
+}
+
 // Authors: bbcares1 and Ryan
 internal class DashboardViewModel(savedState: SavedStateHandle) : ViewModel() {
     private val session = savedState.getLiveData("dashboard", DashboardState())
+    private val editorDraft = savedState.getLiveData<ProfileEditorDraft?>("profile_editor_draft", null)
     val state: LiveData<DashboardState> = session
     val current: DashboardState get() = checkNotNull(session.value)
+    val currentProfileDraft: ProfileEditorDraft? get() = editorDraft.value
 
     fun saveProfile(profile: Profile) {
         session.value = current.copy(profile = profile)
+    }
+
+    fun saveProfileDraft(draft: ProfileEditorDraft) {
+        editorDraft.value = draft
+    }
+
+    fun clearProfileDraft() {
+        editorDraft.value = null
     }
 
     fun showAccount(account: AccountProfile) {
