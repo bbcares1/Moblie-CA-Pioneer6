@@ -4,12 +4,13 @@ import os
 import re
 import subprocess
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from threading import Thread
+from threading import Barrier, Thread
 
 backend = Path(__file__).resolve().parents[1] / "backend/AndroidBackend/AndroidBackend"
 
@@ -37,15 +38,20 @@ class LocalAI(BaseHTTPRequestHandler):
 
 
 def verify(port, ai, cleanup):
-    def call(method, path, status, token=None, body=None):
+    def call(method, path, status, token=None, body=None, start=None):
         headers = {"Content-Type": "application/json"}
         if token:
             headers["Authorization"] = "Bearer " + token
         client = HTTPConnection("127.0.0.1", port, timeout=15)
         try:
+            if start is not None:
+                client.connect()
+                start.wait(timeout=5)
             client.request(method, "/api/" + path, json.dumps(body) if body else None, headers)
             response = client.getresponse()
             raw = response.read()
+            if status is None:
+                return response.status, json.loads(raw) if raw else None
             assert response.status == status, (method, path, status, response.status)
             return json.loads(raw) if raw else None
         finally:
@@ -106,6 +112,33 @@ def verify(port, ai, cleanup):
 
     empty = dict(date=today.isoformat(), sleepHours=None, exerciseMinutes=None, calories=None)
     assert call("GET", route, 200, first) == empty
+    exercise = dict(date=today.isoformat(), exerciseMinutes=800, activity="Walk")
+    for other in ("exercise", "log-record", "edit"):
+        with ExitStack() as entries, ThreadPoolExecutor(max_workers=2) as pool:
+            method, path, body = "POST", other, exercise
+            if other == "log-record":
+                body = dict(date=today.isoformat(), exerciseMinutes=800, calories=475)
+            if other == "edit":
+                original = call("POST", "exercise", 201, first, exercise | {"exerciseMinutes": 1})
+                method, path = "PUT", f"exercise/{original['id']}"
+
+            start = Barrier(2)
+            direct = pool.submit(call, "POST", "exercise", None, first, exercise, start)
+            concurrent = pool.submit(call, method, path, None, first, body, start)
+            results = [direct.result(), concurrent.result()]
+            for resource in ("exercise", "meals"):
+                for row in call("GET", resource, 200, first):
+                    if row["date"] == today.isoformat():
+                        entries.callback(call, "DELETE", f"{resource}/{row['id']}", 204, first)
+            totals = call("GET", route, 200, first)
+            errors = [data for status, data in results if status == 400]
+            assert len(errors) == 1 and errors[0]["code"] == "daily_exercise_limit", (other, results)
+            success = {"exercise": 201, "log-record": 204, "edit": 200}[other]
+            assert (results[0][0], results[1][0]) in ((201, 400), (400, success))
+            expected = 801 if other == "edit" and results[0][0] == 201 else 800
+            assert totals["exerciseMinutes"] == expected, totals
+            assert totals["calories"] == (475 if results[1][0] == 204 else None)
+    print("PASS Concurrent exercise submissions across Records, Log record and edits")
     check_chat([])
     create("sleep", days=6, sleepHours=0)
     create("sleep", days=7, sleepHours=13)

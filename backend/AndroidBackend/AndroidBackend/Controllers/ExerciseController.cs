@@ -1,10 +1,11 @@
+using AndroidBackend.Data;
 using AndroidBackend.DTOs;
 using AndroidBackend.Security;
 using AndroidBackend.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 
-// Author: f11620196-cell
+// Authors: f11620196-cell and Imran
 namespace AndroidBackend.Controllers;
 
 [ApiController]
@@ -14,10 +15,12 @@ namespace AndroidBackend.Controllers;
 public class ExerciseController : ControllerBase
 {
     private readonly ExerciseService _exerciseService;
+    private readonly WellnessDbContext _db;
 
-    public ExerciseController(ExerciseService exerciseService)
+    public ExerciseController(ExerciseService exerciseService, WellnessDbContext db)
     {
         _exerciseService = exerciseService;
+        _db = db;
     }
 
     // GET: api/exercise
@@ -56,12 +59,14 @@ public class ExerciseController : ControllerBase
     // POST: api/exercise
     [HttpPost]
     public async Task<ActionResult<ExerciseRecordDto>> CreateExercise(
-        ExerciseCreateRequest request)
+        ExerciseCreateRequest request, CancellationToken ct)
     {
         if (!_exerciseService.IsConfigured)
             return Problem(statusCode: 503, title: "Database connection is not configured.");
 
         var profileId = User.ProfileId();
+        await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+        await _db.LockProfileAsync(profileId, ct);
 
         if (await _exerciseService.ExceedsDailyLimitAsync(
                 profileId,
@@ -76,6 +81,7 @@ public class ExerciseController : ControllerBase
         }
 
         var created = await _exerciseService.CreateExerciseAsync(profileId, request);
+        await transaction.CommitAsync(ct);
 
         return CreatedAtAction(
             nameof(GetExercise),
@@ -87,12 +93,14 @@ public class ExerciseController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateExercise(
         int id,
-        ExerciseUpdateRequest request)
+        ExerciseUpdateRequest request, CancellationToken ct)
     {
         if (!_exerciseService.IsConfigured)
             return Problem(statusCode: 503, title: "Database connection is not configured.");
 
         var profileId = User.ProfileId();
+        await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+        await _db.LockProfileAsync(profileId, ct);
 
         if (await _exerciseService.ExceedsDailyLimitAsync(
                 profileId,
@@ -115,6 +123,7 @@ public class ExerciseController : ControllerBase
             return NotFound();
         }
 
+        await transaction.CommitAsync(ct);
         return Ok(updated);
     }
 

@@ -16,6 +16,13 @@ public class WellnessDbContext(DbContextOptions<WellnessDbContext> options) : Db
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Database.GetConnectionString());
 
+    // Jia and Imran. Lock the user before reading totals, even on a day with no entries.
+    internal async Task LockProfileAsync(int profileId, CancellationToken ct = default)
+    {
+        await Database.SqlQuery<int>(
+            $"SELECT UserId FROM users WHERE UserId = {profileId} FOR UPDATE").ToListAsync(ct);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

@@ -4,7 +4,7 @@ using AndroidBackend.Models;
 
 namespace AndroidBackend.Services;
 
-// Authors: Junie and Jia
+// Authors: Junie, Jia and Imran
 public class LogRecordService(
     WellnessDbContext db,
     ExerciseService exerciseService,
@@ -21,16 +21,16 @@ public class LogRecordService(
     {
         var date = data.Date!.Value;
 
-        await using var transaction = data.SleepHours.HasValue
+        await using var transaction = data.SleepHours.HasValue || data.ExerciseMinutes.HasValue
             ? await db.Database.BeginTransactionAsync(ct) : null;
+        if (transaction != null)
+            await db.LockProfileAsync(profileId, ct);
+
         if (data.SleepHours is double sleepHours)
         {
-            await sleepService.LockProfileAsync(profileId, ct);
             await sleepService.ValidateDailyLimitAsync(profileId, date, sleepHours, ct: ct);
         }
 
-        // Validate the daily Exercise total before adding ANY records.
-        // This prevents partial saves when Exercise exceeds the daily limit.
         if (data.ExerciseMinutes is { } minutes)
         {
             var exceedsLimit = await exerciseService.ExceedsDailyLimitAsync(
