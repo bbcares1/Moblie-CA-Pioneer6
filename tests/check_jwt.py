@@ -26,35 +26,59 @@ def check(port, method, path, expected, token=None, data=None):
     finally:
         connection.close()
 
+def check_protected_routes(port, token=None):
+    # Each protected route should reject a missing, expired or logged-out token.
+    def rejected(method, path, data=None):
+        check(port, method, path, 401, token, data)
+
+    rejected("GET", "/api/auth/me")
+    rejected("GET", "/api/auth/admin")
+    rejected("POST", "/api/auth/logout")
+    rejected("GET", "/api/profile/me")
+    rejected("PUT", "/api/profile/me", {"displayName": "Test"})
+    rejected("GET", "/api/dashboard/today?offsetMinutes=480")
+
+    sleep = {"date": "2026-12-24", "sleepHours": 8}
+    exercise = {"date": "2026-12-24", "activity": "Walk", "exerciseMinutes": 10}
+    meal = {"date": "2026-12-24", "name": "Rice", "calories": 390}
+    for url, record in (("/api/Sleep", sleep), ("/api/exercise", exercise), ("/api/meals", meal)):
+        rejected("GET", url)
+        rejected("GET", url + "/1")
+        rejected("POST", url, record)
+        rejected("PUT", url + "/1", record)
+        rejected("DELETE", url + "/1")
+
+    rejected("POST", "/api/log-record", sleep)
+    rejected("GET", "/api/meals/1/photo")
+    rejected("GET", "/api/records/1")
+    rejected("GET", "/api/records/sleep")
+    rejected("GET", "/api/records/exercise")
+    rejected("PUT", "/api/records/sleep/1", sleep)
+    rejected("PUT", "/api/records/exercise/1", exercise)
+
+    goals = {"sleepHours": 8, "exerciseMinutes": 30, "calories": 2000}
+    rejected("POST", "/api/chat", {"message": "How was my sleep?", "offsetMinutes": 480, "goals": goals})
+    rejected("GET", "/api/agent/recommendations")
+    rejected("POST", "/api/agent/review", {"sleepHours": 8, "exerciseMinutes": 30, "offsetMinutes": 480})
+    rejected("POST", "/api/agent/proposals/unknown", {"approved": True})
+
 def run_tests(port, passwords, expiry):
     def login(name):
         data = {"username": name, "password": passwords[name]}
         return check(port, "POST", "login", 200, data=data)["token"]
 
-    profile_update = {"displayName": "Test"}
     first = login("student1")
     if expiry:
         check(port, "GET", "me", 200, first)
         time.sleep(4)
-        check(port, "GET", "me", 401, first)
-        check(port, "GET", "/api/profile/me", 401, first)
-        check(port, "PUT", "/api/profile/me", 401, first, profile_update)
+        check_protected_routes(port, first)
         print("PASS  Expiry changes 200 to 401")
         return
 
     check(port, "POST", "login", 401, data={"username": "student1", "password": "wrong"})
-    check(port, "GET", "me", 401)
+    check_protected_routes(port)
     check(port, "GET", "me", 401, "invalid")
-    check(port, "POST", "logout", 401)
-    print("PASS  Invalid credentials, missing and invalid tokens")
-
-    check(port, "GET", "/api/profile/me", 401)
-    check(port, "PUT", "/api/profile/me", 401, data=profile_update)
-    chat = {"message": "How was my sleep?", "offsetMinutes": 480,
-            "goals": {"sleepHours": 8, "exerciseMinutes": 30, "calories": 2000}}
-    check(port, "POST", "/api/chat", 401, data=chat)
-    check(port, "GET", "/api/meals/1/photo", 401)
-    print("PASS  Profile, chat and meal photos require a token")
+    print("PASS  Invalid credentials, invalid token and missing token on protected routes")
 
     profile = check(port, "GET", "me", 200, first)
     if profile["profileId"] != 1 or profile["role"] != "USER":
@@ -71,14 +95,11 @@ def run_tests(port, passwords, expiry):
         raise AssertionError("Account login contract changed")
     for route in ("/api/records/sleep", "/api/records/exercise", "/api/meals",
                   "/api/dashboard/today?offsetMinutes=480", "/api/agent/recommendations"):
-        check(port, "GET", route, 401)
         check(port, "GET", route, 503, account["token"])
     # Reject unauthorised actions before accessing a database or calling a model.
     review = {"sleepHours": 8, "exerciseMinutes": 30, "offsetMinutes": 480}
-    check(port, "POST", "/api/agent/review", 401, data=review)
     check(port, "POST", "/api/agent/review", 503, first, review)
     check(port, "POST", "/api/agent/review", 400, first, dict(review, userId=2))
-    check(port, "POST", "/api/agent/proposals/unknown", 401, data={"approved": True})
     check(port, "POST", "/api/agent/proposals/unknown", 404, first, {"approved": True})
     check(port, "POST", "logout", 204, account["token"])
     print("PASS  Android login route and explicit no-database responses")
@@ -88,9 +109,7 @@ def run_tests(port, passwords, expiry):
         raise AssertionError("Wrong second account")
     second = login("student1")
     check(port, "POST", "logout", 204, first)
-    check(port, "GET", "me", 401, first)
-    check(port, "GET", "/api/profile/me", 401, first)
-    check(port, "PUT", "/api/profile/me", 401, first, profile_update)
+    check_protected_routes(port, first)
     for token in [other, second, admin]:
         check(port, "GET", "me", 200, token)
         check(port, "POST", "logout", 204, token)
