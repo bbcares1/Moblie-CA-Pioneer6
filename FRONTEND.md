@@ -59,13 +59,13 @@ flowchart TD
 
 | Location under app/src/main | Purpose |
 |---|---|
-| `java/com/example/androidapp` | LoginActivity, MainActivity, AccountActivity and UpdateActivity |
+| `java/com/example/androidapp` | LoginActivity, MainActivity and AccountActivity |
 | `Login/` and `model/` under that package | Existing account repository, login interface and request/response data classes. Preserve the existing uppercase Login folder on case-sensitive systems. |
 | `api/`, `repository/`, `jwt/` | One Retrofit client, feature interfaces, repositories, bearer and session handling |
 | `dashboard/DashboardFragment.kt` | Verifies the account and loads one saved summary via `GET /api/dashboard/today?offsetMinutes=…`. Chat uses the same backend aggregation for seven days. |
 | `dashboard/DashboardCards.kt` and `DashboardData.kt` | Render metrics, goals and the saved profile. An em dash means a value is unavailable. |
-| `dashboard/DashboardSheetFragments.kt` | Load and save the profile and daily goals. |
-| `dashboard/DashboardSheets.kt` | Validates local inputs |
+| `dashboard/DashboardSheetFragments.kt` | Keep profile inputs disabled during loading and saving. Retry failed loads and restore drafts on rotation. |
+| `dashboard/DashboardSheets.kt` | Validate profile fields and share number validation with Log record. |
 | `res/layout`, `res/menu`, `res/navigation` | Screen XML, tabs and destinations |
 | `res/values`, `res/values-w360dp-h790dp` | Shared colour, text, style and size resources, including larger-screen overrides |
 
@@ -80,9 +80,9 @@ flowchart TD
 │ Sleep      amount · goal   ring │
 │ Exercise   amount · goal   ring │
 │ Nutrition  amount · goal   ring │
-│       Log record      │
+│           Log record            │
 ├─────────────────────────────────┤
-│ Home   Records  AI  Information    │
+│ Home   Records   AI   Information │
 └─────────────────────────────────┘
 ```
 
@@ -172,7 +172,7 @@ Open the installed app, sign in to the local test API, then use the same termina
 & $adb shell am instrument -w com.example.androidapp.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-Check small screens, keyboard, failed login, app restart, category tabs, each edit, profile changes, Back and logout. Repeat the edit after refreshing to verify persistence. Check that submitting one log creates only one entry for each supplied metric.
+Test profile loading on a slow connection, then edit a value, rotate and save. Check that Home updates once. For Log record, try an empty entry and a combination that exceeds a daily limit. Both should leave existing history unchanged.
 
 ## Course references and remaining work
 

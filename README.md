@@ -2,7 +2,9 @@
 
 **SA4108 · Wellness** — One Kotlin/XML Android app, one ASP.NET Core 10 API and one MySQL schema. Chat and goal review share one FastAPI service and one OpenRouter key.
 
-**[CA checklist by developer](CA_CHECKLIST.md)** · **[Project overview and file guide](OVERVIEW.md)** · **[Find my branch and handover](INTEGRATION_HANDOVER.md#find-your-branch)**
+**[CA checklist by developer](CA_CHECKLIST.md)** · **[Project overview and file guide](OVERVIEW.md)**
+
+**Upgrading an existing database?** [Check the legacy Records table](BACKEND.md#existing-databases) before applying migrations. The latest migration drops it without copying its rows.
 
 ## Run locally
 
@@ -23,7 +25,7 @@
 | Read and edit records | Follow [fresh MySQL setup](BACKEND.md#fresh-isolated-mysql-setup). Start the API from the same terminal where you set the connection. |
 | Work on an Android screen | [Frontend guide](FRONTEND.md) · [Android Studio project](frontend/AndroidApp) |
 | Work on the API or database | [Backend guide](BACKEND.md) · [.NET solution](backend/AndroidBackend/AndroidBackend.slnx) |
-| Find existing team contributions | [Temporary handover](INTEGRATION_HANDOVER.md) |
+| Find existing team contributions | [Original integration handover](INTEGRATION_HANDOVER.md) |
 
 **Available** — registration, login, JWT session checks, logout, dashboard, sleep, exercise and meal records, chat and goal review. Home loads saved goals and daily totals. Chat history lasts for the session. The agent saves a recommendation only when you approve it.
 

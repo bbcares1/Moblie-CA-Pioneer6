@@ -1,6 +1,6 @@
-# Team handover · dv
+# Initial integration handover
 
-**Temporary document.** Remove it and its links in README.md, OVERVIEW.md and CA_CHECKLIST.md once all eight owners can locate and test their work. Update the overview file count at that point. [Android conventions](FRONTEND.md) and [backend contracts](BACKEND.md) stay in the repository.
+This file records the original integration. For current routes, setup and tests, use the [Android guide](FRONTEND.md), [backend guide](BACKEND.md) and [CA checklist](CA_CHECKLIST.md).
 
 ## Find your branch
 
@@ -37,7 +37,7 @@ All eight team branches are listed individually below. The branch table records 
 
 ### fan_retrieve
 
-**Retrieval contributor (f11620196-cell)**, your [history sheets](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) use `loadHistory` and `applyFilters`. [WellnessRepository](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/WellnessRepository.kt) calls [RecordsController](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs) for sleep and exercise and [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) for nutrition. Both controllers now use the account ID from the token. Your shared WellnessRecord model and GetRecord detail action remain in the integrated backend. Your standalone API project was folded into the shared host. Its template weather endpoints and development OpenAPI page were retired. Test both accounts, date sorting, search and each category's detail route. Keep IDs stable for Jialu's editor.
+**Retrieval contributor (f11620196-cell)**, your [history sheets](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) use `loadHistory` and `applyFilters`. [WellnessRepository](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/WellnessRepository.kt) calls [RecordsController](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs) for sleep and exercise and [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) for nutrition. Both controllers now use the account ID from the token. Your shared WellnessRecord model and GetRecord detail action remain in the integrated backend. Your standalone API project was folded into the shared host. Its template weather endpoints and development OpenAPI page were retired. Test both accounts, date sorting, search and each category's detail route. Keep IDs stable for Jialu's editor.
 
 ### jia_update
 
@@ -45,7 +45,7 @@ All eight team branches are listed individually below. The branch table records 
 
 ### jia_update_v2
 
-**Jialu**, your [UpdateActivity.validateAndUpdate](frontend/AndroidApp/app/src/main/java/com/example/androidapp/UpdateActivity.kt) (`614063d`) still runs the date picker and validation. [UpdateRepository.save](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/UpdateRepository.kt) and [UpdateApiService](frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/UpdateApiService.kt) (`9278545`) send the selected ID, the bearer token and your typed request. [UpdateController](backend/AndroidBackend/AndroidBackend/Controllers/UpdateController.cs) → [UpdateService](backend/AndroidBackend/AndroidBackend/Services/UpdateService.cs) (`9c786a2`) apply the change to the signed-in owner's row. Ten files were adapted in place and three retained as-is. The fourteenth, `Data/UpdateDbContext.cs`, is represented by the [shared context](backend/AndroidBackend/AndroidBackend/Data/WellnessDbContext.cs) and the [record](backend/AndroidBackend/AndroidBackend/Models/WellnessRecord.cs) and [meal](backend/AndroidBackend/AndroidBackend/Models/Meal.cs) models. Run [UpdateRepositoryTest](frontend/AndroidApp/app/src/test/java/com/example/androidapp/UpdateRepositoryTest.kt), edit each type and reopen the list. Agree on the shared record date with the category owners.
+**Jialu**, your [UpdateActivity.validateAndUpdate](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/frontend/AndroidApp/app/src/main/java/com/example/androidapp/UpdateActivity.kt) (`614063d`) still runs the date picker and validation. [UpdateRepository.save](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/UpdateRepository.kt) and [UpdateApiService](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/UpdateApiService.kt) (`9278545`) send the selected ID, the bearer token and your typed request. [UpdateController](backend/AndroidBackend/AndroidBackend/Controllers/UpdateController.cs) → [UpdateService](backend/AndroidBackend/AndroidBackend/Services/UpdateService.cs) (`9c786a2`) apply the change to the signed-in owner's row. Ten files were adapted in place and three retained as-is. The fourteenth, `Data/UpdateDbContext.cs`, is represented by the [shared context](backend/AndroidBackend/AndroidBackend/Data/WellnessDbContext.cs) and the [record](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/backend/AndroidBackend/AndroidBackend/Models/WellnessRecord.cs) and [meal](backend/AndroidBackend/AndroidBackend/Models/Meal.cs) models. Run [UpdateRepositoryTest](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/frontend/AndroidApp/app/src/test/java/com/example/androidapp/UpdateRepositoryTest.kt), edit each type and reopen the list. Agree on the shared record date with the category owners.
 
 ### feature/delete_junie
 
@@ -61,7 +61,7 @@ git log --oneline origin/feature/delete_junie..HEAD
 git diff --stat origin/feature/delete_junie
 ```
 
-Keep unpublished work on its current branch. Commit intended files there and share the branch name or commit link once published. If your code uses the old retrieval project, compare it with [RecordsController](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs), [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) and [the history rows](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheets.kt). Coordinate how a shared sleep/exercise row and meals should be handled before wiring deletion. After integration, check that removing one category keeps the other intact and a second user cannot remove the first user's entries.
+Keep unpublished work on its current branch. Commit intended files there and share the branch name or commit link once published. If your code uses the old retrieval project, compare it with [RecordsController](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs), [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) and [the history rows](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheets.kt). Coordinate how a shared sleep/exercise row and meals should be handled before wiring deletion. After integration, check that removing one category keeps the other intact and a second user cannot remove the first user's entries.
 
 ### Other developer handovers
 
@@ -73,11 +73,11 @@ Keep unpublished work on its current branch. Commit intended files there and sha
 
 | Short path | Root in the repository |
 |---|---|
-| K | [Android Kotlin package](frontend/AndroidApp/app/src/main/java/com/example/androidapp) |
-| R | [Android resources](frontend/AndroidApp/app/src/main/res) |
-| B | [Shared .NET application](backend/AndroidBackend/AndroidBackend) |
+| K | [Android Kotlin package](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/frontend/AndroidApp/app/src/main/java/com/example/androidapp) |
+| R | [Android resources](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/frontend/AndroidApp/app/src/main/res) |
+| B | [Shared .NET application](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/backend/AndroidBackend/AndroidBackend) |
 | F | Former `backend/WellnessRetrieveAPI`, available in `23b0b3c` |
-| AI | [FastAPI service](backend/AIService) |
+| AI | [FastAPI service](https://github.com/bbcares1/Moblie-CA-Pioneer6/blob/0f90b8d05e1a53814bea97d95a9614365eaa7cb3/backend/AIService) |
 
 ## 1. Login and logout
 
