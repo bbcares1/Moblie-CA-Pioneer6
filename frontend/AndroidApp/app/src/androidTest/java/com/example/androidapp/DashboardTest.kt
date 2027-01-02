@@ -18,7 +18,7 @@ import android.os.SystemClock
 import com.example.androidapp.databinding.FragmentDashboardBinding
 import org.junit.Test
 
-// Authors: bbcares1, Ryan and Junie
+// Authors: bbcares1, Ryan, Junie, Tai Yu Ko and Imran
 class DashboardTest {
     @get:Rule val activity = ActivityScenarioRule(MainActivity::class.java)
 
@@ -154,6 +154,7 @@ class DashboardTest {
         checkDestination(R.id.logRecordSheet)
         onView(withText(R.string.log_record_empty)).check(matches(isDisplayed()))
         pressBack()
+        onView(withId(R.id.logRecord)).inRoot(not(isDialog())).check(matches(isDisplayed()))
         checkDestination(R.id.home)
     }
 }

@@ -1,4 +1,4 @@
-"""Use a disposable, migrated JWT_DEMO_MYSQL database with two freshly seeded accounts."""
+"""Authors: bbcares1 and Imran. Run with two seeded accounts in a disposable MySQL database."""
 import json
 import os
 import re
@@ -67,6 +67,26 @@ def verify(port, ai, cleanup):
     call("GET", route, 401)
     call("GET", "dashboard/today?offsetMinutes=841", 400, first)
     call("GET", "dashboard/today", 400, first)
+    call("GET", "agent/recommendations", 401)
+    call("POST", "chat", 401, body={"message": "Hello"})
+
+    for resource, fields, invalid in [
+        ("exercise", {"activity": "Walk", "exerciseMinutes": 24}, {"exerciseMinutes": 1441}),
+        ("meals", {"name": "Soup", "calories": 75}, {"calories": -1}),
+    ]:
+        entry = dict(fields, date=today.isoformat())
+        call("POST", resource, 400, first, entry | invalid)
+        row = call("POST", resource, 201, first, entry)
+        path = f"{resource}/{row['id']}"
+        call("GET", path, 404, second)
+        call("PUT", path, 404, second, entry)
+        call("DELETE", path, 404, second)
+        call("PUT", path, 400, first, entry | invalid)
+        call("GET", path, 200, first)
+        call("DELETE", path, 204, first)
+        call("GET", path, 404, first)
+        call("DELETE", path, 404, first)
+    print("PASS Exercise and meals: invalid values, ownership and deletion")
 
     def create(resource, token=first, days=0, *, scope=cleanup, **fields):
         fields["date"] = (today - timedelta(days=days)).isoformat()

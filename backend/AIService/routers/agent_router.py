@@ -1,16 +1,13 @@
 """Author: Imran. One model turn. Only the authenticated .NET API executes tools."""
 import json
-import logging
-import os
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
-from openai import AuthenticationError, OpenAI, OpenAIError, RateLimitError
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
+from services.openrouter import complete
+
 router = APIRouter()
-log = logging.getLogger("uvicorn.error")
-MODEL = "nvidia/nemotron-3.5-lightning:free"
 SYSTEM = """Review the user's sleep and exercise goals. Use the tools for all facts.
 Check both goals against recent daily totals. Start with a short period. Missing days
 are unknown, not zero. Each result should guide what you look up next.
@@ -79,34 +76,39 @@ def messages_for(turns):
 # Author: Imran
 @router.post("/agent/step")
 def next_step(turns: list[list[Observation]]) -> list[ToolCall]:
-    key = os.getenv("OPENROUTER_API_KEY", "").strip()
-    if not key:
-        raise HTTPException(424, "OpenRouter key not configured.")
-    try:
-        with OpenAI(api_key=key, base_url="https://openrouter.ai/api/v1",
-                    timeout=22, max_retries=0) as client:
-            response = client.chat.completions.create(
-                model=MODEL, messages=messages_for(turns), tools=TOOLS,
-                max_tokens=1024, extra_body={"reasoning": {"effort": "low", "exclude": True}}
-            )
-        log.info("Agent model cost (USD) %s", getattr(response.usage, "cost", None))
-        choice = response.choices[0]
-        if choice.finish_reason == "stop" and not choice.message.refusal:
+    previous = {(item.call.name, item.call.days) for turn in turns for item in turn}
+    checked = {name for name, _ in previous}
+    ready = {"get_goals", "get_sleep_records", "get_exercise_records"} <= checked
+
+    def read_calls(choice):
+        if choice.finish_reason == "stop" and ready and not choice.message.tool_calls:
             return []
-        if choice.finish_reason != "tool_calls" or not choice.message.tool_calls:
-            raise ValueError("Incomplete turn")
+        tools = choice.message.tool_calls
+        if choice.finish_reason != "tool_calls" or not tools or len(tools) > 3:
+            raise ValueError("Incomplete agent turn")
+
         calls = []
-        for call in choice.message.tool_calls:
-            args = json.loads(call.function.arguments)
-            if not isinstance(args, dict) or args.keys() - {"days", "habit"}:
+        seen = previous.copy()
+        for tool_call in tools:
+            name = tool_call.function.name
+            args = json.loads(tool_call.function.arguments)
+            if not isinstance(args, dict):
                 raise ValueError("Invalid tool arguments")
-            calls.append(ToolCall(id=call.id, name=call.function.name, **args))
+            if name == "save_recommendation":
+                if not ready or len(tools) != 1 or set(args) != {"habit"} or args["habit"] not in HABITS:
+                    raise ValueError("Invalid recommendation")
+            elif name == "get_goals":
+                if args:
+                    raise ValueError("Unexpected goal arguments")
+            elif set(args) != {"days"} or args["days"] not in (3, 7):
+                raise ValueError("Invalid record window")
+
+            call = ToolCall(id=tool_call.id, name=name, **args)
+            lookup = (call.name, call.days)
+            if lookup in seen:
+                raise ValueError("Repeated lookup")
+            seen.add(lookup)
+            calls.append(call)
         return calls
-    except AuthenticationError:
-        # A provider credential failure must never sign the Android user out.
-        raise HTTPException(424, "OpenRouter rejected the API key.") from None
-    except RateLimitError:
-        raise HTTPException(429, "The free model is rate limited.") from None
-    except (OpenAIError, ValueError, IndexError, TypeError, AttributeError) as error:
-        log.warning("Agent turn failed (%s, %s)", type(error).__name__, getattr(error, "status_code", None))
-        raise HTTPException(502, "Unable to complete the agent turn.") from None
+
+    return complete(messages_for(turns), read_calls, tools=TOOLS)

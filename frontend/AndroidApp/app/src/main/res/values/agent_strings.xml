@@ -2,7 +2,6 @@
 <!-- Author: Imran -->
 <resources>
     <string name="agent_goals">Your goals · %1$s h of sleep · %2$d min of exercise</string>
-    <string name="agent_privacy">Analysis shares only goals and activity summaries with OpenRouter.</string>
     <string name="agent_analyse">Analyse my wellness</string>
     <string name="agent_open_saved">View saved recommendations</string>
     <string name="agent_review">Goal review</string>
@@ -29,8 +28,8 @@
     <string name="agent_nodata">No entries yet</string>
     <string name="agent_checked">What the agent checked</string>
     <string name="agent_error">Could not finish the review</string>
-    <string name="agent_key_error">The OpenRouter key is missing or invalid. Check the key on the AI server and restart FastAPI.</string>
-    <string name="agent_rate_limit">The free model has reached a request limit. Wait before trying again.</string>
+    <string name="agent_key_error">AI is unavailable. You can still use your records.</string>
+    <string name="agent_rate_limit">AI is busy. Please try again later.</string>
     <string name="agent_unavailable">The review service is unavailable. Please try again later.</string>
     <string name="agent_decision_error">Could not confirm your choice. Check your saved recommendations before starting another review.</string>
     <string name="agent_retry">Try again</string>
