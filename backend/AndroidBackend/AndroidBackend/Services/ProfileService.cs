@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AndroidBackend.Services;
 
+// Authors: Tai Yu Ko and f11620196-cell
 public class ProfileService(WellnessDbContext db)
 {
     // Retrieve the profile of the signed-in user.

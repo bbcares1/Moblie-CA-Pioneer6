@@ -4,6 +4,7 @@ using static System.FormattableString;
 
 namespace AndroidBackend.Services;
 
+// Author: bbcares1
 public sealed class PromptService
 {
     private static readonly string Instructions = File.ReadAllText(

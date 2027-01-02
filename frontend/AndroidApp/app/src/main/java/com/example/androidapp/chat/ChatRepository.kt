@@ -13,15 +13,19 @@ import retrofit2.http.POST
 import java.io.IOException
 import java.time.OffsetDateTime
 
+// Author: bbcares1
 internal data class ChatTurn(val question: String, val reply: String)
+// Author: bbcares1
 internal data class ChatRequest(
     val message: String,
     val goals: DailyTotals,
     val history: List<ChatTurn>,
     val offsetMinutes: Int = OffsetDateTime.now().offset.totalSeconds / 60
 )
+// Author: bbcares1
 internal data class ChatResponse(val reply: String?, val requestId: String?)
 
+// Author: bbcares1
 internal interface ChatApi {
     @POST("api/chat")
     suspend fun ask(
@@ -30,6 +34,7 @@ internal interface ChatApi {
     ): Response<ChatResponse>
 }
 
+// Author: bbcares1
 internal class ChatRepository(
     private val session: JwtSession,
     private val api: ChatApi = RetrofitClient.chatRetrofit.create(ChatApi::class.java)

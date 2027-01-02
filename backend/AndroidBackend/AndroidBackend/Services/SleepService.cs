@@ -11,6 +11,7 @@ public sealed class DailySleepLimitException(decimal remainingHours) : Exception
     public decimal RemainingHours { get; } = remainingHours;
 }
 
+// Author: Jia
 public class SleepService(WellnessDbContext db)
 {
     public bool IsConfigured => db.IsConfigured;

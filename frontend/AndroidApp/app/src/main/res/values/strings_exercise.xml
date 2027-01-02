@@ -6,9 +6,6 @@
     <string name="exercise_minutes">Exercise (minutes)</string>
     <string name="exercise_label">Exercise</string>
 
-    <!-- Exercise Goal -->
-    <string name="daily_exercise_summary">Daily Exercise: %1$d / %2$d min\nGoal achieved: %3$d%%</string>
-
     <!-- Exercise Messages -->
     <string name="exercise_added_successfully">Exercise added successfully</string>
     <string name="exercise_updated_successfully">Exercise updated successfully</string>
@@ -19,14 +16,12 @@
     <!-- Exercise Delete Confirmation -->
     <string name="exercise_delete_title">Delete Exercise</string>
     <string name="exercise_delete_message">Are you sure you want to delete this exercise record?</string>
-    <string name="exercise_cancel">Cancel</string>
     <string name="exercise_delete">Delete</string>
 
     <!-- Exercise Errors -->
     <string name="exercise_daily_limit_error">Invalid exercise data or daily limit exceeded.</string>
     <string name="exercise_service_unavailable">Exercise service is currently unavailable.</string>
     <string name="exercise_save_error">Could not save exercise. Please try again.</string>
-    <string name="exercise_network_error">Network error. Please try again.</string>
     <string name="exercise_daily_limit">Daily exercise duration cannot exceed 1440 minutes.</string>
 
     <!-- Exercise Details -->

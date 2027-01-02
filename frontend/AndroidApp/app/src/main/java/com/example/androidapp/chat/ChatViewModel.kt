@@ -17,6 +17,7 @@ import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
 
+// Author: bbcares1
 internal data class ChatState(
     val turns: List<ChatTurn> = emptyList(),
     val pending: String? = null,
@@ -26,6 +27,7 @@ internal data class ChatState(
 }
 
 // Lives with MainActivity. Logout clears the task. No transcript is written to saved state.
+// Author: bbcares1
 internal class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = ChatRepository(TokenStorage(app))
     private val current = MutableLiveData(ChatState())

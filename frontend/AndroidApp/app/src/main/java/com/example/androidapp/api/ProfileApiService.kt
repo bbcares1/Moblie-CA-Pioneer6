@@ -21,6 +21,7 @@ interface ProfileApiService {
     ): Response<ProfileResponse>
 }
 
+// Authors: Tai Yu Ko and f11620196-cell
 data class ProfileResponse(
     val profileId: Int,
     val displayName: String?,
@@ -31,6 +32,7 @@ data class ProfileResponse(
     val nutritionGoalCalories: Int
 )
 
+// Authors: Tai Yu Ko and f11620196-cell
 data class UpdateProfileRequest(
     val displayName: String?,
     val heightCm: Double?,
