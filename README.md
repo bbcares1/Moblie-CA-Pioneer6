@@ -1,24 +1,28 @@
 # Wello
 
-Wello is an Android app by Pioneer6 for the SA4108 Mobile Application Development CA.
+Wello is an Android app by Pioneer6 for the Mobile Application Development CA.
 
-Track sleep, exercise and meals in one place. Tap a day to see what you logged, or a total to open the history for that category. Wello can answer questions about the past week and suggest a change to your routine.
+You can log sleep, exercise and meals, then tap any total on Home to see the entries behind it. The chatbot answers questions about the past week. A goal review compares your sleep and exercise with the targets you set in Profile.
 
 ![The Android dashboard calls ASP.NET Core. The API stores records in MySQL and calls FastAPI for chat and goal reviews. FastAPI connects to OpenRouter.](docs/images/architecture.png)
 
 ## Run locally
 
-1. **Database and API.** Follow the [MySQL and .NET 10 setup](docs/BACKEND.md#local-setup) in the first terminal. Use a fresh database for testing. If you have an older database, [check the Records migration](docs/BACKEND.md#prepare-mysql) before upgrading.
-2. **AI service.** In a second terminal, [start FastAPI](docs/BACKEND.md#chat-and-goal-review) with your OpenRouter key. Both AI features try the free model first. The paid fallback can use account credit. The rest of the app works without this service.
-3. **Android.** Open [frontend/AndroidApp](frontend/AndroidApp) in Android Studio. [Forward port 5288](docs/FRONTEND.md#run-on-an-emulator-or-phone), run the debug app and create an account.
+1. [Set up MySQL and start the .NET API](docs/BACKEND.md#local-setup). If you have an older database, [check the migration](docs/BACKEND.md#prepare-mysql) before upgrading.
+2. For chat and goal reviews, [start FastAPI](docs/BACKEND.md#chat-and-goal-review) in a second terminal. The service tries a free OpenRouter model first. The backup model can use paid credit.
+3. Open [frontend/AndroidApp](frontend/AndroidApp) in Android Studio. [Forward port 5288](docs/FRONTEND.md#run-on-an-emulator-or-phone), run the app and create an account.
 
-## Try it
+## Try a goal review
 
-In **Profile → Edit goals**, set a daily exercise goal of 55 minutes. On a day with no exercise entries, tap **Add** on Home and record 24 minutes. The exercise row now shows 24 minutes against the 55-minute goal. Ask **AI → How active was I today?** and compare the answer with Home.
+For the [exercise example](docs/DESIGN.md), start with a new account.
 
-Add sleep and exercise entries on two more dates in **Records**. Tap **Review goals with AI**. If the review suggests a habit, choose **Save recommendation** and open the bookmark in **AI** to find it again.
+1. Open **Profile → Edit goals**. Fill in your name, height and weight. Set sleep to 7.5 hours and exercise to 55 minutes. Tap **Save profile**.
+2. Tap **Add** on Home. Enter 7.5 hours of sleep and 24 minutes of exercise, then tap **Save record**.
+3. In **AI**, tap **How active was I today?** The reply should match the 24 minutes on Home.
+4. In **Records**, add 7.5 hours of sleep and 36 minutes of exercise for each of the previous two days. Use the date field in each form.
+5. On Home, tap **Review goals with AI**. The three days average 32 minutes of exercise, 23 minutes short of the daily goal. If you save a suggestion, you’ll find it under the bookmark in **AI**.
 
-## Project guide
+## Documentation
 
 - [CA requirements and team responsibilities](docs/REQUIREMENTS.md)
 - [Wello design and screenshots](docs/DESIGN.md)

@@ -1,8 +1,8 @@
-# Wello
+# Wello design
 
 [Daily Balance in Figma](https://www.figma.com/design/tI7NMl7kYgxW6o1A8IBogG/?node-id=2-17) · [App icon and wordmark](https://www.figma.com/design/tI7NMl7kYgxW6o1A8IBogG/?node-id=41-8105)
 
-We started with the question people are likely to ask when they open Wello. How much sleep, exercise and food have I logged today? Home puts those three totals next to the user's goals. Each total opens its history. The entries underneath can be edited directly.
+In our first version, height, weight and BMI took up the top of Home. We moved them to Profile to make room for today’s entries. You can now check a total and correct an entry on the same screen.
 
 <p>
   <img src="images/home.png" width="24%" alt="Today’s goals and entries">
@@ -11,26 +11,28 @@ We started with the question people are likely to ask when they open Wello. How 
   <img src="images/profile.png" width="24%" alt="Profile and daily goals">
 </p>
 
-These screens are from the Android 17 emulator using a test account.
+We took these screenshots on an Android 17 emulator with a test account.
 
-## Reading the numbers
+## Home and Records
 
-The exercise row above shows a 24-minute walk against a 55-minute goal. The dark marks show how much of the goal is complete. The number stays visible even when the user goes over the goal. A dash means there is no entry for that day.
+In the example above, the 24 minutes on Home come from one walk. Tap **Exercise** to see that walk alongside the previous days’ entries. If you take a second walk today, the total changes and both walks stay in the list.
 
-The week starts on Monday. Tap an earlier date for a list of that day's entries. The calendar reaches further back. In Records, entries are grouped by date so that two walks on the same day can be edited separately.
+The marks beside each goal fill up as you log more. Once you reach the goal, the bar stays full and the number keeps increasing. A dash means nothing has been logged yet.
 
-## Adding and editing
+Tap a day at the top of Home to see that day’s entries across all three categories. Use the calendar for an earlier week.
 
-**Add** opens a short form over Home. A user can log several values at once and leave the others blank. For a specific date, activity, note or meal photo, use the editor in Records. The editors keep the field labels visible while typing. Deletion requires a separate confirmation.
+## Two ways to log a meal
+
+If you only have the calorie count, tap **Add** on Home and leave sleep and exercise blank. For a photo, food name or an earlier date, use **Records → Nutrition → Add meal**. You can also tap a meal you’ve already logged to add a photo later.
 
 ## Chat and goal review
 
-A question such as “How active was I today?” uses the same totals as Home. After the first question, a shorter header leaves more room for replies. Switching tabs keeps the conversation in the current session.
+After the first question, the chat header shrinks to leave more room for replies. You can switch to Records to check a number and return to the same conversation.
 
-**Review goals with AI** shows the averages and how many days were logged. The user can save a suggestion or dismiss it. The bookmark opens the saved list.
+The goal review shows how many days went into each average. If you logged exercise on three days last week, Wello averages those three days and skips the other four. Tap the bookmark to see your saved suggestions.
 
-## Shared elements
+## Icon and colours
 
-The W in the [app icon](../frontend/AndroidApp/app/src/main/res/drawable/ic_wello.xml) forms a person with raised arms. We use lime (`#C0F96A`) for the main header and selected navigation item, ink (`#151819`) for text and primary actions, and a lighter green (`#EBFDD0`) for summaries and suggestions.
+The [W in Wello](../frontend/AndroidApp/app/src/main/res/drawable/ic_wello.xml) doubles as a person with raised arms. We use lime (`#C0F96A`) for page headers and the selected tab, near-black (`#151819`) for text and main buttons, and pale green (`#EBFDD0`) for totals and suggestions.
 
-The [colours](../frontend/AndroidApp/app/src/main/res/values/colors.xml), [text and button styles](../frontend/AndroidApp/app/src/main/res/values/styles.xml) and [XML layouts](../frontend/AndroidApp/app/src/main/res/layout) are shared across screens. The [Android guide](FRONTEND.md) explains how the fragments and API calls fit together.
+We keep the [colours](../frontend/AndroidApp/app/src/main/res/values/colors.xml) and [styles](../frontend/AndroidApp/app/src/main/res/values/styles.xml) in Android resources. For example, Home uses the same [row layout](../frontend/AndroidApp/app/src/main/res/layout/row_record.xml) as Records.
