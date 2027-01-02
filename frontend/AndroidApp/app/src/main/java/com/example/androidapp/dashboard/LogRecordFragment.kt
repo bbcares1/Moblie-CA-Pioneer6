@@ -17,6 +17,7 @@ import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.meals.MEALS_CHANGED
 import com.example.androidapp.meals.message
 import com.example.androidapp.model.LogRecordRequest
+import com.example.androidapp.repository.DailyExerciseLimit
 import com.example.androidapp.repository.DailySleepLimit
 import com.example.androidapp.repository.LogRecordRepository
 import com.example.androidapp.repository.UpdateResult
@@ -24,29 +25,38 @@ import com.example.androidapp.returnToLogin
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-// Authors: Junie and Jia
+// Authors: Junie Jia and f11620196-cell
 
 internal class LogRecordViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = LogRecordRepository(TokenStorage(app))
 
     private val _saving = MutableLiveData(false)
     val saving: LiveData<Boolean> = _saving
+
     private val _result = MutableLiveData<UpdateResult?>()
     val result: LiveData<UpdateResult?> = _result
 
     private val _remainingHours = MutableLiveData<String?>()
     val remainingHours: LiveData<String?> = _remainingHours
 
+    private val _exerciseLimitExceeded = MutableLiveData(false)
+    val exerciseLimitExceeded: LiveData<Boolean> = _exerciseLimitExceeded
+
     fun save(record: LogRecordRequest) {
         if (_saving.value == true) return
+
         _saving.value = true
         _result.value = null
         _remainingHours.value = null
+        _exerciseLimitExceeded.value = false
+
         viewModelScope.launch {
             try {
                 _result.value = repository.save(record)
             } catch (e: DailySleepLimit) {
                 _remainingHours.value = e.remainingHours
+            } catch (e: DailyExerciseLimit) {
+                _exerciseLimitExceeded.value = true
             } finally {
                 _saving.value = false
             }
@@ -60,7 +70,9 @@ internal class LogRecordFragment : DashboardSheet(R.layout.sheet_editor) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val binding = SheetEditorBinding.bind(view)
+
         binding.profileFields.isVisible = false
+
         binding.save.setOnClickListener {
             validateAndSave(binding)
         }
@@ -68,27 +80,58 @@ internal class LogRecordFragment : DashboardSheet(R.layout.sheet_editor) {
         model.saving.observe(viewLifecycleOwner) { saving ->
             isCancelable = !saving
             binding.save.isEnabled = !saving
-            binding.save.setText(if (saving) R.string.record_saving else R.string.save_record)
+            binding.save.setText(
+                if (saving) R.string.record_saving
+                else R.string.save_record
+            )
         }
+
         model.remainingHours.observe(viewLifecycleOwner) { hours ->
             if (hours != null) {
-                binding.status.text = getString(R.string.sleep_daily_limit, hours)
+                binding.status.text =
+                    getString(R.string.sleep_daily_limit, hours)
                 binding.status.isVisible = true
                 binding.sleepHours.requestFocus()
             }
         }
-        model.result.observe(viewLifecycleOwner) { showResult(binding, it) }
+
+        model.exerciseLimitExceeded.observe(viewLifecycleOwner) { exceeded ->
+            if (exceeded) {
+                showStatus(binding, R.string.exercise_daily_limit)
+                binding.exerciseMinutes.requestFocus()
+            }
+        }
+
+        model.result.observe(viewLifecycleOwner) {
+            showResult(binding, it)
+        }
     }
 
     private fun validateAndSave(binding: SheetEditorBinding) {
         binding.status.isVisible = false
-        val fields = listOf(binding.sleepHours, binding.exerciseMinutes, binding.calories)
-        fields.forEach { it.error = null }
 
-       
-        val hours = binding.sleepHours.takeIf { !it.text.isNullOrBlank() }?.readNumber(0.0, 24.0, decimal = true)
-        val minutes = binding.exerciseMinutes.takeIf { !it.text.isNullOrBlank() }?.readNumber(0.0, 1440.0)
-        val kcal = binding.calories.takeIf { !it.text.isNullOrBlank() }?.readNumber(0.0, 99999.0)
+        val fields = listOf(
+            binding.sleepHours,
+            binding.exerciseMinutes,
+            binding.calories
+        )
+
+        fields.forEach {
+            it.error = null
+        }
+
+        val hours = binding.sleepHours
+            .takeIf { !it.text.isNullOrBlank() }
+            ?.readNumber(0.0, 24.0, decimal = true)
+
+        val minutes = binding.exerciseMinutes
+            .takeIf { !it.text.isNullOrBlank() }
+            ?.readNumber(0.0, 1440.0)
+
+        val kcal = binding.calories
+            .takeIf { !it.text.isNullOrBlank() }
+            ?.readNumber(0.0, 99999.0)
+
         if (fields.any { it.error != null }) return
 
         val record = LogRecordRequest(
@@ -97,23 +140,45 @@ internal class LogRecordFragment : DashboardSheet(R.layout.sheet_editor) {
             exerciseMinutes = minutes?.toInt()?.takeIf { it > 0 },
             calories = kcal?.toInt()?.takeIf { it > 0 }
         )
-        if (record.sleepHours == null && record.exerciseMinutes == null && record.calories == null) {
+
+        if (
+            record.sleepHours == null &&
+            record.exerciseMinutes == null &&
+            record.calories == null
+        ) {
             showStatus(binding, R.string.log_record_empty)
             return
         }
+
         model.save(record)
     }
 
     private fun showResult(binding: SheetEditorBinding, result: UpdateResult?) {
         when (result) {
             null -> Unit
+
             UpdateResult.SAVED -> {
-                Toast.makeText(requireContext(), R.string.log_record_saved, Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    requireContext(),
+                    R.string.log_record_saved,
+                    Toast.LENGTH_SHORT
+                ).show()
+
                 // Home listens for this and reads the new totals from the API.
-                parentFragmentManager.setFragmentResult(MEALS_CHANGED, Bundle.EMPTY)
-                findNavController().popBackStack(R.id.logRecordSheet, true)
+                parentFragmentManager.setFragmentResult(
+                    MEALS_CHANGED,
+                    Bundle.EMPTY
+                )
+
+                findNavController().popBackStack(
+                    R.id.logRecordSheet,
+                    true
+                )
             }
-            UpdateResult.SIGN_IN -> requireActivity().returnToLogin(R.string.jwt_expired)
+
+            UpdateResult.SIGN_IN ->
+                requireActivity().returnToLogin(R.string.jwt_expired)
+
             else -> showStatus(binding, result.message())
         }
     }

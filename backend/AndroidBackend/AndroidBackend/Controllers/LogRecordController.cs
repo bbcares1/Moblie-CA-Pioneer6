@@ -34,9 +34,11 @@ public class LogRecordController(LogRecordService service) : ControllerBase
 
         if (!saved)
         {
-            return BadRequest(
-                "Daily exercise duration cannot exceed 1440 minutes."
-            );
+            return BadRequest(new
+            {
+                code = "daily_exercise_limit",
+                message = "Daily exercise duration cannot exceed 1440 minutes."
+            });
         }
 
         return NoContent();
