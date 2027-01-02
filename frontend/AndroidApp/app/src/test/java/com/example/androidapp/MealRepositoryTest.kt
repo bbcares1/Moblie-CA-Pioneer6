@@ -4,6 +4,7 @@ import com.example.androidapp.api.MealApiService
 import com.example.androidapp.jwt.JwtSession
 import com.example.androidapp.model.MealRequest
 import com.example.androidapp.repository.MealRepository
+import com.example.androidapp.repository.SessionExpiredException
 import com.example.androidapp.repository.UpdateResult
 import com.google.gson.JsonParser
 import java.util.concurrent.TimeUnit
@@ -15,6 +16,7 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import retrofit2.Retrofit
@@ -89,8 +91,18 @@ class MealRepositoryTest {
         server.enqueue(MockResponse().setResponseCode(404))
         assertArrayEquals("image".toByteArray(), repository.getPhoto(7))
         assertNull(repository.getPhoto(7))
+        assertEquals("test-only", token)
         takeRequest("GET", "/api/meals/7/photo")
         Unit
+    }
+
+    @Test
+    fun expiredPhotoSessionAsksForSignIn() {
+        server.enqueue(MockResponse().setResponseCode(401))
+        assertThrows(SessionExpiredException::class.java) {
+            runBlocking { repository.getPhoto(7) }
+        }
+        assertEquals("", token)
     }
 
     @Test

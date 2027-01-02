@@ -23,9 +23,13 @@ class MealRepository(
 
 
     suspend fun getPhoto(id: Int): ByteArray? = try {
-        authorizedCall(storage) { auth -> api.getPhoto(auth, id) }?.body()?.let { body ->
+        val response = authorizedCall(storage) { auth -> api.getPhoto(auth, id) }
+            ?: throw SessionExpiredException()
+        response.body()?.let { body ->
             withContext(Dispatchers.IO) { body.bytes() }
         }
+    } catch (e: SessionExpiredException) {
+        throw e
     } catch (_: IOException) {
         null
     }

@@ -12,6 +12,7 @@ import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.model.Meal
 import com.example.androidapp.model.MealRequest
 import com.example.androidapp.repository.MealRepository
+import com.example.androidapp.repository.SessionExpiredException
 import com.example.androidapp.repository.UpdateResult
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -46,8 +47,12 @@ internal class MealFormViewModel(app: Application, private val saved: SavedState
 
     init {
         if (meal?.hasPhoto == true) viewModelScope.launch {
-            val current = repository.getPhoto(meal.id)
-            if (!photoChanged) _photo.value = current
+            try {
+                val current = repository.getPhoto(meal.id)
+                if (!photoChanged) _photo.value = current
+            } catch (_: SessionExpiredException) {
+                _result.value = UpdateResult.SIGN_IN
+            }
         }
     }
 
