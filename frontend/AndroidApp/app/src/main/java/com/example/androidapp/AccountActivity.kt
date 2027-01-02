@@ -1,6 +1,5 @@
 package com.example.androidapp
 
-import android.app.AlertDialog
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -17,7 +16,7 @@ import kotlinx.coroutines.launch
 import retrofit2.Response
 import java.io.IOException
 
-class AccountActivity : AppCompatActivity() {  // Author: Ryan
+class AccountActivity : AppCompatActivity() {  // Authors: Ryan and Imran
     private val api = createApiService()
     private lateinit var binding: ActivityAccountBinding
     private lateinit var tokenStorage: TokenStorage
@@ -26,6 +25,13 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
         super.onCreate(savedInstanceState)
         binding = ActivityAccountBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        fitAppWindow(binding.root)
+        binding.navigation.selectedItemId = R.id.profile
+        binding.navigation.setOnItemSelectedListener {
+            setResult(RESULT_OK, Intent().putExtra("tab", it.itemId))
+            finish()
+            true
+        }
         tokenStorage = TokenStorage(this)
         initButtons()
     }
@@ -39,7 +45,7 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
         binding.backButton.setOnClickListener { finish() }
         binding.reloadButton.setOnClickListener { loadProfile() }
         binding.adminButton.setOnClickListener { checkAdmin() }
-        binding.logoutButton.setOnClickListener { logout() }
+        binding.logoutButton.setOnClickListener { confirmLogout(it) }
     }
 
     private fun loadProfile() {
@@ -48,10 +54,14 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
         request(R.string.jwt_checking, api::getProfile) { response ->
             val profile = response.body()
             if (response.isSuccessful && profile != null) {
-                binding.usernameText.text = profile.username
-                binding.profileText.text = getString(R.string.jwt_profile_id, profile.profileId)
-                binding.roleText.text = profile.role
-                binding.expiryText.text = profile.expiresAt
+                binding.name.text = profile.displayName
+                binding.usernameText.text = getString(R.string.account_number, profile.username)
+                binding.profileText.text = getString(R.string.number_value, profile.profileId)
+                binding.roleText.text = if (profile.role == "USER") getString(R.string.member) else profile.role
+                binding.expiryText.text = runCatching {
+                    val format = java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm 'UTC'", java.util.Locale.ENGLISH)
+                    java.time.Instant.parse(profile.expiresAt).atZone(java.time.ZoneOffset.UTC).format(format)
+                }.getOrDefault(profile.expiresAt)
                 binding.profilePanel.visibility = View.VISIBLE
                 binding.statusText.setText(R.string.jwt_verified)
                 binding.statusText.setTextColor(getColor(R.color.success))
@@ -68,18 +78,9 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
         }
     }
 
-    private fun logout() {
-        request(R.string.jwt_logging_out, api::logout, signingOut = true) { response ->
-            if (response.isSuccessful) {
-                endSession(R.string.jwt_logged_out)
-            } else offerLocalLogout()
-        }
-    }
-
     private fun <T> request(
         status: Int,
         call: suspend (String) -> Response<T>,
-        signingOut: Boolean = false,
         showResult: (Response<T>) -> Unit
     ) {
         if (!binding.reloadButton.isEnabled) return
@@ -95,10 +96,8 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
                 throw e
             } catch (_: IOException) {
                 binding.statusText.setText(R.string.jwt_connection_error)
-                if (signingOut) offerLocalLogout()
             } catch (_: Exception) {
                 binding.statusText.setText(R.string.jwt_request_error)
-                if (signingOut) offerLocalLogout()
             } finally {
                 setButtonsEnabled(true)
             }
@@ -112,24 +111,39 @@ class AccountActivity : AppCompatActivity() {  // Author: Ryan
         }
     }
 
-    private fun offerLocalLogout() {
-        binding.statusText.setText(R.string.jwt_logout_failed)
-        AlertDialog.Builder(this)
-            .setMessage(R.string.jwt_local_warning)
-            .setNegativeButton(R.string.jwt_cancel, null)
-            .setPositiveButton(R.string.jwt_local_logout) { _, _ -> endSession(R.string.jwt_local_done) }
-            .show()
-    }
-
     private fun setButtonsEnabled(enabled: Boolean) {
         binding.reloadButton.isEnabled = enabled
         binding.adminButton.isEnabled = enabled
         binding.logoutButton.isEnabled = enabled
     }
 
-    private fun endSession(message: Int) {
-        tokenStorage.clearSession()
+}
+
+// Authors: Ryan and Imran
+internal fun AppCompatActivity.confirmLogout(button: View) {
+    val storage = TokenStorage(this)
+    fun endSession(message: Int) {
+        storage.clearSession()
         returnToLogin(message)
+    }
+    confirmAction(R.string.logout_title, getString(R.string.logout_body), R.string.jwt_logout) {
+        button.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                val response = authorizedCall(storage, createApiService()::logout)
+                if (response == null || response.isSuccessful) {
+                    endSession(R.string.jwt_logged_out)
+                    return@launch
+                }
+            } catch (e: IOException) {
+                // The server may still have an active session.
+            } finally {
+                button.isEnabled = true
+            }
+            confirmAction(R.string.device_logout, getString(R.string.jwt_local_warning), R.string.jwt_local_logout) {
+                endSession(R.string.jwt_local_done)
+            }
+        }
     }
 }
 

@@ -1,21 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <!-- Dashboard colors -->
-    <color name="primary">#1565C0</color>
-    <color name="on_primary">#FFFFFF</color>
-    <color name="page">#F5F9FF</color>
+    <color name="lime">#C0F96A</color>
+    <color name="ink">#151819</color>
+    <color name="soft">#EBFDD0</color>
+    <color name="field">#F1F4F3</color>
+    <color name="outline">#E4E9E7</color>
+    <color name="secondary_text">#606867</color>
+    <color name="body">#344248</color>
     <color name="surface">#FFFFFF</color>
-    <color name="ink">#172B4D</color>
-    <color name="secondary_text">#52657A</color>
-    <color name="outline">#D7E3F4</color>
-    <color name="selected_tab">#E3F2FD</color>
-    <color name="sleep">#4959B3</color>
-    <color name="exercise">#087365</color>
-    <color name="nutrition">#AC580E</color>
-    <color name="profile_label">#E3F2FD</color>
-    <color name="dark_blue">#0D47A1</color>
-    <color name="secondary_blue">#1976D2</color>
-    <color name="success">#2E7D32</color>
-    <color name="error">#C62828</color>
+    <color name="page">@color/surface</color>
+    <color name="primary">@color/ink</color>
+    <color name="on_primary">@color/surface</color>
+    <color name="sleep">@color/ink</color>
+    <color name="exercise">@color/ink</color>
+    <color name="nutrition">@color/ink</color>
+    <color name="success">#246021</color>
+    <color name="error">#B33124</color>
+    <color name="danger_surface">#FFEAE6</color>
 </resources>

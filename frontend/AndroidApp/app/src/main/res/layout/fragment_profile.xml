@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <include android:id="@+id/profileCard" layout="@layout/card_profile" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/page_margin"
+            android:paddingBottom="16dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:minHeight="74dp">
+                <TextView
+                    style="@style/Section"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/daily_goals"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/editGoals"
+                    style="@style/QuietButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/edit_goals" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/sleepRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:focusable="true"
+                android:clickable="true"
+                android:minHeight="66dp">
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_sleep"
+                    android:importantForAccessibility="no"
+                    android:background="@drawable/round_icon"
+                    android:padding="9dp" />
+
+                <TextView
+                    style="@style/Strong"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sleep"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp" />
+
+                <TextView
+                    android:id="@+id/sleepGoal"
+                    style="@style/Strong"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <ImageView
+                    android:layout_width="19dp"
+                    android:layout_height="19dp"
+                    android:src="@drawable/ic_chevron"
+                    android:importantForAccessibility="no"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/outline" />
+
+            <LinearLayout
+                android:id="@+id/exerciseRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:focusable="true"
+                android:clickable="true"
+                android:minHeight="66dp">
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_exercise"
+                    android:importantForAccessibility="no"
+                    android:background="@drawable/round_icon"
+                    android:padding="9dp" />
+
+                <TextView
+                    style="@style/Strong"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/exercise"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp" />
+
+                <TextView
+                    android:id="@+id/exerciseGoal"
+                    style="@style/Strong"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <ImageView
+                    android:layout_width="19dp"
+                    android:layout_height="19dp"
+                    android:src="@drawable/ic_chevron"
+                    android:importantForAccessibility="no"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/outline" />
+
+            <LinearLayout
+                android:id="@+id/foodRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:focusable="true"
+                android:clickable="true"
+                android:minHeight="66dp">
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_nutrition"
+                    android:importantForAccessibility="no"
+                    android:background="@drawable/round_icon"
+                    android:padding="9dp" />
+
+                <TextView
+                    style="@style/Strong"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nutrition"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp" />
+
+                <TextView
+                    android:id="@+id/foodGoal"
+                    style="@style/Strong"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <ImageView
+                    android:layout_width="19dp"
+                    android:layout_height="19dp"
+                    android:src="@drawable/ic_chevron"
+                    android:importantForAccessibility="no"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/outline" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="25dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/outline" />
+
+            <TextView
+                android:id="@+id/accountButton"
+                style="@style/PanelRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/jwt_profile"
+                app:drawableStartCompat="@drawable/ic_profile"
+                app:drawableEndCompat="@drawable/ic_chevron" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/outline" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/editProfile"
+                style="@style/ActionButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/edit_profile"
+                android:layout_marginTop="24dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/logout"
+                style="@style/QuietButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/jwt_logout"
+                android:layout_marginTop="5dp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

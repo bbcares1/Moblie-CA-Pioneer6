@@ -37,10 +37,22 @@
         android:label="@string/agent_saved"
         tools:layout="@layout/fragment_agent" />
 
-    <dialog
+    <fragment
         android:id="@+id/profile"
         android:name="com.example.androidapp.dashboard.ProfileFragment"
         android:label="@string/information"
+        tools:layout="@layout/fragment_profile" />
+
+    <fragment
+        android:id="@+id/dayEntries"
+        android:name="com.example.androidapp.records.DayEntriesFragment"
+        android:label="@string/entries"
+        tools:layout="@layout/fragment_day" />
+
+    <dialog
+        android:id="@+id/editProfile"
+        android:name="com.example.androidapp.dashboard.ProfileEditor"
+        android:label="@string/edit_profile"
         tools:layout="@layout/sheet_editor" />
 
     <dialog

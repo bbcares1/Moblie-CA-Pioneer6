@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
+class LoginActivity : AppCompatActivity() {  // Authors: Owen, Ryan and Imran
 
     private lateinit var binding: ActivityLoginBinding
     private lateinit var storage: TokenStorage
@@ -32,6 +32,10 @@ class LoginActivity : AppCompatActivity() {  // Authors: Owen and Ryan
 
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        fitAppWindow(binding.root)
+        binding.root.setBackgroundResource(R.color.lime)
+        binding.root.clipToPadding = false
+
 
         storage = TokenStorage(this)
 

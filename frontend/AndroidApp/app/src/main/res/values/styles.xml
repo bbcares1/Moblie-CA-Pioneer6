@@ -1,76 +1,144 @@
 <resources>
-    <style name="ProfileLabel">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:gravity">center</item>
-        <item name="android:textColor">@color/profile_label</item>
-        <item name="android:textSize">13sp</item>
+    <style name="Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
-    <style name="ProfileValue" parent="ProfileLabel">
-        <item name="android:textColor">@android:color/white</item>
+    <style name="Note" parent="Body">
+        <item name="android:textColor">@color/secondary_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Strong" parent="Body">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.025</item>
+    </style>
+
+    <style name="Section" parent="Strong">
+        <item name="android:textSize">21sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">-0.035</item>
     </style>
 
-    <style name="ProfileColumn">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:orientation">vertical</item>
+    <style name="SheetTitle" parent="Section">
+        <item name="android:textSize">26sp</item>
+    </style>
+
+    <style name="PageTitle" parent="Section">
+        <item name="android:textSize">@dimen/heading_size</item>
+        <item name="android:letterSpacing">-0.045</item>
     </style>
 
     <style name="ActionButton" parent="Widget.Material3.Button">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">@dimen/gap</item>
         <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:minWidth">0dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingVertical">8dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">0dp</item>
+        <item name="cornerRadius">32dp</item>
+    </style>
+
+    <style name="QuietButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingHorizontal">6dp</item>
         <item name="android:textSize">16sp</item>
-        <item name="cornerRadius">17dp</item>
-    </style>
-
-    <style name="SheetContent">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:padding">22dp</item>
-    </style>
-
-    <style name="SheetTitle" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:textColor">@color/ink</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
     </style>
 
-    <style name="SheetSubtitle" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">12dp</item>
-        <item name="android:textColor">@color/secondary_text</item>
+    <style name="WarningButton" parent="QuietButton">
+        <item name="android:textColor">@color/error</item>
     </style>
 
-    <style name="InputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
+    <style name="FormStatus" parent="Note">
+        <item name="android:textColor">@color/error</item>
+        <item name="android:visibility">gone</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:layout_marginTop">8dp</item>
+    </style>
+
+    <style name="FieldLabel" parent="Note">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="FieldText" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@null</item>
+        <item name="android:minHeight">62dp</item>
+        <item name="android:paddingTop">19dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:paddingHorizontal">0dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColorHint">@color/secondary_text</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:letterSpacing">-0.015</item>
+    </style>
+
+    <style name="FormField" parent="">
+        <item name="android:background">@drawable/field</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingVertical">1dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">64dp</item>
         <item name="android:layout_marginTop">10dp</item>
     </style>
 
-    <style name="FormStatus">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">8dp</item>
-        <item name="android:accessibilityLiveRegion">polite</item>
-        <item name="android:textColor">@color/error</item>
-        <item name="android:visibility">gone</item>
+    <style name="PanelRow" parent="Strong">
+        <item name="android:minHeight">60dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
     </style>
 
-    <style name="MealPhoto">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:scaleType">centerCrop</item>
-        <item name="android:background">@color/selected_tab</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Medium</item>
+    <style name="NavText" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.015</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">56dp</item>
+        <item name="android:height">32dp</item>
+        <item name="android:color">@color/lime</item>
+    </style>
+
+    <style name="WelloSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface</item>
+        <item name="shapeAppearanceOverlay">@style/SheetCorners</item>
+    </style>
+
+    <style name="SheetCorners" parent="">
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+    <style name="PhotoCorners" parent="">
+        <item name="cornerSize">14dp</item>
+    </style>
+    <style name="TabText" parent="Strong">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
     </style>
 </resources>

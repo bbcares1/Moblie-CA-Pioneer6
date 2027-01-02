@@ -3,7 +3,6 @@ package com.example.androidapp.records
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -13,9 +12,11 @@ import com.example.androidapp.R
 import com.example.androidapp.databinding.RowDayBinding
 import com.example.androidapp.databinding.RowRecordBinding
 import com.example.androidapp.databinding.RowTotalBinding
-import com.example.androidapp.meals.toReadableDate
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
-// Author: Junie
+// Authors: Junie and Imran
 internal class RecordsAdapter(
     private val onOpen: (RecordItem.Entry) -> Unit
 ) : ListAdapter<RecordItem, RecordsAdapter.Row>(Differences) {
@@ -41,11 +42,17 @@ internal class RecordsAdapter(
 
     override fun onBindViewHolder(holder: Row, position: Int) {
         when (val item = getItem(position)) {
-            is RecordItem.Day -> (holder.binding as RowDayBinding).day.text = item.date.toReadableDate()
+            is RecordItem.Day -> with(holder.binding as RowDayBinding) {
+                val date = LocalDate.parse(item.date)
+                val pattern = if (date.year == LocalDate.now().year) "EEE, d MMM" else "EEE, d MMM yyyy"
+                day.text = date.format(DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH))
+                today.isVisible = date == LocalDate.now()
+            }
             is RecordItem.Entry -> (holder.binding as RowRecordBinding).bind(item)
-            is RecordItem.Total -> (holder.binding as RowTotalBinding).total.apply {
-                text = item.text
-                setTextColor(context.getColor(item.metric.color))
+            is RecordItem.Total -> with(holder.binding as RowTotalBinding) {
+                total.text = item.text
+                target.text = item.goal
+                bar.progress = item.progress
             }
         }
     }
@@ -55,8 +62,6 @@ internal class RecordsAdapter(
         val color = context.getColor(entry.metric.color)
         icon.setImageResource(entry.metric.icon)
         icon.imageTintList = ColorStateList.valueOf(color)
-        icon.backgroundTintList =
-            ColorStateList.valueOf(ColorUtils.blendARGB(context.getColor(R.color.surface), color, 0.14f))
         title.text = entry.title
         details.text = entry.details
         details.isVisible = entry.details.isNotBlank()

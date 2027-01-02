@@ -1,113 +1,143 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:background="@color/lime"
+        android:paddingHorizontal="@dimen/page_margin"
+        android:paddingTop="@dimen/title_space"
+        android:minHeight="@dimen/records_header">
+        <TextView
+            android:id="@+id/title"
+            style="@style/PageTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/records"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/calendar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_calendar"
+            android:contentDescription="@string/choose_date"
+            android:layout_marginEnd="0dp" />
+    </LinearLayout>
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabs"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="8dp"
+        android:background="@color/surface"
+        app:tabMode="fixed"
+        app:tabMinWidth="@dimen/tab_min"
+        app:tabGravity="fill"
+        app:tabIndicatorHeight="0dp"
+        app:tabBackground="@drawable/tab_background"
+        app:tabTextColor="@color/body"
+        app:tabSelectedTextColor="@color/surface"
+        app:tabTextAppearance="@style/TabText"
+        app:tabPaddingStart="4dp"
+        app:tabPaddingEnd="4dp"
+        app:tabRippleColor="@android:color/transparent" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
-
-        <TextView
-            style="@style/SheetTitle"
-            android:paddingHorizontal="@dimen/page_margin"
-            android:paddingTop="@dimen/page_margin"
-            android:text="@string/records" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/page_margin"
-            android:text="@string/record_tap_to_edit"
-            android:textColor="@color/secondary_text"
-            android:textSize="14sp" />
-
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/tabs"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@android:color/transparent"
-            app:tabMode="fixed"
-            app:tabMaxWidth="0dp"
-            app:tabPaddingEnd="4dp"
-            app:tabPaddingStart="4dp" />
-
-        <TextView
-            android:id="@+id/message"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:gravity="center"
-            android:padding="24dp"
-            android:textColor="@color/secondary_text"
-            android:textSize="16sp"
-            tools:text="@string/no_records_found" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/retry"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:text="@string/record_retry"
-            android:visibility="gone" />
-
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/page_margin"
+        android:paddingBottom="@dimen/records_bottom"
+        android:gravity="center_vertical"
+        android:layout_weight="1">
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingHorizontal="@dimen/page_margin"
-            android:paddingBottom="88dp"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            tools:listitem="@layout/row_record" />
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
+        <ImageView
+            android:id="@+id/emptyIcon"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:src="@drawable/ic_sleep"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:id="@+id/message"
+            style="@style/SheetTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:accessibilityLiveRegion="polite" />
+
+        <TextView
+            android:id="@+id/emptyHint"
+            style="@style/Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/body"
+            android:layout_marginTop="8dp"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/retry"
+            style="@style/QuietButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/record_retry"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addSleep"
+            style="@style/ActionButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/add_sleep"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            app:icon="@drawable/ic_plus"
+            app:iconGravity="textStart"
+            app:iconSize="20dp"
+            app:iconPadding="4dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addExercise"
+            style="@style/ActionButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/add_activity"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            app:icon="@drawable/ic_plus"
+            app:iconGravity="textStart"
+            app:iconSize="20dp"
+            app:iconPadding="4dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addMeal"
+            style="@style/ActionButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/add_meal"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            app:icon="@drawable/ic_plus"
+            app:iconGravity="textStart"
+            app:iconSize="20dp"
+            app:iconPadding="4dp" />
     </LinearLayout>
-
-    <!-- Sleep Create -->
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/addSleep"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/page_margin"
-        android:backgroundTint="@color/primary"
-        android:text="@string/add_sleep"
-        android:textColor="@color/on_primary"
-        android:visibility="gone"
-        app:icon="@drawable/ic_plus"
-        app:iconTint="@color/on_primary" />
-
-    <!-- Nutrition Create -->
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/addMeal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/page_margin"
-        android:backgroundTint="@color/primary"
-        android:text="@string/add_meal"
-        android:textColor="@color/on_primary"
-        android:visibility="gone"
-        app:icon="@drawable/ic_plus"
-        app:iconTint="@color/on_primary" />
-
-    <!-- Exercise Create -->
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/addExercise"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/page_margin"
-        android:backgroundTint="@color/primary"
-        android:text="Add Exercise"
-        android:textColor="@color/on_primary"
-        android:visibility="gone"
-        app:icon="@drawable/ic_plus"
-        app:iconTint="@color/on_primary" />
-
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

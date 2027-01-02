@@ -1,11 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Author: Imran -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp" android:padding="16dp"
-    android:background="@drawable/chat_reply" android:orientation="vertical">
-    <TextView android:id="@+id/heading" style="@style/SheetTitle"
-        android:textSize="16sp" android:textColor="@color/primary" />
-    <TextView android:id="@+id/advice" style="@style/SheetSubtitle"
-        android:textSize="16sp" android:textColor="@color/ink" android:lineSpacingExtra="3dp" />
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginBottom="18dp">
+    <TextView
+        android:id="@+id/day"
+        style="@style/Section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/panel"
+        android:padding="20dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/heading"
+                style="@style/Strong"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawablePadding="9dp"
+                android:gravity="center_vertical" />
+
+            <TextView
+                android:id="@+id/time"
+                style="@style/Note"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/advice"
+            style="@style/Strong"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:lineSpacingExtra="4dp"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/summary"
+            style="@style/Note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/body" />
+    </LinearLayout>
 </LinearLayout>

@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.text.method.PasswordTransformationMethod
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import androidx.fragment.app.DialogFragment
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.example.androidapp.Login.LoginRepository
 import com.example.androidapp.databinding.FragmentAuthBinding
@@ -12,25 +12,19 @@ import com.example.androidapp.model.RegisterRequest
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-// Author: Owen
-class SignupFragment : DialogFragment(R.layout.fragment_auth) {
+// Authors: Owen and Imran
+class SignupFragment : BottomSheetDialogFragment(R.layout.fragment_auth) {
     private val repository = LoginRepository()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.Theme_AndroidApp)
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = FragmentAuthBinding.bind(view)
         with(ui) {
-            textWelcome.setText(R.string.signup_title)
+            close.setOnClickListener { dismiss() }
             textSubtitle.setText(R.string.signup_hint)
             btnLogin.setText(R.string.signup_title)
             switchAuth.setText(R.string.signin_link)
             switchAuth.setOnClickListener { dismiss() }
             confirmPassword.visibility = View.VISIBLE
-            nameFields.visibility = View.VISIBLE
             editTextPassword.imeOptions = EditorInfo.IME_ACTION_NEXT
             editTextAccount.setAutofillHints("newUsername")
             editTextPassword.setAutofillHints("newPassword")
@@ -47,6 +41,11 @@ class SignupFragment : DialogFragment(R.layout.fragment_auth) {
             }
             btnLogin.setOnClickListener { register(ui) }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        expandSheet()
     }
 
     private fun register(ui: FragmentAuthBinding) = with(ui) {
@@ -66,7 +65,8 @@ class SignupFragment : DialogFragment(R.layout.fragment_auth) {
             return@with error(R.string.signup_mismatch)
 
         fun loading(active: Boolean) {
-            listOf(btnLogin, switchAuth, givenName, familyName, editTextAccount, editTextPassword, confirmPassword, btnshow)
+            isCancelable = !active
+            listOf(close, btnLogin, switchAuth, givenName, familyName, editTextAccount, editTextPassword, confirmPassword, btnshow)
                 .forEach { it.isEnabled = !active }
             progressBarLogin.visibility = if (active) View.VISIBLE else View.GONE
         }

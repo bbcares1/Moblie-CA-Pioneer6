@@ -1,57 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Author: Imran -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/page" android:orientation="vertical">
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingHorizontal="8dp" android:paddingVertical="6dp"
-        android:background="@color/surface" android:gravity="center_vertical">
-        <ImageButton android:id="@+id/back"
-            android:layout_width="48dp" android:layout_height="48dp"
-            android:contentDescription="@string/agent_back"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="@dimen/page_margin"
+        android:minHeight="72dp"
+        android:paddingTop="@dimen/title_space"
+        android:background="@color/lime">
+        <ImageButton
+            android:id="@+id/back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_chat_send" android:rotation="-90"
-            app:tint="@color/primary" />
-        <TextView android:id="@+id/title" style="@style/SheetTitle"
-            android:textSize="21sp" android:layout_marginStart="6dp" />
+            android:src="@drawable/ic_back"
+            android:contentDescription="@string/agent_back"
+            android:layout_marginStart="0dp" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/SheetTitle"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:gravity="center_vertical"
+            android:text="@string/agent_review"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="16sp"
+            android:autoSizeMaxTextSize="25sp" />
+
+        <ImageButton
+            android:id="@+id/saved"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_bookmark"
+            android:contentDescription="@string/agent_saved"
+            android:layout_marginEnd="0dp" />
     </LinearLayout>
 
-    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:padding="18dp">
-            <ProgressBar android:id="@+id/loading"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:indeterminate="true" android:visibility="gone" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/page_margin">
+            <LinearLayout
+                android:id="@+id/result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/panel"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="28dp">
+                <TextView
+                    android:id="@+id/suggestion"
+                    style="@style/Strong"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/agent_next"
+                    android:visibility="gone"
+                    android:drawablePadding="10dp"
+                    android:textSize="15sp"
+                    android:textColor="@color/body"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="11dp" />
 
-            <TextView android:id="@+id/headline" style="@style/SheetTitle"
-                android:textSize="22sp" android:accessibilityLiveRegion="polite" />
-            <TextView android:id="@+id/detail" style="@style/SheetSubtitle"
-                android:textSize="16sp" android:lineSpacingExtra="3dp" />
+                <TextView
+                    android:id="@+id/headline"
+                    style="@style/SheetTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="25sp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/save" style="@style/ActionButton"
-                android:layout_marginTop="16dp" android:text="@string/agent_save" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/secondary" style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:minHeight="48dp" />
+                <TextView
+                    android:id="@+id/detail"
+                    style="@style/Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="3dp"
+                    android:layout_marginTop="9dp" />
 
-            <LinearLayout android:id="@+id/metrics"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical">
-                <include android:id="@+id/sleep" layout="@layout/agent_metric" />
-                <include android:id="@+id/exercise" layout="@layout/agent_metric" />
-                <TextView style="@style/SheetSubtitle" android:textStyle="bold"
-                    android:textColor="@color/ink" android:text="@string/agent_checked" />
-                <TextView android:id="@+id/checks" style="@style/SheetSubtitle"
-                    android:layout_marginTop="4dp" android:lineSpacingExtra="3dp" />
+                <TextView
+                    android:id="@+id/summary"
+                    style="@style/Note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:layout_marginTop="12dp"
+                    android:textColor="@color/body" />
+
+                <ProgressBar
+                    android:id="@+id/loading"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginTop="12dp" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/history"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
+
+            <LinearLayout
+                android:id="@+id/metrics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginTop="24dp">
+                <TextView
+                    style="@style/Section"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/agent_checked"
+                    android:layout_marginBottom="14dp" />
+
+                <include android:id="@+id/sleep" layout="@layout/agent_metric" />
+
+                <include android:id="@+id/exercise" layout="@layout/agent_metric" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/logged_average"
+                    android:layout_marginTop="12dp" />
+
+                <TextView
+                    android:id="@+id/checks"
+                    style="@style/Note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/history"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/save"
+                style="@style/ActionButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/agent_save"
+                android:layout_marginTop="24dp"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/secondary"
+                style="@style/QuietButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/agent_dismiss"
+                android:layout_marginTop="6dp"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

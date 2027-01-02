@@ -1,6 +1,8 @@
 package com.example.androidapp.records
 
 import android.content.Context
+import kotlin.math.roundToInt
+import java.time.LocalDate
 import com.example.androidapp.R
 import com.example.androidapp.dashboard.DailyTotals
 import com.example.androidapp.dashboard.Metric
@@ -28,11 +30,13 @@ internal sealed interface RecordItem {
     data class Total(
         val metric: Metric,
         val date: String,
-        val text: String
+        val text: String,
+        val goal: String,
+        val progress: Int
     ) : RecordItem
 }
 
-// Authors: Junie and f11620196-cell
+// Authors: Junie, f11620196-cell and Imran
 // Groups the chosen list by day.
 internal fun buildRecordItems(
     context: Context,
@@ -90,6 +94,23 @@ internal fun buildRecordItems(
         for (day in if (filters.newestFirst) days.reversed() else days) {
 
             add(RecordItem.Day(day))
+            if (day == LocalDate.now().toString()) {
+                val metric = when (filters.category) {
+                    Category.Sleep -> Metric.Sleep
+                    Category.Exercise -> Metric.Exercise
+                    Category.Nutrition -> Metric.Nutrition
+                }
+                val total = when (metric) {
+                    Metric.Sleep -> sleep[day].orEmpty().sumOf { it.sleepHours ?: 0.0 }
+                    Metric.Exercise -> exercise[day].orEmpty().sumOf { it.exerciseMinutes.toDouble() }
+                    Metric.Nutrition -> meals[day].orEmpty().sumOf { it.calories.toDouble() }
+                }
+                val target = metric.value(goals)
+                val label = if (metric == Metric.Nutrition) R.string.metric_target else R.string.metric_goal
+                add(RecordItem.Total(metric, day, metric.formatAmount(context, total),
+                    context.getString(label, target.display(), metric.unit),
+                    (100 * total / target).roundToInt().coerceIn(0, 100)))
+            }
 
             sleep[day]?.let { rows ->
                 rows.mapTo(this) {
@@ -120,15 +141,12 @@ private fun WellnessRecord.sleepEntry(
     id,
     context.getString(R.string.sleep_label),
     notes.orEmpty(),
-    context.getString(
-        R.string.hours_unit,
-        (sleepHours ?: 0.0).display()
-    ),
+    Metric.Sleep.formatAmount(context, sleepHours ?: 0.0),
     false,
     this
 )
 
-/// Exercise uses the independent ExerciseRecord
+// Exercise uses the independent ExerciseRecord
 // Author: f11620196-cell
 private fun ExerciseRecord.exerciseEntry(
     context: Context
@@ -156,10 +174,26 @@ private fun Meal.entry(
         typeLabel?.takeIf { !name.isNullOrBlank() }?.let(context::getString),
         notes?.takeIf { it.isNotBlank() }
     ).joinToString(" · "),
-    context.getString(
-        R.string.kcal_unit,
-        calories
-    ),
+    Metric.Nutrition.formatAmount(context, calories.toDouble()),
     hasPhoto,
     this
 )
+
+// Author: Imran
+internal fun Metric.formatAmount(context: Context, value: Double): String {
+    if (this != Metric.Sleep) return context.getString(R.string.metric_value, value.display(), unit)
+    val minutes = (value * 60).roundToInt()
+    return when {
+        minutes % 60 == 0 -> context.getString(R.string.hours_unit, (minutes / 60).toString())
+        minutes < 60 -> context.getString(R.string.elapsed_minutes, minutes)
+        else -> context.getString(R.string.elapsed, minutes / 60, minutes % 60)
+    }
+}
+
+// Authors: Junie, Jia, f11620196-cell and Imran
+internal fun RecordsState.Loaded.entriesOn(context: Context, date: LocalDate): List<RecordItem.Entry> {
+    val day = date.toString()
+    return meals.filter { it.date.take(10) == day }.map { it.entry(context) } +
+        exercise.filter { it.date.take(10) == day }.map { it.exerciseEntry(context) } +
+        sleep.filter { it.date.take(10) == day }.map { it.sleepEntry(context) }
+}

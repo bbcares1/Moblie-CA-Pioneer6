@@ -1,0 +1,6 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background" android:drawable="@drawable/metric_ticks" />
+    <item android:id="@android:id/progress">
+        <clip android:drawable="@drawable/metric_ticks" android:gravity="start" />
+    </item>
+</layer-list>

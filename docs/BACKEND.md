@@ -1,22 +1,22 @@
 # Backend and database
 
-The Android app calls [ASP.NET Core](../backend/AndroidBackend/AndroidBackend/Program.cs) on port 5288. This API authenticates requests, reads and writes MySQL, and calls [FastAPI](../backend/AIService/main.py) on port 8000 for chat and goal reviews. Both services listen on the development computer.
+The Android app sends all requests to the [ASP.NET Core API](../backend/AndroidBackend/AndroidBackend/Program.cs) on port 5288. The API handles login and reads and writes records in MySQL. For chat and goal reviews, it also calls [FastAPI](../backend/AIService/main.py) on port 8000.
 
 ## Local setup
 
-Use the .NET 10 SDK, MySQL 8 and PowerShell. Start at the repository root. Keep this terminal open so the API uses the same database settings as the migration.
+You’ll need the .NET 10 SDK and MySQL 8. Open PowerShell in the project folder. Use the same window for the database setup and the API so both pick up the same connection settings.
 
 ### Prepare MySQL
 
-**Upgrading an existing database?** The [RemoveLegacyRecords migration](../backend/AndroidBackend/AndroidBackend/Migrations/20270102064312_RemoveLegacyRecords.cs) drops `Records` without copying its rows. Back up the old table and transfer any records you need before upgrading. Rolling back only recreates an empty table.
+**If your database has a `Records` table, back it up first.** The [migration](../backend/AndroidBackend/AndroidBackend/Migrations/20270102064312_RemoveLegacyRecords.cs) drops that table without copying its rows. Transfer any records you need before upgrading. Rolling back recreates an empty table.
 
-For a fresh install, create an empty schema in MySQL Workbench. The example uses `wellness_db` and a local MySQL account with permission to create tables in it.
+For a new database, run this in MySQL Workbench. Your MySQL account needs permission to create tables in the database.
 
 ```sql
 CREATE DATABASE wellness_db;
 ```
 
-In PowerShell, enter your MySQL username and password when prompted. Adjust the port if your server uses a different one.
+In PowerShell, enter your MySQL credentials when prompted. Change port 3306 if needed.
 
 ```powershell
 Set-Location backend/AndroidBackend
@@ -33,13 +33,18 @@ $db["Password"] = $login.GetNetworkCredential().Password
 $env:JWT_DEMO_MYSQL = $db.ConnectionString
 ```
 
-Run the migrations once and again when the schema changes. [jwt.sql](../backend/AndroidBackend/database/jwt.sql) creates the session table separately. Run it against the same schema in Workbench or use the MySQL command below.
+Run the EF Core migrations on first setup and whenever the schema changes.
 
 ```powershell
 dotnet tool restore
 dotnet build AndroidBackend.slnx
 dotnet ef database update --project AndroidBackend
-mysql -h 127.0.0.1 -P 3306 -u $login.UserName -p wellness_db -e "source database/jwt.sql"
+```
+
+The session table has its own [SQL script](../backend/AndroidBackend/database/jwt.sql). Run it on `wellness_db` in Workbench or use the MySQL command line from the same PowerShell window.
+
+```powershell
+mysql -h 127.0.0.1 -P $db["Port"] -u $login.UserName -p $db["Database"] -e "source database/jwt.sql"
 ```
 
 ### Start the API
@@ -50,11 +55,13 @@ From `backend/AndroidBackend`, run the following command and leave it running.
 dotnet run --project AndroidBackend --launch-profile Android
 ```
 
-[Connect Android](FRONTEND.md#run-on-an-emulator-or-phone) and create an account in the app. When starting from a new terminal, repeat the PowerShell connection settings above. Without `JWT_DEMO_MYSQL` the Android launch profile uses temporary accounts for login tests. Record storage will return HTTP 503.
+[Connect the emulator or phone](FRONTEND.md#run-on-an-emulator-or-phone) and create an account in Wello.
+
+If the API prints temporary accounts at startup, it didn’t pick up `JWT_DEMO_MYSQL`. Login tests will work, but record requests will return HTTP 503. Stop the API, set the connection again and restart it in the same window.
 
 ### Chat and goal review
 
-Use Python 3.12. In a second terminal at the repository root, install the dependencies and create the local settings file.
+Open a second PowerShell window in the project folder. Use Python 3.12 for the initial setup.
 
 ```powershell
 Set-Location backend/AIService
@@ -64,16 +71,19 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-Set `OPENROUTER_API_KEY` in `backend/AIService/.env`. Keep the key on the server and leave [the example file](../backend/AIService/.env.example) blank. Use a development key with a spending limit. Restart FastAPI after changing the key.
+Put your key after `OPENROUTER_API_KEY=` in `.env` and save it. Keep [`.env.example`](../backend/AIService/.env.example) blank. The key stays on the computer running FastAPI.
+
+Run this from `backend/AIService` each time you start FastAPI. Restart it if you change the key.
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Both features use the same [OpenRouter client](../backend/AIService/services/openrouter.py). Each model call tries `nvidia/nemotron-3.5-lightning:free` first. A timeout, rate limit, service error or unusable response can trigger one paid attempt with `nvidia/nemotron-3.5-lightning`. A review can take several calls. Access or credit errors stop the request.
+Our [OpenRouter client](../backend/AIService/services/openrouter.py) tries `nvidia/nemotron-3.5-lightning:free` first. If the model times out, hits a rate limit or returns an unusable response, the client can retry once with the paid model, `nvidia/nemotron-3.5-lightning`. A goal review may need several calls, so set a spending limit on your key.
 
-- **Chat.** [ChatService](../backend/AndroidBackend/AndroidBackend/Services/ChatService.cs) builds the prompt from the current goals, daily totals for the last seven days and up to five previous exchanges. The phone keeps the chat in memory.
-- **Goal review.** [AgentService](../backend/AndroidBackend/AndroidBackend/Services/AgentService.cs) executes the selected tools for the signed-in user. FastAPI receives goals and summary statistics. A proposed habit stays in memory for up to ten minutes. Approving it saves the recommendation in MySQL. Dismissing it discards the proposal.
+[ChatService](../backend/AndroidBackend/AndroidBackend/Services/ChatService.cs) sends the question with the user’s goals, seven days of daily totals and up to five previous exchanges. The phone keeps the conversation in memory.
+
+[AgentService](../backend/AndroidBackend/AndroidBackend/Services/AgentService.cs) runs the tools that the model requests. FastAPI receives the goals and summary figures. The API holds a suggestion for up to ten minutes while the user decides whether to save it.
 
 ## Routes
 
@@ -81,8 +91,11 @@ All paths start with `/api`. Registration and login are public. Send `Authorizat
 
 | Path | Method | Purpose |
 | --- | --- | --- |
-| `/account/register`, `/account/login` | POST | Register or sign in with an account number and password |
-| `/auth/me`, `/auth/logout` | GET, POST respectively | Check the session or revoke it |
+| `/account/register` | POST | Create an account with a name, account number and password |
+| `/account/login` | POST | Sign in and get a token |
+| `/auth/me` | GET | Check the session and expiry time |
+| `/auth/admin` | GET | Check admin access. A regular account gets HTTP 403 and stays signed in. |
+| `/auth/logout` | POST | Revoke the current session |
 | `/profile/me` | GET, PUT | Read or save the display name, height, weight and daily goals |
 | `/dashboard/today?offsetMinutes=480` | GET | Today's totals using the device time offset, here UTC+8 |
 | `/log-record` | POST | Save one or more of `sleepHours`, `exerciseMinutes` and `calories` for a date |
@@ -104,10 +117,16 @@ The [session store](../backend/AndroidBackend/AndroidBackend/Security/MySqlJwtSe
 
 ## Tests
 
-From the repository root, `python tests/check_jwt.py` starts a separate API for login, expiry and logout checks. From `backend/AIService`, run `.\.venv\Scripts\python.exe -m unittest` for the chat and agent tests. These tests use no OpenRouter credit.
+| What to check | Run from | Command |
+| --- | --- | --- |
+| Login, token expiry and logout | Project root | `python tests/check_jwt.py` |
+| Chat and agent behaviour without live model calls | `backend/AIService` | `.\.venv\Scripts\python.exe -m unittest` |
 
-For the [sleep](../tests/check_sleep.py) and [daily summary](../tests/check_daily_summary.py) tests, use a separate empty test schema with the migrations and session table applied. Before starting the API, run `dotnet run --project AndroidBackend --no-launch-profile -- --seed-test-users` from `backend/AndroidBackend` with the development settings above. Keep the two generated passwords for this run.
+The [sleep](../tests/check_sleep.py) and [daily summary](../tests/check_daily_summary.py) tests write records. Use a separate test database.
 
-Start the API as above. In another terminal with the same test database settings, set `SLEEP_TEST_PASSWORD_1` and `SLEEP_TEST_PASSWORD_2` to the corresponding passwords. From the repository root, run `python tests/check_sleep.py` and `python tests/check_daily_summary.py`. The latter also checks concurrent exercise submissions and the data sent to chat.
+1. Repeat the [MySQL setup](#prepare-mysql) with an empty test database. Use its name in the connection settings and when running `jwt.sql`.
+2. From `backend/AndroidBackend`, run `dotnet run --project AndroidBackend --no-launch-profile -- --seed-test-users`. Keep the two passwords it prints, then [start the API](#start-the-api).
+3. In a second window, set the same database connection and port. Set `SLEEP_TEST_PASSWORD_1` and `SLEEP_TEST_PASSWORD_2` to the passwords for STUDENT1 and STUDENT2.
+4. From the project root, run `python tests/check_sleep.py` and `python tests/check_daily_summary.py`. The second test also checks simultaneous exercise submissions and the totals sent to chat.
 
 [Project overview](../README.md) · [Android app](FRONTEND.md)
