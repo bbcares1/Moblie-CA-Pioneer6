@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace AndroidBackend.Controllers;
 
+// Author: bbcares1
 [Authorize, ApiController, Route("api/dashboard")]
 [ResponseCache(NoStore = true)]
 public sealed class DashboardController(DailySummaryService summaries) : ControllerBase

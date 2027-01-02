@@ -41,8 +41,3 @@ public sealed class RegisterRequest
     [Required, StringLength(128, MinimumLength = 8)]
     public string Password { get; set; } = string.Empty;
 }
-
-// Reserved DTOs from the bbcares1 scaffold.
-public sealed class LogoutRequest { }
-public sealed class RefreshTokenRequest { }
-public sealed class RefreshTokenResponse { }

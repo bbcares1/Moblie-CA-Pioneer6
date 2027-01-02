@@ -2,6 +2,7 @@ using AndroidBackend.DTOs;
 
 namespace AndroidBackend.Services;
 
+// Author: bbcares1
 public sealed class ChatService(DailySummaryService summaries, PromptService prompts,
     IHttpClientFactory clients, ILogger<ChatService> log)
 {

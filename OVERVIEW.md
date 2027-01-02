@@ -1,6 +1,6 @@
 # Pioneer6 · Project overview
 
-**Start here** · [CA checklist by developer](CA_CHECKLIST.md) · [Run locally](README.md#run-locally) · [My branch](INTEGRATION_HANDOVER.md#find-your-branch) · [Android guide](FRONTEND.md) · [API and MySQL](BACKEND.md)
+**Start here** · [CA checklist by developer](CA_CHECKLIST.md) · [Run locally](README.md#run-locally) · [Android guide](FRONTEND.md) · [API and MySQL](BACKEND.md)
 
 ## At a glance
 
@@ -13,7 +13,8 @@ LoginActivity       →   LoginController → AuthService   →   users
 TokenStorage        ←   JwtService                      →   jwt_sessions
 DashboardFragment   →   DashboardController             →   daily totals
 MealFormFragment    →   MealsController                 →   meal_records
-UpdateActivity      →   UpdateController → UpdateService →  Records or Meals
+SleepEditor          →   SleepController → SleepService →   sleep_records
+ExerciseEditor       →   ExerciseController             →   exercise_records
 AccountActivity     →   LoginController.Logout          →   revoke session
 ```
 
@@ -31,27 +32,29 @@ AccountActivity     →   LoginController.Logout          →   revoke session
 
 [Goal review](backend/AndroidBackend/AndroidBackend/Services/AgentService.cs) reads sleep and exercise summaries for the signed-in user. The API saves an agent suggestion only after approval.
 
-[Main pseudocode](#main-pseudocode) · [Directory map](#directory-map) · [Android](#android) · [Backend](#backend) · [Database](#database) · [Tests](#tests) · [Scaffolds](#scaffolds) · [Supporting files](#supporting-files)
+[Main pseudocode](#main-pseudocode) · [Directory map](#directory-map) · [Android](#android) · [Backend](#backend) · [Database](#database) · [Tests](#tests) · [AI](#ai-features) · [Supporting files](#supporting-files)
 
 ## Main pseudocode
 
-**Example** · Editing sleep hours follows this path. Exercise and meals use the same editor with different request fields.
+**Example** · Editing sleep hours in Records. Exercise has its own editor. Both check the daily limit before saving.
 
 ```mermaid
 sequenceDiagram
     participant App as History and editor
-    participant API as UpdateController
-    participant S as UpdateService
+    participant API as SleepController
+    participant S as SleepService
     participant DB as MySQL
-    App->>API: PUT /api/records/sleep/{id} with JWT, date and hours
+    App->>API: PUT /api/sleep/{id} with JWT, date and hours
     Note over API,DB: Authentication checks token and active session before the action
-    API->>S: UpdateSleepAsync(id, owner, data)
-    S->>DB: Update matching active sleep row for owner
-    DB-->>S: Affected rows
-    S-->>API: Row count
+    API->>S: UpdateAsync(owner, id, request)
+    S->>DB: Lock owner and check the total excluding the old entry
+    DB-->>S: Existing records for the target date
+    S-->>API: Updated record or no match
     alt One row updated
-        API-->>App: 204
-        App->>App: RESULT_OK and reload saved history
+        API-->>App: 200 and updated entry
+        App->>App: Refresh history and Home
+    else Daily limit exceeded
+        API-->>App: 400 and remaining hours
     else No matching row
         API-->>App: 404
     end
@@ -74,17 +77,17 @@ OPEN APP
 
 LOAD HOME
     Verify identity and active session before displaying protected data
-    Fetch sleep, exercise and meal lists with the bearer token
+    Fetch the saved profile and daily summary using the device time offset
     IF database unavailable → display unavailable state
-    ELSE sum today's hours, minutes and calories → bind three cards
+    ELSE bind the saved totals and goals to the three cards
 
 OPEN HISTORY
-    Choose category → filter and sort → group rows by date
-    IF preview or profile → validate inputs → update local state only
-    IF existing row selected → pass category, ID and fields to UpdateActivity
+    Choose a category and group its records by date
+    IF Log record is selected on Home → submit supplied values together
+    IF an entry is selected → open its category editor
         Validate fields → PUT the selected ID and changed category values
         Check JWT, owner, category and row → update one matching row
-        IF 204 → return RESULT_OK → refresh history and reload Home
+        IF successful → refresh history and Home
         ELSE show error or return to login if session expired
 
 SIGN OUT
@@ -96,9 +99,9 @@ SIGN OUT
 |---|---|---|
 | Login | `POST account/login` or `POST auth/login` | 200 and signed token |
 | Inspect account or test role | `GET auth/me` or `GET auth/admin` | Claims or admin result |
-| Read a list | `GET records/sleep`, `GET records/exercise`, `GET meals` | Signed-in user's rows, newest first |
-| Read one item | `GET records/{id}` or `GET meals/{id}` | One owned entity. Android edits from existing list data. |
-| Save an edit | `PUT records/sleep/{id}`, `PUT records/exercise/{id}`, `PUT meals/{id}` | 204 and refresh |
+| Read a list | `GET sleep`, `GET exercise`, `GET meals` | Signed-in user’s records |
+| Read one item | `GET sleep/{id}`, `GET exercise/{id}`, `GET meals/{id}` | One owned entry |
+| Save an edit | `PUT sleep/{id}`, `PUT exercise/{id}`, `PUT meals/{id}` | 200 for sleep and exercise, 204 for a meal |
 | Sign out | `POST auth/logout` | 204 and revoked session |
 
 **Common failures** · 400 invalid input · 401 login or session rejected · 403 valid session without permission · 404 no matching owned row · 503 no database configured for that operation.
@@ -138,9 +141,9 @@ Moblie-CA-Pioneer6/
 
 ## File guide
 
-[Android](#android) · [Backend](#backend) · [Database](#database) · [Tests](#tests) · [Scaffolds](#scaffolds) · [Supporting files](#supporting-files) · [Assets](#assets-and-generated-files)
+[Android](#android) · [Backend](#backend) · [Database](#database) · [Tests](#tests) · [AI](#ai-features) · [Supporting files](#supporting-files) · [Assets](#assets-and-generated-files)
 
-**246 tracked files** · Select a filename to open its source. Arrows summarise control flow. For XML, settings and bundled assets, the description explains what consumes the file. File names are relative to each linked directory. The last sections group supporting files to keep the application paths easy to scan.
+Select a filename to open its source. File names are relative to each linked directory.
 
 ## Android
 
@@ -168,20 +171,20 @@ Folder · [frontend/AndroidApp/app/src/main/java/com/example/androidapp](fronten
 | File | Pseudocode or purpose |
 |---|---|
 | [MainActivity.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/MainActivity.kt) | Apply system insets → attach bottom navigation to the NavHost → scroll to top on Home reselection. |
-| [dashboard/DashboardFragment.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardFragment.kt) | Bind cards and observe state → loadToday on resume or refresh → verify identity → fetch lists → filter to local date → sum totals. Cancel superseded loads. |
-| [dashboard/DashboardViewModel.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardViewModel.kt) | Keep DashboardState in SavedStateHandle. showAccount fills a blank name, showToday updates totals and status, save changes the local profile or preview. |
+| [dashboard/DashboardFragment.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardFragment.kt) | Read the signed-in profile and today’s summary. Open history for the chosen category. |
+| [dashboard/DashboardViewModel.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardViewModel.kt) | Keep the dashboard and unsaved profile draft in SavedStateHandle. |
 | [dashboard/DashboardData.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardData.kt) | Define profile, daily totals and metrics → derive BMI → format values. Default goals are 8 hours, 30 minutes and 2,000 kcal. |
 | [dashboard/DashboardCards.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardCards.kt) | bindProfile displays the greeting and missing measurements. bindMetric displays totals, units and goal progress with the ring capped at 100%. |
-| [dashboard/DashboardSheetFragments.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) | RecordsFragment and MealsFragment load lists → applyFilters → send selected ID and fields to UpdateActivity → reload on RESULT_OK. ProfileFragment and LogRecordFragment edit local state. |
-| [dashboard/DashboardSheets.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheets.kt) | bindRecordHistory and bindMealHistory group rows by day and display goals. bindEditor and readNumber validate profile, goal and preview values. |
-| [api/WellnessApiService.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/WellnessApiService.kt) | Declare the three bearer-protected GET requests for sleep, exercise and meals. |
+| [dashboard/DashboardSheetFragments.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) | Open Profile with editing disabled until data is ready. The save runs in a ViewModel so it can finish across rotation. |
+| [dashboard/DashboardSheets.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheets.kt) | Bind the draft and validate the six profile fields. |
+| [api/WellnessApiService.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/WellnessApiService.kt) | Read the daily summary and meals. Sleep and exercise have separate API interfaces. |
 | [repository/WellnessRepository.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/WellnessRepository.kt) | Run the selected GET through authorizedCall → return the typed list or report an expired session, HTTP error or missing body. |
 | [model/WellnessRecord.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/model/WellnessRecord.kt) | Decode ID, profile ID, date, optional sleep hours, exercise fields, notes and deletion state. |
 | [model/Meal.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/model/Meal.kt) | Decode meal ID, profile ID, date, name and calories. |
-| [UpdateActivity.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/UpdateActivity.kt) | Read extras → show category fields and date picker → validateAndUpdate → save → send RESULT_OK on success. Retain form on recoverable error. |
-| [model/UpdateRecordDto.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/model/UpdateRecordDto.kt) | Select Sleep(date, sleepHours), Exercise(date, activity, exerciseMinutes) or Meal(date, name, calories). |
-| [repository/UpdateRepository.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/UpdateRepository.kt) | Reject invalid ID → choose PUT from the request type → map success, input, missing row, session, server or network errors to UpdateResult. |
-| [api/UpdateApiService.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/UpdateApiService.kt) | Send the selected record or meal ID, authorization header and JSON body to the matching PUT route. |
+| [RecordsFragment.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/records/RecordsFragment.kt) | Open the editor for the selected category and reload after changes. |
+| [model/UpdateRecordDto.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/model/UpdateRecordDto.kt) | Send the sleep date, duration and optional notes. |
+| [UpdateResult.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/UpdateResult.kt) | Map write responses to screen states, including sign-in and validation failures. |
+| [LogRecordFragment.kt](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/LogRecordFragment.kt) | Submit a single Home entry and keep the inputs if validation fails. |
 
 ### Screens and navigation
 
@@ -189,18 +192,18 @@ Folder · [frontend/AndroidApp/app/src/main](frontend/AndroidApp/app/src/main)
 
 | File | Pseudocode or purpose |
 |---|---|
-| [AndroidManifest.xml](frontend/AndroidApp/app/src/main/AndroidManifest.xml) | Request Internet access → launch LoginActivity. MainActivity, AccountActivity and UpdateActivity are internal. |
-| [res/navigation/dashboard_graph.xml](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml) | Start at Home → open records, meals, profile or preview as dialogs. Pop history before opening preview so Back returns Home. |
-| [res/menu/dashboard_navigation.xml](frontend/AndroidApp/app/src/main/res/menu/dashboard_navigation.xml) | Map Home, Records, Meals and Profile tabs to navigation destination IDs. |
+| [AndroidManifest.xml](frontend/AndroidApp/app/src/main/AndroidManifest.xml) | Declare the launcher, MainActivity, AccountActivity and the photo provider. |
+| [res/navigation/dashboard_graph.xml](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml) | Connect Home, Records, AI, goal review, Profile and the record dialogs. |
+| [res/menu/dashboard_navigation.xml](frontend/AndroidApp/app/src/main/res/menu/dashboard_navigation.xml) | Map Home, Records, AI and Information to destinations. |
 | [res/layout/activity_login.xml](frontend/AndroidApp/app/src/main/res/layout/activity_login.xml) | Account and password inputs, show button, progress and error views → route keyboard Done to login. Password view state is disabled. |
 | [res/layout/activity_main.xml](frontend/AndroidApp/app/src/main/res/layout/activity_main.xml) | Host the navigation graph and bottom tabs. |
-| [res/layout/fragment_dashboard.xml](frontend/AndroidApp/app/src/main/res/layout/fragment_dashboard.xml) | Arrange profile card, three metric cards, status, refresh and preview controls. |
+| [res/layout/fragment_dashboard.xml](frontend/AndroidApp/app/src/main/res/layout/fragment_dashboard.xml) | Show the profile, today’s totals, Refresh and Log record. |
 | [res/layout/card_profile.xml](frontend/AndroidApp/app/src/main/res/layout/card_profile.xml) | Show name, BMI, measurements, avatar and edit affordance. |
 | [res/layout/card_metric.xml](frontend/AndroidApp/app/src/main/res/layout/card_metric.xml) | Reuse the metric layout for each goal. Bind each ring independently to avoid restoring one card's progress onto another. |
-| [res/layout/sheet_history.xml](frontend/AndroidApp/app/src/main/res/layout/sheet_history.xml) | Provide search, filter and sort controls, history list and preview entry. |
-| [res/layout/row_history.xml](frontend/AndroidApp/app/src/main/res/layout/row_history.xml) | Render one selectable record or meal with an edit icon. |
-| [res/layout/sheet_editor.xml](frontend/AndroidApp/app/src/main/res/layout/sheet_editor.xml) | Reuse the form for profile and daily preview. Show account access only in profile mode. |
-| [res/layout/activity_update.xml](frontend/AndroidApp/app/src/main/res/layout/activity_update.xml) | Display editable fields for one saved entry, date, validation feedback and save action. |
+| [fragment_records.xml](frontend/AndroidApp/app/src/main/res/layout/fragment_records.xml) | Show the category tabs and saved entries. |
+| [row_record.xml](frontend/AndroidApp/app/src/main/res/layout/row_record.xml) | Display the entry label, details and measurement. |
+| [res/layout/sheet_editor.xml](frontend/AndroidApp/app/src/main/res/layout/sheet_editor.xml) | Provide fields shared by Profile and Log record. |
+| [dialog_meal_form.xml](frontend/AndroidApp/app/src/main/res/layout/dialog_meal_form.xml) | Add or edit a meal, with an optional name and photo. |
 | [res/layout/activity_account.xml](frontend/AndroidApp/app/src/main/res/layout/activity_account.xml) | Display account details, session checks, admin test and logout. |
 
 ## Backend
@@ -216,7 +219,7 @@ Folder · [backend/AndroidBackend/AndroidBackend](backend/AndroidBackend/Android
 | [appsettings.json](backend/AndroidBackend/AndroidBackend/appsettings.json) | Read the empty Wellness connection setting, AI service URL, allowed hosts and logging defaults. |
 | [appsettings.Development.json](backend/AndroidBackend/AndroidBackend/appsettings.Development.json) | Apply development logging levels. |
 | [Controllers/LoginController.cs](backend/AndroidBackend/AndroidBackend/Controllers/LoginController.cs) | Login accepts accountNumber or username → check configuration → call LoginAsync → return 200, 400, 401 or 503. Logout revokes the current session. |
-| [DTOs/AuthDtos.cs](backend/AndroidBackend/AndroidBackend/DTOs/AuthDtos.cs) | Validate account input and required password → shape the login response. Refresh and logout DTOs are reserved. |
+| [DTOs/AuthDtos.cs](backend/AndroidBackend/AndroidBackend/DTOs/AuthDtos.cs) | Define the login request, login response and registration fields. |
 | [Services/AuthService.cs](backend/AndroidBackend/AndroidBackend/Services/AuthService.cs) | Trim and uppercase the account number → find the user → verify PasswordHash → select server role → issue JWT. Only the in-memory admin receives ADMIN. |
 | [Services/DemoAccounts.cs](backend/AndroidBackend/AndroidBackend/Services/DemoAccounts.cs) | Generate temporary accounts for development. Explicit seed mode requires an empty development user table and inserts two hashed test users. |
 | [Services/JwtService.cs](backend/AndroidBackend/AndroidBackend/Services/JwtService.cs) | GenerateToken → assign owner, role, unique session ID and expiry → sign HS256 token → register session → return token. Logout removes the current ID. |
@@ -232,22 +235,25 @@ Folder · [backend/AndroidBackend/AndroidBackend](backend/AndroidBackend/Android
 
 | File | Pseudocode or purpose |
 |---|---|
-| [Controllers/RecordsController.cs](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs) | GetSleepRecords and GetExerciseRecords filter owner and active rows, match category, order by date and project DTOs. GetRecord returns an owned active record or 404. |
+| [LogRecordController.cs](backend/AndroidBackend/AndroidBackend/Controllers/LogRecordController.cs) | Submit one or more measurements in a single request. |
 | [Controllers/MealsController.cs](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) | GetMeals filters by owner and sorts by date. GetMeal returns one owned meal or 404. |
 | [DTOs/SleepRecordDto.cs](backend/AndroidBackend/AndroidBackend/DTOs/SleepRecordDto.cs) | Return ID, owner, date, sleep hours, notes and deletion state. |
 | [DTOs/ExerciseRecordDto.cs](backend/AndroidBackend/AndroidBackend/DTOs/ExerciseRecordDto.cs) | Return ID, owner, date, activity, exercise minutes, notes and deletion state. |
 | [DTOs/MealDto.cs](backend/AndroidBackend/AndroidBackend/DTOs/MealDto.cs) | Return ID, owner, date, name and calories. |
-| [DTOs/UpdateRequests.cs](backend/AndroidBackend/AndroidBackend/DTOs/UpdateRequests.cs) | Require a date and validate category fields. Sleep 0–24 hours, exercise named with at least one minute, meal named with non-negative calories. |
-| [Controllers/UpdateController.cs](backend/AndroidBackend/AndroidBackend/Controllers/UpdateController.cs) | Route each PUT to Apply → reject unavailable storage → obtain the verified owner → return 204 for one updated row or 404 for no match. |
-| [Services/UpdateService.cs](backend/AndroidBackend/AndroidBackend/Services/UpdateService.cs) | Match ID and owner, exclude deleted or wrong-category records → trim text → update only the selected category and date. Keep the other fields intact. |
+| [DTOs/UpdateRequests.cs](backend/AndroidBackend/AndroidBackend/DTOs/UpdateRequests.cs) | Use the meal request fields and an optional remove-photo flag. |
+| [Controllers/UpdateController.cs](backend/AndroidBackend/AndroidBackend/Controllers/UpdateController.cs) | Update an existing meal by ID for the current user. |
+| [Services/UpdateService.cs](backend/AndroidBackend/AndroidBackend/Services/UpdateService.cs) | Change meal data or remove a photo after matching the owner and row ID. |
 
 ## Database
 
-> **Important** · Sleep and exercise can occupy a single record. Updating either date moves the whole row. A meal lives in its own table. The session table is created by a separate SQL script after the EF migrations.
+**Existing databases** · Read the [upgrade warning](BACKEND.md#existing-databases) before running migrations. The current app reads sleep, exercise and nutrition from separate tables.
 
 ```text
-users.UserId  ─┬─< Records.ProfileId      sleep, exercise or both
-               └─< Meals.ProfileId        one meal per entry
+users.UserId  ─┬─< sleep_records.ProfileId
+               ├─< exercise_records.ProfileId
+               ├─< meal_records.ProfileId
+               ├── user_profiles.UserId
+               └─< recommendations.UserId
 JWT profileId ───< jwt_sessions.profile_id   logical owner reference
 ```
 
@@ -257,9 +263,10 @@ Folder · [backend/AndroidBackend/AndroidBackend](backend/AndroidBackend/Android
 
 | File | Pseudocode or purpose |
 |---|---|
-| [Data/WellnessDbContext.cs](backend/AndroidBackend/AndroidBackend/Data/WellnessDbContext.cs) | Map Users, Records and Meals → unique account numbers and restrictive owner foreign keys → convert dates for MySQL. IsConfigured checks the connection string. |
+| [Data/WellnessDbContext.cs](backend/AndroidBackend/AndroidBackend/Data/WellnessDbContext.cs) | Map account, profile, measurement and suggestion tables. Lock the user row before checking daily limits. |
 | [Models/User.cs](backend/AndroidBackend/AndroidBackend/Models/User.cs) | Map users with UserId, AccountNumber, PasswordHash and timestamps. |
-| [Models/WellnessRecord.cs](backend/AndroidBackend/AndroidBackend/Models/WellnessRecord.cs) | Map Records with owner and date plus nullable sleep, activity, minutes, notes and a Deleted flag. |
+| [ExerciseRecord.cs](backend/AndroidBackend/AndroidBackend/Models/ExerciseRecord.cs) | One exercise activity, date and duration per row. |
+| [SleepRecord.cs](backend/AndroidBackend/AndroidBackend/Models/SleepRecord.cs) | One sleep entry per row, with an optional note. |
 | [Models/Meal.cs](backend/AndroidBackend/AndroidBackend/Models/Meal.cs) | Map Meals with owner, date, name and calories. There is no Deleted flag. |
 
 ### Schema setup
@@ -282,6 +289,7 @@ Folder · [backend/AndroidBackend/AndroidBackend/Migrations](backend/AndroidBack
 | [20261223091633_passwordHash.cs](backend/AndroidBackend/AndroidBackend/Migrations/20261223091633_passwordHash.cs) | Preserve the historical migration. Up and Down are empty. |
 | [20261223092243_LoginRequestAdjustment.cs](backend/AndroidBackend/AndroidBackend/Migrations/20261223092243_LoginRequestAdjustment.cs) | Rename Password back to PasswordHash. |
 | [20261223140430_IntegrateWellnessRecords.cs](backend/AndroidBackend/AndroidBackend/Migrations/20261223140430_IntegrateWellnessRecords.cs) | Restore automatic UserId numbering → add Meals and Records with indexed owner relationships. |
+| [Later migrations](backend/AndroidBackend/AndroidBackend/Migrations) | Create separate measurement, goal and recommendation tables. RemoveLegacyRecords drops the old combined table. |
 | [WellnessDbContextModelSnapshot.cs](backend/AndroidBackend/AndroidBackend/Migrations/WellnessDbContextModelSnapshot.cs) | Describe the latest EF model for comparison when adding the next migration. |
 
 ## Tests
@@ -291,6 +299,8 @@ Folder · [backend/AndroidBackend/AndroidBackend/Migrations](backend/AndroidBack
 | File in the project root | Pseudocode or purpose |
 |---|---|
 | [tests/check_jwt.py](tests/check_jwt.py) | Build Release → start isolated hosts → test credentials, roles, missing storage, two users and devices, revocation and expiry → stop test processes. |
+| [check_daily_summary.py](tests/check_daily_summary.py) | Check daily aggregation, account isolation and competing exercise saves. |
+| [check_sleep.py](tests/check_sleep.py) | Check daily sleep limits, notes and rollback. |
 
 ### Android unit tests
 
@@ -301,7 +311,7 @@ Folder · [frontend/AndroidApp/app/src/test/java/com/example/androidapp](fronten
 | [ExampleUnitTest.kt](frontend/AndroidApp/app/src/test/java/com/example/androidapp/ExampleUnitTest.kt) | Run the template arithmetic assertion. |
 | [jwt/AuthorizedCallTest.kt](frontend/AndroidApp/app/src/test/java/com/example/androidapp/jwt/AuthorizedCallTest.kt) | Verify missing token, single Bearer prefix, 401, 403 and a late 401 arriving after a new login. |
 | [WellnessRepositoryTest.kt](frontend/AndroidApp/app/src/test/java/com/example/androidapp/WellnessRepositoryTest.kt) | Use MockWebServer to check GET routes, headers, IDs and unavailable storage versus an expired session. |
-| [UpdateRepositoryTest.kt](frontend/AndroidApp/app/src/test/java/com/example/androidapp/UpdateRepositoryTest.kt) | Check PUT paths, headers, bodies and error mapping. Skip invalid ID or missing token. |
+| [MealRepositoryTest.kt](frontend/AndroidApp/app/src/test/java/com/example/androidapp/MealRepositoryTest.kt) | Check meal requests and session expiry during photo retrieval. |
 
 ### Android device tests
 
@@ -309,11 +319,10 @@ Folder · [frontend/AndroidApp/app/src/androidTest/java/com/example/androidapp](
 
 | File | Pseudocode or purpose |
 |---|---|
-| [DashboardTest.kt](frontend/AndroidApp/app/src/androidTest/java/com/example/androidapp/DashboardTest.kt) | With a signed-in device, run six checks for rotation, Back, profile, goals, input validation, independent rings and preview isolation. |
+| [DashboardTest.kt](frontend/AndroidApp/app/src/androidTest/java/com/example/androidapp/DashboardTest.kt) | On a signed-in test device check profile loading, rotation, navigation and validation. |
 | [ExampleInstrumentedTest.kt](frontend/AndroidApp/app/src/androidTest/java/com/example/androidapp/ExampleInstrumentedTest.kt) | Confirm installed package identity. |
 
-## Scaffolds
-These files preserve starting points for future work. Empty declarations supply no runtime behaviour. The implemented record paths are in [Backend](#backend).
+## AI features
 
 ### Chat and goal review
 
@@ -340,18 +349,14 @@ Folder · [backend/AndroidBackend/AndroidBackend](backend/AndroidBackend/Android
 | [Services/DailySummaryService.cs](backend/AndroidBackend/AndroidBackend/Services/DailySummaryService.cs) | Aggregate daily totals for Home, Chat and goal review. |
 | [Controllers/ProfileController.cs](backend/AndroidBackend/AndroidBackend/Controllers/ProfileController.cs) | Read and update the current user's profile. |
 | [Services/ProfileService.cs](backend/AndroidBackend/AndroidBackend/Services/ProfileService.cs) | Save measurements and goals in `user_profiles`. |
-| [Controllers/GoalsController.cs](backend/AndroidBackend/AndroidBackend/Controllers/GoalsController.cs) | No goals endpoint yet. |
-| [Services/GoalsService.cs](backend/AndroidBackend/AndroidBackend/Services/GoalsService.cs) | ProfileService handles goals. |
+| [AgentController.cs](backend/AndroidBackend/AndroidBackend/Controllers/AgentController.cs) | Return a review and accept one decision for each proposal. |
+| [AgentService.cs](backend/AndroidBackend/AndroidBackend/Services/AgentService.cs) | Check user records and propose a habit for approval. |
 | [Controllers/SleepController.cs](backend/AndroidBackend/AndroidBackend/Controllers/SleepController.cs) | Handles category-specific records for the signed-in user. |
 | [Services/SleepService.cs](backend/AndroidBackend/AndroidBackend/Services/SleepService.cs) | Checks the daily sleep limit and reads saved sleep. |
-| [Controllers/ExerciseController.cs](backend/AndroidBackend/AndroidBackend/Controllers/ExerciseController.cs) | Reserved. Exercise reads and edits use the shared record paths. |
+| [Controllers/ExerciseController.cs](backend/AndroidBackend/AndroidBackend/Controllers/ExerciseController.cs) | Read, add, edit and delete activities. Check the total before committing a change. |
 | [Services/ExerciseService.cs](backend/AndroidBackend/AndroidBackend/Services/ExerciseService.cs) | Checks the daily exercise limit and reads saved exercise. |
-| [Controllers/NutritionController.cs](backend/AndroidBackend/AndroidBackend/Controllers/NutritionController.cs) | Reserved. The working routes use MealsController and UpdateController. |
-| [Services/NutritionService.cs](backend/AndroidBackend/AndroidBackend/Services/NutritionService.cs) | No separate nutrition service logic. |
-| [Services/RecordsService.cs](backend/AndroidBackend/AndroidBackend/Services/RecordsService.cs) | Reads use the controllers and shared context directly. |
-| [Services/SessionService.cs](backend/AndroidBackend/AndroidBackend/Services/SessionService.cs) | Session behaviour is implemented by IJwtSessions and its two stores. |
-| [Services/RefreshTokenService.cs](backend/AndroidBackend/AndroidBackend/Services/RefreshTokenService.cs) | No refresh-token flow. An expired session requires signing in again. |
-| [DTOs/WellnessDtos.cs](backend/AndroidBackend/AndroidBackend/DTOs/WellnessDtos.cs) | Empty future shapes for the dashboard, profile, categories, wellness records and goals. |
+| [Services/NutritionService.cs](backend/AndroidBackend/AndroidBackend/Services/NutritionService.cs) | Read, create and remove meals, including optional photos. |
+| [DTOs/WellnessDtos.cs](backend/AndroidBackend/AndroidBackend/DTOs/WellnessDtos.cs) | Define the profile values and daily goals returned to Android. |
 
 ## Supporting files
 
@@ -364,7 +369,7 @@ Folder · [backend/AndroidBackend/AndroidBackend](backend/AndroidBackend/Android
 | [FRONTEND.md](FRONTEND.md) | Set up a device and follow the XML, View Binding and test conventions. |
 | [BACKEND.md](BACKEND.md) | Configure MySQL, inspect payloads and run API checks. |
 | [CA_CHECKLIST.md](CA_CHECKLIST.md) | Track the eight CA features, developer tasks, demo checks and submission. |
-| [INTEGRATION_HANDOVER.md](INTEGRATION_HANDOVER.md) | Find each of the eight team branches, moved code, credits and remaining decisions. |
+| [INTEGRATION_HANDOVER.md](INTEGRATION_HANDOVER.md) | Historical notes from the first integration. Follow the current run guides for setup. |
 | [.vscode/tasks.json](.vscode/tasks.json) | Run Android backend starts dotnet. Connect Android device forwards port 5288 on one device. |
 | [.gitignore](.gitignore) | Exclude credentials, local SDK paths, generated output and other machine-specific files. |
 
@@ -476,7 +481,7 @@ Folder · [frontend/AndroidApp/app/src/main/res](frontend/AndroidApp/app/src/mai
 | [drawable/ic_launcher_background.xml](frontend/AndroidApp/app/src/main/res/drawable/ic_launcher_background.xml) | Background layer of the launcher icon. |
 | [drawable/ic_launcher_foreground.xml](frontend/AndroidApp/app/src/main/res/drawable/ic_launcher_foreground.xml) | Foreground layer of the launcher icon. |
 | [drawable/ic_nutrition.xml](frontend/AndroidApp/app/src/main/res/drawable/ic_nutrition.xml) | Nutrition symbol. |
-| [drawable/ic_plus.xml](frontend/AndroidApp/app/src/main/res/drawable/ic_plus.xml) | Daily preview action icon. |
+| [drawable/ic_plus.xml](frontend/AndroidApp/app/src/main/res/drawable/ic_plus.xml) | Add record icon. |
 | [drawable/ic_profile.xml](frontend/AndroidApp/app/src/main/res/drawable/ic_profile.xml) | Profile tab icon. |
 | [drawable/ic_records.xml](frontend/AndroidApp/app/src/main/res/drawable/ic_records.xml) | Records tab icon. |
 | [drawable/ic_sleep.xml](frontend/AndroidApp/app/src/main/res/drawable/ic_sleep.xml) | Sleep category symbol. |

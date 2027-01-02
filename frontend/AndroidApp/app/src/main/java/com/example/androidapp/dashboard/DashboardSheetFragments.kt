@@ -1,16 +1,22 @@
 package com.example.androidapp.dashboard
 
+import android.app.Application
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.example.androidapp.returnToLogin
 import com.example.androidapp.AccountActivity
 import com.example.androidapp.R
+import com.example.androidapp.api.ProfileResponse
 import com.example.androidapp.api.UpdateProfileRequest
 import com.example.androidapp.databinding.SheetEditorBinding
 import com.example.androidapp.jwt.TokenStorage
@@ -38,21 +44,68 @@ internal abstract class DashboardSheet(
     }
 }
 
-// Authors: bbcares1, f11620196-cell, Tai Yu Ko and Ryan
+// Authors: Tai Yu Ko, f11620196-cell and Imran
+private fun ProfileResponse.toProfile(fallback: Profile) = Profile(
+    name = displayName ?: fallback.name,
+    heightCm = heightCm ?: fallback.heightCm,
+    weightKg = weightKg ?: fallback.weightKg,
+    goals = DailyTotals(sleepGoalHours, exerciseGoalMinutes, nutritionGoalCalories)
+)
+
+// Author: Imran
+internal sealed class ProfileSave {
+    object Saving : ProfileSave()
+    data class Saved(val profile: Profile) : ProfileSave()
+    object Failed : ProfileSave()
+    object SignedOut : ProfileSave()
+}
+
+// Authors: Tai Yu Ko, Ryan and Imran
+internal class ProfileSaveViewModel(app: Application) : AndroidViewModel(app) {
+    private val repository = ProfileRepository(TokenStorage(app))
+    private val result = MutableLiveData<ProfileSave>()
+    val state: LiveData<ProfileSave> = result
+
+    fun save(profile: Profile) {
+        if (result.value == ProfileSave.Saving) return
+        result.value = ProfileSave.Saving
+        viewModelScope.launch {
+            val request = UpdateProfileRequest(
+                displayName = profile.name,
+                heightCm = profile.heightCm,
+                weightKg = profile.weightKg,
+                sleepGoalHours = profile.goals.sleepHours,
+                exerciseGoalMinutes = profile.goals.exerciseMinutes,
+                nutritionGoalCalories = profile.goals.calories
+            )
+            result.value = try {
+                ProfileSave.Saved(repository.saveProfile(request).toProfile(profile))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: SessionExpiredException) {
+                ProfileSave.SignedOut
+            } catch (_: Exception) {
+                ProfileSave.Failed
+            }
+        }
+    }
+}
+
+// Authors: bbcares1, f11620196-cell, Tai Yu Ko, Ryan and Imran
 internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
-    private var isSaving = false
+    private val saveModel by viewModels<ProfileSaveViewModel>()
 
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?
     ) {
         super.onViewCreated(view, savedInstanceState)
-        isSaving = false
 
         val profile = dashboard.current.profile
         val binding = SheetEditorBinding.bind(view)
 
-        // Account button
+        binding.title.setText(R.string.your_profile)
+        binding.hint.visibility = View.GONE
         binding.accountButton.visibility = View.VISIBLE
         binding.accountButton.setOnClickListener {
             startActivity(
@@ -67,109 +120,62 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
             TokenStorage(requireContext())
         )
 
-        fun showEditor(loadedProfile: Profile, draft: ProfileEditorDraft?) {
-            binding.bindEditor(
-                loadedProfile,
-                DailyTotals(0.0, 0, 0),
-                editProfile = true,
-                onSave = { updatedProfile, _ ->
-                    if (isSaving) return@bindEditor
-
-                    isSaving = true
+        saveModel.state.observe(viewLifecycleOwner) { result ->
+            isCancelable = result != ProfileSave.Saving
+            when (result) {
+                ProfileSave.Saving -> {
+                    binding.status.visibility = View.GONE
+                    binding.save.setText(R.string.record_saving)
                     setProfileInputsEnabled(binding, false)
-
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        try {
-                            val request = UpdateProfileRequest(
-                                displayName = updatedProfile.name,
-                                heightCm = updatedProfile.heightCm,
-                                weightKg = updatedProfile.weightKg,
-                                sleepGoalHours = updatedProfile.goals.sleepHours,
-                                exerciseGoalMinutes = updatedProfile.goals.exerciseMinutes,
-                                nutritionGoalCalories = updatedProfile.goals.calories
-                            )
-
-                            val savedProfile = repository.saveProfile(request)
-                            val confirmedProfile = updatedProfile.copy(
-                                name = savedProfile.displayName ?: updatedProfile.name,
-                                heightCm = savedProfile.heightCm ?: updatedProfile.heightCm,
-                                weightKg = savedProfile.weightKg ?: updatedProfile.weightKg,
-                                goals = DailyTotals(
-                                    savedProfile.sleepGoalHours,
-                                    savedProfile.exerciseGoalMinutes,
-                                    savedProfile.nutritionGoalCalories
-                                )
-                            )
-
-                            dashboard.saveProfile(confirmedProfile)
-                            dashboard.clearProfileDraft()
-                            findNavController().popBackStack()
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: SessionExpiredException) {
-                            requireActivity().returnToLogin(R.string.jwt_expired)
-                        } catch (e: Exception) {
-                            isSaving = false
-                            setProfileInputsEnabled(binding, true)
-                            Toast.makeText(
-                                requireContext(),
-                                "Unable to save profile: ${e.message}",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                },
-                draft = draft,
-                onDraftChanged = dashboard::saveProfileDraft
-            )
+                }
+                is ProfileSave.Saved -> {
+                    dashboard.saveProfile(result.profile)
+                    dashboard.clearProfileDraft()
+                    findNavController().popBackStack()
+                }
+                ProfileSave.Failed -> {
+                    setProfileInputsEnabled(binding, true)
+                    binding.save.setText(R.string.save_profile)
+                    binding.status.setText(R.string.profile_save_failed)
+                    binding.status.visibility = View.VISIBLE
+                }
+                ProfileSave.SignedOut -> requireActivity().returnToLogin(R.string.jwt_expired)
+            }
         }
 
-        val existingDraft = dashboard.currentProfileDraft
-        if (existingDraft != null) {
-            showEditor(profile, existingDraft)
-        } else {
-            binding.save.isEnabled = false
+        fun showEditor(draft: ProfileEditorDraft) {
+            setProfileInputsEnabled(binding, true)
+            binding.bindProfileEditor(draft, dashboard::saveProfileDraft) { updated ->
+                dashboard.saveProfileDraft(ProfileEditorDraft.from(updated))
+                saveModel.save(updated)
+            }
+        }
+
+        fun loadProfile() {
+            setProfileInputsEnabled(binding, false)
+            binding.status.visibility = View.GONE
+            binding.save.setText(R.string.profile_loading)
             viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    val saved = repository.getProfile()
-
-                    // A response from an earlier load must not replace a draft.
-                    dashboard.currentProfileDraft?.let { draft ->
-                        showEditor(profile, draft)
-                        return@launch
-                    }
-
-                    val loadedProfile = if (saved != null) {
-                        profile.copy(
-                            name = saved.displayName ?: profile.name,
-                            heightCm = saved.heightCm ?: 0.0,
-                            weightKg = saved.weightKg ?: 0.0,
-                            goals = DailyTotals(
-                                saved.sleepGoalHours,
-                                saved.exerciseGoalMinutes,
-                                saved.nutritionGoalCalories
-                            )
-                        )
-                    } else {
-                        profile
-                    }
-
-                    dashboard.saveProfile(loadedProfile)
-                    showEditor(loadedProfile, null)
-
+                    val loaded = repository.getProfile()?.toProfile(profile) ?: profile
+                    dashboard.saveProfile(loaded)
+                    showEditor(dashboard.currentProfileDraft ?: ProfileEditorDraft.from(loaded))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: SessionExpiredException) {
                     requireActivity().returnToLogin(R.string.jwt_expired)
-                } catch (e: Exception) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Unable to load profile: ${e.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
+                } catch (_: Exception) {
+                    binding.status.setText(R.string.profile_load_failed)
+                    binding.status.visibility = View.VISIBLE
+                    binding.save.setText(R.string.record_retry)
+                    binding.save.isEnabled = true
+                    binding.save.setOnClickListener { loadProfile() }
                 }
             }
         }
+
+        val draft = dashboard.currentProfileDraft
+        if (draft != null) showEditor(draft) else loadProfile()
     }
 
     override fun onCancel(dialog: DialogInterface) {

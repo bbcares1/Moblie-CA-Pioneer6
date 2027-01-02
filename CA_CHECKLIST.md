@@ -2,7 +2,7 @@
 
 **Start with your role** · [Login](#1-login-and-logout) · [Sleep](#2-sleep) · [Nutrition](#3-nutrition) · [Exercise](#4-exercise) · [Chatbot and dashboard](#5-chatbot-and-dashboard) · [Agent](#6-agentic-ai) · [JWT](#7-jwt-security) · [Integration and user profile](#8-integration-and-user-profile)
 
-[Run the app](README.md#run-locally) · [MySQL setup](BACKEND.md#fresh-isolated-mysql-setup) · [File map](OVERVIEW.md) · [Find your branch](INTEGRATION_HANDOVER.md#find-your-branch) · [Submission](#final-team-check)
+[Run the app](README.md#run-locally) · [MySQL setup](BACKEND.md#fresh-isolated-mysql-setup) · [File map](OVERVIEW.md) · [Submission](#final-team-check)
 
 Track current work in [the team issues](https://github.com/bbcares1/Moblie-CA-Pioneer6/issues). Use this checklist for the integrated Android build.
 
@@ -54,24 +54,24 @@ Check your feature against the same version of `dv` as the other team members.
 
 ## Shared record work
 
-The existing editor already updates records. **Preview daily totals only changes local state.** A seeded SQL row also cannot demonstrate mobile creation.
+Use **Records** to add, edit or delete an individual entry. **Home → Log record** saves the supplied values together. Check both paths against the same account and date.
 
-| Category | Existing GET and PUT base path | Proposed POST body | Proposed DELETE target |
+| Category | GET and POST | POST fields | PUT and DELETE |
 |---|---|---|---|
-| Sleep | `/api/records/sleep` | `date, sleepHours` | `/api/records/sleep/{id}` |
-| Nutrition | `/api/meals` | `date, name, calories` | `/api/meals/{id}` |
-| Exercise | `/api/records/exercise` | `date, activity, exerciseMinutes` | `/api/records/exercise/{id}` |
+| Sleep | `/api/sleep` | `date, sleepHours`, optional notes | `/api/sleep/{id}` |
+| Nutrition | `/api/meals` | `date, calories`, optional name, type, notes and photo | `/api/meals/{id}` |
+| Exercise | `/api/exercise` | `date, exerciseMinutes`, optional activity and notes | `/api/exercise/{id}` |
 
 GET reads each list and POST creates a record. Use the record ID for PUT and DELETE. Dates use `yyyy-MM-dd`.
 
-- [ ] **Together** · Decide which developer edits the shared [history sheets](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt), [forms](frontend/AndroidApp/app/src/main/java/com/example/androidapp/UpdateActivity.kt), [Retrofit definitions](frontend/AndroidApp/app/src/main/java/com/example/androidapp/api/WellnessApiService.kt) and [repository](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/WellnessRepository.kt). Merge that shared work once.
-- [ ] **Sleep and exercise** · Decide how to handle legacy rows containing both. We suggest creating separate rows going forward. For a combined row, preserve the other category on delete and agree how to split a date change. Until then, prevent a silent change to both.
-- [ ] **Each owner** · Add a clearly labelled save action and confirmed delete. Validate in Android and .NET, persist with [WellnessDbContext](backend/AndroidBackend/AndroidBackend/Data/WellnessDbContext.cs), refresh history and Home after success, and retain input on failure. Follow the [existing update checks](backend/AndroidBackend/AndroidBackend/Services/UpdateService.cs).
+- [ ] Save one combined entry in **Log record**. Check that Home and each corresponding history agree.
+- [ ] Submit two 800-minute exercise entries at the same time for an empty day. Exactly one should be saved. Repeat with one request sent through Log record.
+- [ ] Check that a rejected combined entry leaves every total unchanged.
 - [ ] **Each owner with Ryan** · Verify a second user cannot read, edit or delete the first user's row by ID. Confirm an unauthorised attempt leaves the row unchanged.
 
 ## 2. Sleep
 
-**Start here** · [RecordsFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) → [GetSleepRecords](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs) → [WellnessRecord](backend/AndroidBackend/AndroidBackend/Models/WellnessRecord.cs).
+**Start here** · `SleepEditor` → `SleepController` → `SleepService`.
 
 - [ ] Add sleep from Android with only a date and sleep hours. Keep the existing 0–24 range and support decimals. Reject a missing value and 25 hours.
 - [ ] Confirm deletion of a sleep-only entry. For a combined entry, verify the exercise minutes and activity survive.
@@ -79,18 +79,18 @@ GET reads each list and POST creates a record. Use the record ID for PUT and DEL
 
 ## 3. Nutrition
 
-**Start here** · [MealsFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) → [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) → [Meal](backend/AndroidBackend/AndroidBackend/Models/Meal.cs).
+**Start here** · `MealFormFragment` → `MealsController` and `UpdateController`.
 
-- [ ] Save a meal with calories alone. Check that negative calories are rejected and several meals can share a date.
-- [ ] Agree on deletion with the integration and user profile developer. `Meals` currently has no `Deleted` flag. If adding one, update the schema, list, detail and edit queries together.
-- [ ] **Demo** · Start with no meals for today. Add meals at 300 and 500 kcal → search by name → change 500 to 550 → verify 850 → delete the 300 kcal meal → reopen and verify 550.
+- [ ] Save a meal with calories alone. Reject 0 and negative calories, and allow several meals on one day.
+- [ ] Check that cancelling deletion keeps the meal and confirming deletion removes it.
+- [ ] **Demo** · Log meals at 300 and 500 kcal. Change 500 to 550 and check that the total reaches 850. Delete the first meal and check that 550 remains.
 
 ## 4. Exercise
 
-**Start here** · [Exercise history](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheets.kt) → [GetExerciseRecords](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs) → [UpdateExerciseAsync](backend/AndroidBackend/AndroidBackend/Services/UpdateService.cs).
+**Start here** · `ExerciseEditor` → `ExerciseController` → `ExerciseService`.
 
-- [ ] Save an activity, date and whole minutes independently of sleep. Reject blank activity or fewer than one minute. Allow separate activities on the same day.
-- [ ] Delete only the selected activity. Confirm any sleep value sharing its row remains visible.
+- [ ] Enter whole minutes. Confirm that an exercise entry can be logged without sleep and that the daily total cannot exceed 1,440 minutes.
+- [ ] Delete a single activity and confirm the other categories are unchanged.
 - [ ] **Demo** · Log a 20-minute walk and a 15-minute cycle → verify 35 minutes → change cycling to 25 → verify 45 → cancel deletion once → delete the walk → reopen and verify 25.
 
 ## 5. Chatbot and dashboard
@@ -138,10 +138,10 @@ GET reads each list and POST creates a record. Use the record ID for PUT and DEL
 **Michael and Imran** · Verify that Home, the editor, Chat and goal review use the same saved goals.
 
 - [ ] Connect the shared [navigation graph](frontend/AndroidApp/app/src/main/res/navigation/dashboard_graph.xml) and [MainActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/MainActivity.kt) to the record screens, chatbot and agreed agent trigger. Check Back, rotation and keyboard use on a small screen.
-- [ ] In [ProfileFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) and [the profile form](frontend/AndroidApp/app/src/main/res/layout/sheet_editor.xml), validate the name, height, weight and goals. Check the BMI display and the route to Account and sign out.
+- [ ] Open Profile on a slow connection. Check that inputs are disabled until the current profile is ready. Verify that only one save is submitted when tapping twice.
 - [ ] Use [DashboardViewModel](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardViewModel.kt) to pass profile updates to Home. Verify that Save updates the greeting and goals, Cancel discards edits and switching accounts clears the previous profile.
 - [ ] Save a goal, restart the app and confirm the goal in Home, Chat and goal review.
-- [ ] Own the [fresh MySQL setup](BACKEND.md#fresh-isolated-mysql-setup) check. Run EF migrations for `users`, `Records` and `Meals`, apply [jwt.sql](backend/AndroidBackend/database/jwt.sql) for `jwt_sessions` and apply any new team migrations in order.
+- [ ] Use a fresh MySQL schema for an integration run, including [the separate session table](backend/AndroidBackend/database/jwt.sql). Check the [upgrade warning](BACKEND.md#existing-databases) before using an older database.
 - [ ] **Demo** · On a clean checkout, sign in, update a profile goal and confirm it appears on Home. Open a record, chat and the agent, then sign out and verify a second account starts with its own data.
 
 ## Final team check

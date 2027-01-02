@@ -15,7 +15,6 @@
     <string name="home">Home</string>
     <string name="records">Records</string>
     <string name="chat">AI</string>
-    <string name="chat_coming">The wellness assistant is coming soon.</string>
     <string name="information">Information</string>
     <string name="first_name">First name</string>
     <string name="height_cm">Height (cm)</string>
@@ -28,16 +27,14 @@
     <string name="log_record_saved">Record saved.</string>
     <string name="your_profile">Your Profile</string>
     <string name="save_profile">Save Profile</string>
+    <string name="profile_loading">Loading profile…</string>
+    <string name="profile_load_failed">Could not load your profile.</string>
+    <string name="profile_save_failed">Could not save your profile. Please try again.</string>
     <string name="save_record">Save record</string>
     <string name="invalid_range">Enter a value from %1$s to %2$s</string>
     <string name="name_required">Enter a name</string>
     <string name="loading_records">Loading records…</string>
-    <string name="newest_first">Newest First</string>
-    <string name="oldest_first">Oldest First</string>
-    <string name="from_date">From date</string>
-    <string name="to_date">To date</string>
 
-    <!-- History -->
     <string name="no_records_found">No records found</string>
 
     <!-- Sleep -->
@@ -47,14 +44,6 @@
     <!-- Units -->
     <string name="minutes_unit">%1$d min</string>
     <string name="kcal_unit">%1$d kcal</string>
-
-    <!-- Sleep Goal -->
-    <string name="daily_sleep_summary">Daily Sleep: %1$s / %2$s h\nGoal achieved: %3$d%%</string>
-
-    <!-- Nutrition Goal -->
-    <string name="daily_meal_summary">Daily Nutrition: %1$d / %2$d kcal\nGoal achieved: %3$d%% · %4$s</string>
-    <string name="remaining_calories">Remaining: %1$d kcal</string>
-    <string name="exceeded_calories">Exceeded by: %1$d kcal</string>
 
     <string name="today_saved">Today · Tap a card for history</string>
     <string name="no_store">Demo · No record database connected</string>

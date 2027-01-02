@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
+// Authors: bbcares1 and Ryan
 internal fun CardProfileBinding.bindProfile(profile: Profile) {
     val context = root.context
     val pattern = if (context.resources.configuration.screenWidthDp < 370) "EEE, d MMM" else "EEEE, d MMMM"
@@ -28,6 +29,7 @@ internal fun CardProfileBinding.bindProfile(profile: Profile) {
     }
 }
 
+// Authors: bbcares1 and Ryan
 internal fun CardMetricBinding.bindMetric(metric: Metric, value: Double?, goals: DailyTotals) {
     val context = root.context
     val target = metric.value(goals)

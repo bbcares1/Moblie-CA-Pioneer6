@@ -1,5 +1,6 @@
 namespace AndroidBackend.DTOs;
 
+// Authors: Tai Yu Ko and f11620196-cell
 public sealed class ProfileDto
 {
     public int ProfileId { get; set; }

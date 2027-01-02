@@ -11,20 +11,13 @@ public sealed class DailySleepLimitException(decimal remainingHours) : Exception
     public decimal RemainingHours { get; } = remainingHours;
 }
 
+// Author: Jia
 public class SleepService(WellnessDbContext db)
 {
     public bool IsConfigured => db.IsConfigured;
 
     private IQueryable<SleepRecord> ActiveRecords(int profileId) =>
         db.SleepRecords.Where(r => r.ProfileId == profileId && !r.Deleted);
-
-    // Both entry points hold the same user lock until SaveChanges commits.
-    // Lock before reading so two simultaneous saves cannot spend the same hours.
-    internal async Task LockProfileAsync(int profileId, CancellationToken ct = default)
-    {
-        await db.Database.SqlQuery<int>(
-            $"SELECT UserId FROM users WHERE UserId = {profileId} FOR UPDATE").ToListAsync(ct);
-    }
 
     internal async Task ValidateDailyLimitAsync(int profileId, DateOnly date, double hours,
         int? excludeId = null, CancellationToken ct = default)
@@ -69,7 +62,7 @@ public class SleepService(WellnessDbContext db)
     public async Task<SleepRecordDto> CreateAsync(int profileId, SleepRequest request)
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
-        await LockProfileAsync(profileId);
+        await db.LockProfileAsync(profileId);
         await ValidateDailyLimitAsync(profileId, request.Date!.Value, request.SleepHours!.Value);
         var now = DateTime.UtcNow;
         var record = new SleepRecord
@@ -90,7 +83,7 @@ public class SleepService(WellnessDbContext db)
     public async Task<SleepRecordDto?> UpdateAsync(int profileId, int id, SleepRequest request)
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
-        await LockProfileAsync(profileId);
+        await db.LockProfileAsync(profileId);
         var record = await ActiveRecords(profileId).FirstOrDefaultAsync(r => r.Id == id);
         if (record == null) return null;
         await ValidateDailyLimitAsync(profileId, request.Date!.Value, request.SleepHours!.Value, id);

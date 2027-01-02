@@ -25,11 +25,17 @@ The [Android launch profile](backend/AndroidBackend/AndroidBackend/Properties/la
 
 | Mode | What to do | Expected behaviour |
 |---|---|---|
-| Quick login | Use a fresh development terminal with no `JWT_DEMO_MYSQL`. | The API prints temporary credentials for student1, student2 and admin. Login, profile claims, roles, preview and logout work. Authenticated history and writes return 503. |
+| Quick login | Use a fresh development terminal with no `JWT_DEMO_MYSQL`. | The API prints temporary credentials for student1, student2 and admin. Login, profile claims, roles and logout work. Authenticated history and writes return 503. |
 | Development with MySQL | Configure the test database below. Run the command above in the **same PowerShell session**. A VS Code task launched separately does not inherit variables set only inside a terminal. | Only database users can sign in. Database sessions, lists, details and edits are available. |
 | Configured normal host | Omit `JWT_DEMO_PORT`. Supply `ConnectionStrings__Wellness` and `JWT_SECRET` and configure HTTPS. Run `dotnet run --project backend/AndroidBackend/AndroidBackend --no-launch-profile`. | No temporary accounts. Configure Android's release URL separately. Deployment has not been tested. |
 
 The Android profile listens on `127.0.0.1:5288`. Follow [device setup](FRONTEND.md#run-the-app) once per connection. Starting the API alone does not forward the port.
+
+### Existing databases
+
+Before running `dotnet ef database update`, check the target schema. The [RemoveLegacyRecords migration](backend/AndroidBackend/AndroidBackend/Migrations/20270102064312_RemoveLegacyRecords.cs) drops the old `Records` table. It does not copy its data into `sleep_records` or `exercise_records`. Rolling back recreates an empty table.
+
+If the table exists, back it up and check for records you need to keep before upgrading. For a class demo with disposable data, use a separate empty schema and the steps below.
 
 ### Fresh isolated MySQL setup
 
@@ -102,7 +108,7 @@ sequenceDiagram
     API-->>Phone: List of records
     Phone->>API: PUT updated fields with Bearer token
     API->>DB: Update by id, owner and category
-    API-->>Phone: 204 or 404
+    API-->>Phone: 200 for sleep or exercise, 204 for a meal, 404 if unavailable
     Phone->>API: POST logout
     API->>DB: Remove this jti
     API-->>Phone: 204
@@ -112,7 +118,7 @@ sequenceDiagram
 |---|---|
 | Controllers | Request routing, response status and authenticated ownership |
 | DTOs | Login JSON, retrieval projections and update input validation |
-| Services | AuthService verifies the password, JwtService issues and revokes, UpdateService applies filtered writes |
+| Services | Authentication, daily totals, profile and record updates, chat and goal review |
 | Data, Models, Migrations | One WellnessDbContext, users, records, meals and ordered EF migration history |
 | Security | JWT bearer configuration, profile claim access and two IJwtSessions implementations |
 | ../database | ADO.NET session table script, separate from EF migrations |
@@ -122,7 +128,8 @@ sequenceDiagram
 
 ```mermaid
 erDiagram
-    users ||--o{ Records : owns
+    users ||--o| user_profiles : sets
+    users ||--o{ recommendations : saves
     users ||--o{ sleep_records : owns
     users ||--o{ exercise_records : owns
     users ||--o{ meal_records : owns
@@ -134,15 +141,19 @@ erDiagram
         datetime CreatedAt
         datetime UpdatedAt
     }
-    Records {
-        int Id PK
-        int ProfileId FK
-        date Date
-        double SleepHours
-        string Activity
-        int ExerciseMinutes
-        string Notes
-        bool Deleted
+    user_profiles {
+        int ProfileId PK
+        int UserId FK
+        decimal SleepGoalHours
+        int ExerciseGoalMinutes
+        int NutritionGoalCalories
+    }
+    recommendations {
+        string Id PK
+        int UserId FK
+        string Category
+        string Advice
+        datetime SavedAtUtc
     }
     sleep_records {
         int Id PK
@@ -174,8 +185,8 @@ erDiagram
 ```
 
 - `users.UserId` is the JWT `profileId`. `user_profiles` stores measurements and daily goals. `recommendations` stores approved suggestions. The session link is logical, with no foreign key in `jwt.sql`. Account numbers are unique and normalised to uppercase on lookup.
-- The integration migration restores user ID auto-increment after an earlier rename. It creates owner foreign keys for Records and Meals with restricted deletion. EF converts DateOnly to the provider's DateTime representation while retaining SQL DATE and ISO date JSON.
-- Apply EF migrations through `AddProfileDailyGoals` before starting this version. Check existing databases for manually created tables first. The migration leaves legacy `Records` intact and does not copy its rows. The old `/api/records/*` routes still access that table. Entries saved only there stay out of the new history, dashboard and chat.
+- Sleep and exercise saves lock the user row before reading daily totals. The lock lasts until the transaction finishes, so overlapping requests cannot both use the same remaining allowance.
+- Home submits all supplied values in one request to `POST /api/log-record`. If any value exceeds the daily limit, nothing from that request is saved.
 - Dashboard and Chat aggregate `sleep_records`, `exercise_records` and `meal_records` by signed-in profile and calendar date. Sleep and exercise exclude soft-deleted rows. Meal deletion removes the row. Missing values return `null` and a saved zero returns `0`.
 - Do not apply the old standalone retrieval project's InitialCreate on top of this migration chain. An existing standalone database needs a team-reviewed import plan.
 
@@ -202,14 +213,10 @@ Paths are relative to the API host. `{id}` is a positive row ID. Lists are sorte
 | Sleep | GET, PUT, DELETE | /api/sleep/{id} | PUT date, sleepHours | Record or 204 on delete | Yes | Sleep | MySQL |
 | Exercise | GET, POST | /api/exercise | POST date, activity, exerciseMinutes, optional notes | List or created record | Yes | Exercise | MySQL |
 | Exercise | GET, PUT, DELETE | /api/exercise/{id} | PUT exercise fields | Record or 204 on delete | Yes | Exercise | MySQL |
-| Legacy sleep | GET | /api/records/sleep | — | SleepRecordDto[] | Yes | Records | MySQL |
-| Legacy exercise | GET | /api/records/exercise | — | ExerciseRecordDto[] | Yes | Records | MySQL |
-| Record detail | GET | /api/records/{id} | — | WellnessRecord | Yes | Records | MySQL |
+| Meal photo | GET | /api/meals/{id}/photo | — | Image or 404 | Yes | Meals | MySQL |
 | Meals | GET, POST | /api/meals | POST date, calories, optional meal details and photo | List or created meal | Yes | Meals | MySQL |
 | Meal detail | GET, DELETE | /api/meals/{id} | — | Meal or 204 on delete | Yes | Meals | MySQL |
-| Legacy sleep | PUT | /api/records/sleep/{id} | date, sleepHours | 204 | Yes | Update | MySQL |
-| Legacy exercise | PUT | /api/records/exercise/{id} | date, activity, exerciseMinutes | 204 | Yes | Update | MySQL |
-| Nutrition | PUT | /api/meals/{id} | date, name, calories | 204 | Yes | Update | MySQL |
+| Nutrition | PUT | /api/meals/{id} | date, calories, optional meal details and photo | 204 | Yes | Update | MySQL |
 
 Example login exchange, with sensitive values omitted.
 
@@ -231,7 +238,7 @@ Example GET response and corresponding PUT body for sleep. The same date format 
 {"date":"2026-12-23","sleepHours":8}
 ```
 
-A sleep update accepts 0–24 hours, exercise requires an activity and at least one minute, and meals require a name and non-negative calories. The phone reloads history after a successful edit. A 400 indicates invalid input. A 401 means credentials failed or the session is absent, expired or revoked. A 403 retains the session. A missing, deleted, wrong-category or other user's row returns 404 for a targeted update. The no-database demo returns 503 for an authenticated Dashboard request.
+Sleep entries allow 0–24 hours. Exercise uses whole minutes, up to 1,440 per day. Edits exclude the entry being changed from the previous total. Meals require 1–99,999 whole kcal. The name and photo are optional. An empty field in Log record skips that metric.
 
 ## Security and configuration
 
@@ -251,11 +258,11 @@ All current database accounts have role USER. Only the in-memory demo supplies a
 
 ## Extend and test
 
-Follow the existing controller → service → context flow. Define an input DTO with validation, use `User.ProfileId()` after authentication and include ownership in the database predicate. Example from the update service below.
+Use `User.ProfileId()` from the authenticated session. Scope the query to the owner and active records before reading or editing them, as in `SleepService`.
 
 ```csharp
-private IQueryable<WellnessRecord> OwnedRecord(int id, int profileId) =>
-    db.Records.Where(r => r.Id == id && r.ProfileId == profileId && !r.Deleted);
+private IQueryable<SleepRecord> ActiveRecords(int profileId) =>
+    db.SleepRecords.Where(r => r.ProfileId == profileId && !r.Deleted);
 ```
 
 Register new services in Program.cs, mirror the JSON in a Kotlin data class, add the Retrofit route and repository method, then add success and permission-denial tests. Return an empty list for a valid empty history. Test with two distinct users and check the actual database after a write.
@@ -275,7 +282,7 @@ Both features use the same [OpenRouter key](https://openrouter.ai/settings/keys)
 **1. Start MySQL and the .NET API.** Start in the repository root in PowerShell.
 
 - **New database** — follow [Fresh isolated MySQL setup](#fresh-isolated-mysql-setup) through step 3, including `database/jwt.sql`. Quick login without MySQL cannot read records or save suggestions.
-- **Existing development database** — stop your previous API process. In the terminal with your local `JWT_DEMO_MYSQL` connection, run the commands below. They apply pending migrations including `AddRecommendations` and `AddProfileDailyGoals` and start the API. Keep this terminal open.
+- **Existing development database** — read the [migration warning](#existing-databases) first. Stop your previous API process and run these commands in the terminal with your local `JWT_DEMO_MYSQL` connection.
 
 ```powershell
 Set-Location backend/AndroidBackend

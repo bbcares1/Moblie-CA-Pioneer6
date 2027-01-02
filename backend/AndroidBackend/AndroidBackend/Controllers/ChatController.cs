@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AndroidBackend.Controllers;
 
+// Author: bbcares1
 [Authorize, ApiController, Route("api/chat")]
 [ResponseCache(NoStore = true)]
 public sealed class ChatController(ChatService chat) : ControllerBase

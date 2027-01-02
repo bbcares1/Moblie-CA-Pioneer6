@@ -49,13 +49,9 @@ builder.Services.AddScoped<SleepService>();
 builder.Services.AddScoped<ExerciseService>();
 builder.Services.AddScoped<NutritionService>();
 builder.Services.AddScoped<LogRecordService>();
-builder.Services.AddScoped<RecordsService>();
-builder.Services.AddScoped<GoalsService>();
 builder.Services.AddScoped<ChatService>();
 builder.Services.AddScoped<AgentService>();
 builder.Services.AddMemoryCache();
-builder.Services.AddScoped<SessionService>();
-builder.Services.AddScoped<RefreshTokenService>();
 builder.Services.AddScoped<PromptService>();
 
 builder.Services.AddHttpClient("FastAPI", client =>

@@ -16,6 +16,7 @@ import org.junit.Before
 import org.junit.Rule
 import android.os.SystemClock
 import com.example.androidapp.databinding.FragmentDashboardBinding
+import com.example.androidapp.databinding.SheetEditorBinding
 import org.junit.Test
 
 // Authors: bbcares1, Ryan, Junie, Tai Yu Ko and Imran
@@ -43,6 +44,22 @@ class DashboardTest {
         activity.scenario.onActivity { main ->
             val host = main.supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
             assertEquals(id, host.navController.currentDestination?.id)
+        }
+    }
+
+    @Test
+    fun profileIsLockedWhileLoading() {
+        activity.scenario.onActivity { main ->
+            val host = main.supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
+            host.navController.navigate(R.id.profile)
+            host.childFragmentManager.executePendingTransactions()
+            val sheet = host.childFragmentManager.fragments.filterIsInstance<androidx.fragment.app.DialogFragment>().single()
+            val form = SheetEditorBinding.bind(sheet.requireView())
+            assertEquals(main.getString(R.string.your_profile), form.title.text.toString())
+            assertEquals(main.getString(R.string.profile_loading), form.save.text.toString())
+            val fields = listOf(form.firstName, form.heightCm, form.weightKg, form.sleepHours,
+                form.exerciseMinutes, form.calories, form.save)
+            for (field in fields) assertEquals(false, field.isEnabled)
         }
     }
 

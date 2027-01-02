@@ -1,5 +1,4 @@
 <resources>
-    <string name="chatbot">Chatbot</string>
     <string name="chat_title">Wellness chat</string>
     <string name="chat_subtitle">AI assistant · General wellness only</string>
     <string name="chat_welcome">What would you like to explore?</string>
