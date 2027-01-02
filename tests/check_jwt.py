@@ -31,11 +31,14 @@ def run_tests(port, passwords, expiry):
         data = {"username": name, "password": passwords[name]}
         return check(port, "POST", "login", 200, data=data)["token"]
 
+    profile_update = {"displayName": "Test"}
     first = login("student1")
     if expiry:
         check(port, "GET", "me", 200, first)
         time.sleep(4)
         check(port, "GET", "me", 401, first)
+        check(port, "GET", "/api/profile/me", 401, first)
+        check(port, "PUT", "/api/profile/me", 401, first, profile_update)
         print("PASS  Expiry changes 200 to 401")
         return
 
@@ -44,6 +47,15 @@ def run_tests(port, passwords, expiry):
     check(port, "GET", "me", 401, "invalid")
     check(port, "POST", "logout", 401)
     print("PASS  Invalid credentials, missing and invalid tokens")
+
+    check(port, "GET", "/api/profile/me", 401)
+    check(port, "PUT", "/api/profile/me", 401, data=profile_update)
+    chat = {"message": "How was my sleep?", "offsetMinutes": 480,
+            "goals": {"sleepHours": 8, "exerciseMinutes": 30, "calories": 2000}}
+    check(port, "POST", "/api/chat", 401, data=chat)
+    check(port, "GET", "/api/meals/1/photo", 401)
+    print("PASS  Profile, chat and meal photos require a token")
+
     profile = check(port, "GET", "me", 200, first)
     if profile["profileId"] != 1 or profile["role"] != "USER":
         raise AssertionError("Wrong student identity")
@@ -77,6 +89,8 @@ def run_tests(port, passwords, expiry):
     second = login("student1")
     check(port, "POST", "logout", 204, first)
     check(port, "GET", "me", 401, first)
+    check(port, "GET", "/api/profile/me", 401, first)
+    check(port, "PUT", "/api/profile/me", 401, first, profile_update)
     for token in [other, second, admin]:
         check(port, "GET", "me", 200, token)
         check(port, "POST", "logout", 204, token)
