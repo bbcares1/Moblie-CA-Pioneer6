@@ -129,7 +129,7 @@ internal class MealFormFragment : DialogFragment() {
         binding.status.isVisible = false
         val name = binding.mealName.text.toString().trim()
         val calories = binding.mealCalories.text.toString().toIntOrNull()
-        val validCalories = calories != null && calories in 0..MAX_CALORIES
+        val validCalories = calories != null && calories in 1..MAX_CALORIES
         if (!validCalories) binding.caloriesLayout.error = getString(R.string.meal_calorie_error, MAX_CALORIES)
         if (calories == null || !validCalories) return
 
