@@ -1,6 +1,7 @@
 """Jia | Run only on a local test server with two seeded student accounts."""
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 
 
@@ -14,6 +15,8 @@ def run(port, first_password, second_password):
             client.request(method, "/api/" + path, json.dumps(data) if data else None, headers)
             response = client.getresponse()
             raw = response.read()
+            if expected is None:
+                return response.status
             if response.status != expected:
                 raise AssertionError(f"{method} {path}: expected {expected}, got {response.status}")
             return json.loads(raw) if raw else None
@@ -42,6 +45,47 @@ def run(port, first_password, second_password):
     call("PUT", item, 404, second, entry)
     call("DELETE", item, 404, second)
     call("PUT", item, 400, first, dict(entry, sleepHours=25))
+    # Both entry points enforce the same daily total before writing anything.
+    def snapshot():
+        return [call("GET", path, 200, first) for path in ("sleep", "exercise", "meals")]
+
+    before = snapshot()
+    for path in ("sleep", "log-record"):
+        payload = dict(entry, sleepHours=18)
+        if path == "log-record":
+            payload.update(exerciseMinutes=30, calories=300)
+        error = call("POST", path, 400, first, payload)
+        assert error["code"] == "daily_sleep_limit" and error["remainingHours"] == 16.5
+        assert snapshot() == before
+
+    other = call("POST", "sleep", 201, second, dict(entry, sleepHours=24))
+    call("DELETE", f"sleep/{other['id']}", 204, second)
+    call("POST", "log-record", 204, first, dict(entry, sleepHours=16.5))
+    extra = next(r for r in call("GET", "sleep", 200, first)
+                 if r["date"] == entry["date"] and r["id"] != created["id"])
+    assert extra["sleepHours"] == 16.5
+    assert call("PUT", item, 400, first, dict(entry, sleepHours=8))["remainingHours"] == 7.5
+    assert call("GET", item, 200, first)["sleepHours"] == 7.5
+    moved = dict(entry, date="2026-12-23", sleepHours=8)
+    call("PUT", item, 200, first, moved)
+    call("PUT", item, 400, first, dict(entry, sleepHours=8))
+    assert call("GET", item, 200, first)["date"] == moved["date"]
+    call("DELETE", f"sleep/{extra['id']}", 204, first)
+    call("PUT", item, 200, first, dict(entry, sleepHours=24))
+    call("PUT", item, 200, first, entry)
+    print("PASS Daily sleep limit: both routes, atomic rejection, edits, dates, owners, deletion")
+
+    # A Home save racing a Records save must not create two 13-hour entries.
+    race = dict(entry, date="2026-12-22", sleepHours=13)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        direct, shared = pool.map(lambda path: call("POST", path, None, first, race),
+                                  ("sleep", "log-record"))
+    assert (direct, shared) in [(201, 400), (400, 204)]
+    rows = [r for r in call("GET", "sleep", 200, first) if r["date"] == race["date"]]
+    assert len(rows) == 1 and rows[0]["sleepHours"] == 13
+    call("DELETE", f"sleep/{rows[0]['id']}", 204, first)
+    print("PASS Concurrent Sleep and Log record submissions")
+
     # Optional notes, including clients which only send the date and hours.
     long_note = "x" * 501
     call("POST", "sleep", 400, first, dict(entry, notes=long_note))

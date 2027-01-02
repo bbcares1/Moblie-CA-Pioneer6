@@ -34,6 +34,7 @@ class SleepRepository(
 
     private suspend fun <T> execute(request: suspend (String) -> Response<T>): Response<T> {
         val response = authorizedCall(storage, request) ?: throw SessionExpiredException()
+        response.checkSleepLimit()
         if (!response.isSuccessful) throw HttpException(response)
         return response
     }

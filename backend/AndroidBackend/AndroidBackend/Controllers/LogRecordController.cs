@@ -8,6 +8,7 @@ namespace AndroidBackend.Controllers;
 
 // Author: Junie
 [ApiController]
+[DailySleepLimit]
 [Authorize]
 [Route("api/log-record")]
 public class LogRecordController(LogRecordService service) : ControllerBase

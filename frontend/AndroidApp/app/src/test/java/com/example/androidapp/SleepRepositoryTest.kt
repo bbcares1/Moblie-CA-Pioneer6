@@ -5,6 +5,7 @@ import com.example.androidapp.jwt.JwtSession
 import com.example.androidapp.model.UpdateRecordDto
 import com.example.androidapp.repository.SessionExpiredException
 import com.example.androidapp.repository.SleepRepository
+import com.example.androidapp.repository.DailySleepLimit
 import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
@@ -37,6 +38,14 @@ class SleepRepositoryTest {
             override fun clearSession() { token = "" }
         }
         repository = SleepRepository(session, api)
+    }
+
+    @Test
+    fun reportsRemainingSleepHours() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(400)
+            .setBody("""{"code":"daily_sleep_limit","remainingHours":16.5}"""))
+        val error = runCatching { repository.create(UpdateRecordDto.Sleep("2026-12-24", 18.0)) }.exceptionOrNull()
+        assertEquals("16.5", (error as DailySleepLimit).remainingHours)
     }
 
     @After

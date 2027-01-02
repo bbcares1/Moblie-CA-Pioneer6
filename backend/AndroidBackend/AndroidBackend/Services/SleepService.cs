@@ -6,12 +6,38 @@ using Microsoft.EntityFrameworkCore;
 namespace AndroidBackend.Services;
 
 // Author: Jia
+public sealed class DailySleepLimitException(decimal remainingHours) : Exception
+{
+    public decimal RemainingHours { get; } = remainingHours;
+}
+
 public class SleepService(WellnessDbContext db)
 {
     public bool IsConfigured => db.IsConfigured;
 
     private IQueryable<SleepRecord> ActiveRecords(int profileId) =>
         db.SleepRecords.Where(r => r.ProfileId == profileId && !r.Deleted);
+
+    // Both entry points hold the same user lock until SaveChanges commits.
+    // Lock before reading so two simultaneous saves cannot spend the same hours.
+    internal async Task LockProfileAsync(int profileId, CancellationToken ct = default)
+    {
+        await db.Database.SqlQuery<int>(
+            $"SELECT UserId FROM users WHERE UserId = {profileId} FOR UPDATE").ToListAsync(ct);
+    }
+
+    internal async Task ValidateDailyLimitAsync(int profileId, DateOnly date, double hours,
+        int? excludeId = null, CancellationToken ct = default)
+    {
+        var records = ActiveRecords(profileId).Where(r => r.Date == date);
+        if (excludeId is int id) records = records.Where(r => r.Id != id);
+
+        // Sum decimal hours so 0.1 + 0.2 + 23.7 is accepted at the boundary.
+        var values = await records.Select(r => r.SleepHours).ToListAsync(ct);
+        var remaining = 24m - values.Sum(value => (decimal)value);
+        if ((decimal)hours > remaining)
+            throw new DailySleepLimitException(Math.Max(0m, remaining));
+    }
 
     private static string? CleanNotes(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -42,6 +68,9 @@ public class SleepService(WellnessDbContext db)
 
     public async Task<SleepRecordDto> CreateAsync(int profileId, SleepRequest request)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await LockProfileAsync(profileId);
+        await ValidateDailyLimitAsync(profileId, request.Date!.Value, request.SleepHours!.Value);
         var now = DateTime.UtcNow;
         var record = new SleepRecord
         {
@@ -54,13 +83,17 @@ public class SleepService(WellnessDbContext db)
         };
         db.SleepRecords.Add(record);
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return ToDto(record);
     }
 
     public async Task<SleepRecordDto?> UpdateAsync(int profileId, int id, SleepRequest request)
     {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await LockProfileAsync(profileId);
         var record = await ActiveRecords(profileId).FirstOrDefaultAsync(r => r.Id == id);
         if (record == null) return null;
+        await ValidateDailyLimitAsync(profileId, request.Date!.Value, request.SleepHours!.Value, id);
 
         record.Date = request.Date!.Value;
         record.SleepHours = request.SleepHours!.Value;
@@ -68,6 +101,7 @@ public class SleepService(WellnessDbContext db)
         if (request.Notes != null) record.Notes = CleanNotes(request.Notes);
         record.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return ToDto(record);
     }
 
