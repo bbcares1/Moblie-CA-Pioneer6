@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException
+"""Authors: bbcares1 and Imran"""
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from services.chatbot import generate_reply
@@ -25,7 +26,7 @@ class ChatResponse(BaseModel):
 
 @router.post("/chat")
 def chat(request: ChatRequest) -> ChatResponse:
-    system = request.system + "\nReturn a JSON object with only the final answer in reply."
+    system = request.system
     messages = [{"role": "system", "content": system}]
     # Leave room for the current records and question even after long multi-turn chats.
     budget = 12000 - len((system + request.message).encode())
@@ -39,10 +40,5 @@ def chat(request: ChatRequest) -> ChatResponse:
         messages.append({"role": "user", "content": turn.question})
         messages.append({"role": "assistant", "content": turn.reply})
     messages.append({"role": "user", "content": request.message})
-    try:
-        reply = generate_reply(messages, request.requestId)
-    except TimeoutError:
-        raise HTTPException(504, "Model timed out.") from None
-    except (OSError, ValueError):
-        raise HTTPException(502, "Local model unavailable.") from None
+    reply = generate_reply(messages, request.requestId)
     return ChatResponse(reply=reply, requestId=request.requestId)

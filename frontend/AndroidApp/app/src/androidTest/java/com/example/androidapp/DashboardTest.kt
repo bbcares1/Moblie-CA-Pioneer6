@@ -18,7 +18,7 @@ import android.os.SystemClock
 import com.example.androidapp.databinding.FragmentDashboardBinding
 import org.junit.Test
 
-// Authors: bbcares1, Ryan and Junie
+// Authors: bbcares1, Ryan, Junie, Tai Yu Ko and Imran
 class DashboardTest {
     @get:Rule val activity = ActivityScenarioRule(MainActivity::class.java)
 
@@ -54,11 +54,30 @@ class DashboardTest {
         onView(withId(R.id.profile)).perform(click())
         checkDestination(R.id.profile)
         onView(withId(R.id.firstName)).perform(replaceText("Draft"), closeSoftKeyboard())
+        onView(withId(R.id.heightCm)).perform(replaceText("177"), closeSoftKeyboard())
+        onView(withId(R.id.weightKg)).perform(replaceText("72"), closeSoftKeyboard())
+        onView(withId(R.id.sleepHours)).perform(replaceText("7.5"), closeSoftKeyboard())
+        onView(withId(R.id.exerciseMinutes)).perform(replaceText("45"), closeSoftKeyboard())
+        onView(withId(R.id.calories)).perform(replaceText("2100"), closeSoftKeyboard())
         activity.scenario.recreate()
         onView(withId(R.id.firstName)).check(matches(withText("Draft"))).perform(closeSoftKeyboard())
+        onView(withId(R.id.heightCm)).check(matches(withText("177")))
+        onView(withId(R.id.weightKg)).check(matches(withText("72")))
+        onView(withId(R.id.sleepHours)).check(matches(withText("7.5")))
+        onView(withId(R.id.exerciseMinutes)).check(matches(withText("45")))
+        onView(withId(R.id.calories)).check(matches(withText("2100")))
         pressBack()
         onView(withId(R.id.greeting)).inRoot(not(isDialog())).check(matches(withText(before)))
         checkDestination(R.id.home)
+    }
+
+    @Test
+    fun accountBackReturnsToProfileWithoutSigningOut() {
+        onView(withId(R.id.profile)).perform(click())
+        onView(withId(R.id.accountButton)).perform(click())
+        onView(withId(R.id.back_button)).perform(click())
+        checkDestination(R.id.profile)
+        onView(withId(R.id.firstName)).check(matches(isDisplayed()))
     }
 
     @Test
@@ -135,6 +154,7 @@ class DashboardTest {
         checkDestination(R.id.logRecordSheet)
         onView(withText(R.string.log_record_empty)).check(matches(isDisplayed()))
         pressBack()
+        onView(withId(R.id.logRecord)).inRoot(not(isDialog())).check(matches(isDisplayed()))
         checkDestination(R.id.home)
     }
 }

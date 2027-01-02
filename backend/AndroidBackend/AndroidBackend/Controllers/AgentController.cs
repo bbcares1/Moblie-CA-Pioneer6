@@ -32,7 +32,7 @@ public class AgentController(AgentService agent, WellnessDbContext db, IMemoryCa
         }
         catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
         {
-            return Problem(statusCode: 429, title: "Free model request limit reached.");
+            return Problem(statusCode: 429, title: "AI request limit reached.");
         }
         catch (Exception e) when (e is HttpRequestException or InvalidDataException or System.Text.Json.JsonException)
         {

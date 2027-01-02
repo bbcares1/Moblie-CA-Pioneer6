@@ -13,7 +13,9 @@ internal fun SheetEditorBinding.bindEditor(
     profile: Profile,
     totals: DailyTotals,
     editProfile: Boolean,
-    onSave: (Profile, DailyTotals) -> Unit
+    onSave: (Profile, DailyTotals) -> Unit,
+    draft: ProfileEditorDraft? = null,
+    onDraftChanged: (ProfileEditorDraft) -> Unit = {}
 ) {
     profileFields.isVisible = editProfile
     hint.isVisible = !editProfile
@@ -22,9 +24,13 @@ internal fun SheetEditorBinding.bindEditor(
         title.setText(R.string.your_profile)
         save.setText(R.string.save_profile)
 
-        firstName.setText(profile.name)
-        heightCm.setText(profile.heightCm.takeIf { it > 0 }?.display())
-        weightKg.setText(profile.weightKg.takeIf { it > 0 }?.display())
+        val initialDraft = draft ?: ProfileEditorDraft.from(profile)
+        firstName.setText(initialDraft.name)
+        heightCm.setText(initialDraft.heightCm)
+        weightKg.setText(initialDraft.weightKg)
+        sleepHours.setText(initialDraft.sleepGoalHours)
+        exerciseMinutes.setText(initialDraft.exerciseGoalMinutes)
+        calories.setText(initialDraft.nutritionGoalCalories)
     }
 
     val initial = if (editProfile) {
@@ -33,23 +39,25 @@ internal fun SheetEditorBinding.bindEditor(
         totals
     }
 
-    if (editProfile) sleepHours.setText(initial.sleepHours.display())
+    if (!editProfile) sleepHours.setText(initial.sleepHours.display())
 
-    exerciseMinutes.setText(
-        String.format(
-            Locale.ENGLISH,
-            "%d",
-            initial.exerciseMinutes
+    if (!editProfile) {
+        exerciseMinutes.setText(
+            String.format(
+                Locale.ENGLISH,
+                "%d",
+                initial.exerciseMinutes
+            )
         )
-    )
 
-    calories.setText(
-        String.format(
-            Locale.ENGLISH,
-            "%d",
-            initial.calories
+        calories.setText(
+            String.format(
+                Locale.ENGLISH,
+                "%d",
+                initial.calories
+            )
         )
-    )
+    }
 
     fun readInputs(): Pair<Profile, DailyTotals>? {
 
@@ -126,19 +134,33 @@ internal fun SheetEditorBinding.bindEditor(
         }
     }
 
-    listOf(
+    val editors = listOf(
         firstName,
         heightCm,
         weightKg,
         sleepHours,
         exerciseMinutes,
         calories
-    ).forEach { editText ->
-
+    )
+    editors.forEach { editText ->
         editText.doAfterTextChanged {
+            if (editProfile) {
+                onDraftChanged(
+                    ProfileEditorDraft(
+                        name = firstName.text.toString(),
+                        heightCm = heightCm.text.toString(),
+                        weightKg = weightKg.text.toString(),
+                        sleepGoalHours = sleepHours.text.toString(),
+                        exerciseGoalMinutes = exerciseMinutes.text.toString(),
+                        nutritionGoalCalories = calories.text.toString()
+                    )
+                )
+            }
             save.isEnabled = readInputs() != null
         }
     }
+
+    save.isEnabled = readInputs() != null
 
     save.setOnClickListener {
 

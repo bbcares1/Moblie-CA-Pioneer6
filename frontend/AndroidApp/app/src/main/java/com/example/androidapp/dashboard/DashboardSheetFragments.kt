@@ -1,5 +1,6 @@
 package com.example.androidapp.dashboard
 
+import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -38,12 +39,14 @@ internal abstract class DashboardSheet(
 
 // Authors: bbcares1, f11620196-cell and Tai Yu Ko
 internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
+    private var isSaving = false
 
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?
     ) {
         super.onViewCreated(view, savedInstanceState)
+        isSaving = false
 
         val profile = dashboard.current.profile
         val binding = SheetEditorBinding.bind(view)
@@ -63,38 +66,16 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
             TokenStorage(requireContext())
         )
 
-        // Load saved Profile and Daily Goals from Backend.
-        binding.save.isEnabled = false
+        fun showEditor(loadedProfile: Profile, draft: ProfileEditorDraft?) {
+            binding.bindEditor(
+                loadedProfile,
+                DailyTotals(0.0, 0, 0),
+                editProfile = true,
+                onSave = { updatedProfile, _ ->
+                    if (isSaving) return@bindEditor
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val saved = repository.getProfile()
-
-                val loadedProfile = if (saved != null) {
-                    profile.copy(
-                        name = saved.displayName ?: profile.name,
-                        heightCm = saved.heightCm ?: 0.0,
-                        weightKg = saved.weightKg ?: 0.0,
-                        goals = DailyTotals(
-                            saved.sleepGoalHours,
-                            saved.exerciseGoalMinutes,
-                            saved.nutritionGoalCalories
-                        )
-                    )
-                } else {
-                    profile
-                }
-
-                dashboard.saveProfile(loadedProfile)
-
-                // Display Profile editor.
-                binding.bindEditor(
-                    loadedProfile,
-                    DailyTotals(0.0, 0, 0),
-                    editProfile = true
-                ) { updatedProfile, _ ->
-
-                    binding.save.isEnabled = false
+                    isSaving = true
+                    setProfileInputsEnabled(binding, false)
 
                     viewLifecycleOwner.lifecycleScope.launch {
                         try {
@@ -102,25 +83,16 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
                                 displayName = updatedProfile.name,
                                 heightCm = updatedProfile.heightCm,
                                 weightKg = updatedProfile.weightKg,
-                                sleepGoalHours =
-                                    updatedProfile.goals.sleepHours,
-                                exerciseGoalMinutes =
-                                    updatedProfile.goals.exerciseMinutes,
-                                nutritionGoalCalories =
-                                    updatedProfile.goals.calories
+                                sleepGoalHours = updatedProfile.goals.sleepHours,
+                                exerciseGoalMinutes = updatedProfile.goals.exerciseMinutes,
+                                nutritionGoalCalories = updatedProfile.goals.calories
                             )
 
-                            // Save Profile and Daily Goals to Backend.
-                            val savedProfile =
-                                repository.saveProfile(request)
-
+                            val savedProfile = repository.saveProfile(request)
                             val confirmedProfile = updatedProfile.copy(
-                                name = savedProfile.displayName
-                                    ?: updatedProfile.name,
-                                heightCm = savedProfile.heightCm
-                                    ?: updatedProfile.heightCm,
-                                weightKg = savedProfile.weightKg
-                                    ?: updatedProfile.weightKg,
+                                name = savedProfile.displayName ?: updatedProfile.name,
+                                heightCm = savedProfile.heightCm ?: updatedProfile.heightCm,
+                                weightKg = savedProfile.weightKg ?: updatedProfile.weightKg,
                                 goals = DailyTotals(
                                     savedProfile.sleepGoalHours,
                                     savedProfile.exerciseGoalMinutes,
@@ -128,17 +100,14 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
                                 )
                             )
 
-                            // Update Home after Backend success.
                             dashboard.saveProfile(confirmedProfile)
-
+                            dashboard.clearProfileDraft()
                             findNavController().popBackStack()
-
                         } catch (e: CancellationException) {
                             throw e
-
                         } catch (e: Exception) {
-                            binding.save.isEnabled = true
-
+                            isSaving = false
+                            setProfileInputsEnabled(binding, true)
                             Toast.makeText(
                                 requireContext(),
                                 "Unable to save profile: ${e.message}",
@@ -146,18 +115,83 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
                             ).show()
                         }
                     }
+                },
+                draft = draft,
+                onDraftChanged = dashboard::saveProfileDraft
+            )
+        }
+
+        val existingDraft = dashboard.currentProfileDraft
+        if (existingDraft != null) {
+            showEditor(profile, existingDraft)
+        } else {
+            binding.save.isEnabled = false
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val saved = repository.getProfile()
+
+                    // A response from an earlier load must not replace a draft.
+                    dashboard.currentProfileDraft?.let { draft ->
+                        showEditor(profile, draft)
+                        return@launch
+                    }
+
+                    val loadedProfile = if (saved != null) {
+                        profile.copy(
+                            name = saved.displayName ?: profile.name,
+                            heightCm = saved.heightCm ?: 0.0,
+                            weightKg = saved.weightKg ?: 0.0,
+                            goals = DailyTotals(
+                                saved.sleepGoalHours,
+                                saved.exerciseGoalMinutes,
+                                saved.nutritionGoalCalories
+                            )
+                        )
+                    } else {
+                        profile
+                    }
+
+                    dashboard.saveProfile(loadedProfile)
+                    showEditor(loadedProfile, null)
+
+                } catch (e: CancellationException) {
+                    throw e
+
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Unable to load profile: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
-
-            } catch (e: CancellationException) {
-                throw e
-
-            } catch (e: Exception) {
-                Toast.makeText(
-                    requireContext(),
-                    "Unable to load profile: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
             }
         }
+    }
+
+    override fun onCancel(dialog: DialogInterface) {
+        dashboard.clearProfileDraft()
+        super.onCancel(dialog)
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        if (activity?.isChangingConfigurations == false) {
+            dashboard.clearProfileDraft()
+        }
+        super.onDismiss(dialog)
+    }
+
+    private fun setProfileInputsEnabled(
+        binding: SheetEditorBinding,
+        enabled: Boolean
+    ) {
+        listOf(
+            binding.firstName,
+            binding.heightCm,
+            binding.weightKg,
+            binding.sleepHours,
+            binding.exerciseMinutes,
+            binding.calories
+        ).forEach { it.isEnabled = enabled }
+        binding.save.isEnabled = enabled
     }
 }

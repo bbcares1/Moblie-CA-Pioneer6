@@ -16,7 +16,7 @@
     <string name="meal_remove_photo">Remove photo</string>
     <string name="meal_photo_failed">Could not open that photo. Try another one.</string>
     <string name="meal_no_camera">No camera app is available. Choose a photo from the gallery.</string>
-    <string name="meal_calorie_error">Enter a whole number from 0 to %1$d</string>
+    <string name="meal_calorie_error">Enter a whole number from 1 to %1$d</string>
     <string name="meal_save">Save</string>
     <string name="meal_saved">Meal saved.</string>
     <string name="meal_delete">Delete</string>

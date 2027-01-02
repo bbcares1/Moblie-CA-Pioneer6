@@ -13,7 +13,7 @@ public record MealRequest : IValidatableObject
     [StringLength(100)]
     public string? Name { get; init; }
 
-    [Required, Range(0, 99999)]
+    [Required, Range(1, 99999)]
     public int? Calories { get; init; }
 
     [AllowedValues(null, "Breakfast", "Lunch", "Dinner", "Snack")]

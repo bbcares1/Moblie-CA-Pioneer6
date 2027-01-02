@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Author: Imran -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@color/page" android:orientation="vertical">
 
@@ -12,7 +13,7 @@
             android:contentDescription="@string/agent_back"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_chat_send" android:rotation="-90"
-            android:tint="@color/primary" />
+            app:tint="@color/primary" />
         <TextView android:id="@+id/title" style="@style/SheetTitle"
             android:textSize="21sp" android:layout_marginStart="6dp" />
     </LinearLayout>
