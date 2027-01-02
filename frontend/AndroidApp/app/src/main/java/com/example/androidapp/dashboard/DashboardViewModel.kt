@@ -16,6 +16,7 @@ internal data class DashboardState(
     val status: Int = R.string.loading_records
 ) : Serializable
 
+// Author: Tai Yu Ko
 internal data class ProfileEditorDraft(
     val name: String,
     val heightCm: String,

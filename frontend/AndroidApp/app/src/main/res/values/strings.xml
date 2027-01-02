@@ -28,6 +28,9 @@
     <string name="log_record_saved">Record saved.</string>
     <string name="your_profile">Your Profile</string>
     <string name="save_profile">Save Profile</string>
+    <string name="profile_loading">Loading profile…</string>
+    <string name="profile_load_failed">Could not load your profile.</string>
+    <string name="profile_save_failed">Could not save your profile. Please try again.</string>
     <string name="save_record">Save record</string>
     <string name="invalid_range">Enter a value from %1$s to %2$s</string>
     <string name="name_required">Enter a name</string>
