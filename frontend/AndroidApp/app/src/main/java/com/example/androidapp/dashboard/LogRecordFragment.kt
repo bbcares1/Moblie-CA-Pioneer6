@@ -130,7 +130,7 @@ internal class LogRecordFragment : DashboardSheet(R.layout.sheet_editor) {
 
         val kcal = binding.calories
             .takeIf { !it.text.isNullOrBlank() }
-            ?.readNumber(0.0, 99999.0)
+            ?.readNumber(1.0, 99999.0)
 
         if (fields.any { it.error != null }) return
 
