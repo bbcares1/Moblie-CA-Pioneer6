@@ -15,6 +15,7 @@ import com.example.androidapp.api.UpdateProfileRequest
 import com.example.androidapp.databinding.SheetEditorBinding
 import com.example.androidapp.jwt.TokenStorage
 import com.example.androidapp.repository.ProfileRepository
+import com.example.androidapp.repository.SessionExpiredException
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -37,7 +38,7 @@ internal abstract class DashboardSheet(
     }
 }
 
-// Authors: bbcares1, f11620196-cell and Tai Yu Ko
+// Authors: bbcares1, f11620196-cell, Tai Yu Ko and Ryan
 internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
     private var isSaving = false
 
@@ -105,6 +106,8 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
                             findNavController().popBackStack()
                         } catch (e: CancellationException) {
                             throw e
+                        } catch (_: SessionExpiredException) {
+                            requireActivity().returnToLogin(R.string.jwt_expired)
                         } catch (e: Exception) {
                             isSaving = false
                             setProfileInputsEnabled(binding, true)
@@ -156,7 +159,8 @@ internal class ProfileFragment : DashboardSheet(R.layout.sheet_editor) {
 
                 } catch (e: CancellationException) {
                     throw e
-
+                } catch (_: SessionExpiredException) {
+                    requireActivity().returnToLogin(R.string.jwt_expired)
                 } catch (e: Exception) {
                     Toast.makeText(
                         requireContext(),
