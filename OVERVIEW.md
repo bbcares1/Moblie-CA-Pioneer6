@@ -4,15 +4,15 @@
 
 ## At a glance
 
-The Android app signs in, loads the current user's wellness history and edits saved entries. One .NET process handles both authentication and records. **Home calculates today's totals on the phone.** Chat uses the current goals and seven days of saved totals. Daily previews stay on the phone. To change a saved record, open its history row and save the edit.
+The Kotlin app loads a user's saved profile, records and goals from .NET and MySQL. Home and Chat use the same daily totals. [Chat and goal review](BACKEND.md#run-the-wellness-agent) share one OpenRouter key on the FastAPI server.
 
 ```text
 Android Studio          VS Code or Visual Studio           MySQL
 Kotlin and XML          ASP.NET Core 10                     Test schema
 LoginActivity       →   LoginController → AuthService   →   users
 TokenStorage        ←   JwtService                      →   jwt_sessions
-DashboardFragment   →   RecordsController               →   Records
-MealsFragment       →   MealsController                 →   Meals
+DashboardFragment   →   DashboardController             →   daily totals
+MealFormFragment    →   MealsController                 →   meal_records
 UpdateActivity      →   UpdateController → UpdateService →  Records or Meals
 AccountActivity     →   LoginController.Logout          →   revoke session
 ```
@@ -23,13 +23,13 @@ AccountActivity     →   LoginController.Logout          →   revoke session
 |---|---|---|---|
 | Login | [LoginActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/LoginActivity.kt) | [LoginController](backend/AndroidBackend/AndroidBackend/Controllers/LoginController.cs) → [AuthService](backend/AndroidBackend/AndroidBackend/Services/AuthService.cs) | `users` |
 | JWT and logout | [AccountActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/AccountActivity.kt) → [authorizedCall](frontend/AndroidApp/app/src/main/java/com/example/androidapp/jwt/ApiService.kt) | [JWT checks](backend/AndroidBackend/AndroidBackend/Security/JwtAuthenticationFilter.cs) → [JwtService](backend/AndroidBackend/AndroidBackend/Services/JwtService.cs) | `jwt_sessions` |
-| Home, goals or profile | [DashboardFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardFragment.kt) → [cards](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardCards.kt) | [Identity](backend/AndroidBackend/AndroidBackend/Controllers/JwtController.cs) and three GETs | Local profile and preview |
-| Sleep or exercise | [History sheets](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) | [RecordsController](backend/AndroidBackend/AndroidBackend/Controllers/RecordsController.cs) | `Records` |
-| Nutrition | [Meals sheet](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardSheetFragments.kt) | [MealsController](backend/AndroidBackend/AndroidBackend/Controllers/MealsController.cs) | `Meals` |
-| Edit any category | [UpdateActivity](frontend/AndroidApp/app/src/main/java/com/example/androidapp/UpdateActivity.kt) → [UpdateRepository](frontend/AndroidApp/app/src/main/java/com/example/androidapp/repository/UpdateRepository.kt) | [UpdateController](backend/AndroidBackend/AndroidBackend/Controllers/UpdateController.cs) → [UpdateService](backend/AndroidBackend/AndroidBackend/Services/UpdateService.cs) | Existing ID and owner |
-| Chatbot | [ChatFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatFragment.kt) | [ChatController](backend/AndroidBackend/AndroidBackend/Controllers/ChatController.cs) → [FastAPI](backend/AIService/main.py) → Ollama | [Local setup](BACKEND.md#run-the-local-chatbot) |
+| Home and profile | [DashboardFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/dashboard/DashboardFragment.kt) | DashboardController and ProfileController | Daily totals and saved goals |
+| Sleep and exercise | [RecordsFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/records/RecordsFragment.kt) | SleepController and ExerciseController | `sleep_records`, `exercise_records` |
+| Nutrition | [MealFormFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/meals/MealFormFragment.kt) | MealsController and UpdateController | `meal_records` |
+| Goal review | [AgentFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/agent/AgentFragment.kt) | AgentController and AgentService | `recommendations` |
+| Chatbot | [ChatFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatFragment.kt) | [ChatController](backend/AndroidBackend/AndroidBackend/Controllers/ChatController.cs) → [FastAPI](backend/AIService/main.py) → OpenRouter | [Setup](BACKEND.md#run-the-wellness-agent) |
 
-**Still open** · Registration, creating and deleting records, persistent profile/goals and agent actions. A `Deleted` filter hides a flagged record. No DELETE endpoint exists.
+[Goal review](backend/AndroidBackend/AndroidBackend/Services/AgentService.cs) reads sleep and exercise summaries for the signed-in user. The API saves an agent suggestion only after approval.
 
 [Main pseudocode](#main-pseudocode) · [Directory map](#directory-map) · [Android](#android) · [Backend](#backend) · [Database](#database) · [Tests](#tests) · [Scaffolds](#scaffolds) · [Supporting files](#supporting-files)
 
@@ -131,7 +131,7 @@ Moblie-CA-Pioneer6/
 │   │   │   ├── Data/ and Migrations/  EF Core model and schema history
 │   │   │   └── Views/ and wwwroot/  MVC starter website
 │   │   └── database/                Separate session table script
-│   └── AIService/                   Local chat service
+│   └── AIService/                   Chat and goal review
 ├── tests/                           Standalone API checks
 └── *.md                             Overview, run guides and handover
 ```
@@ -315,17 +315,17 @@ Folder · [frontend/AndroidApp/app/src/androidTest/java/com/example/androidapp](
 ## Scaffolds
 These files preserve starting points for future work. Empty declarations supply no runtime behaviour. The implemented record paths are in [Backend](#backend).
 
-### Local chatbot
+### Chat and goal review
 
 Folder · [backend/AIService](backend/AIService)
 
 | File | Pseudocode or purpose |
 |---|---|
-| [main.py](backend/AIService/main.py) | Register [POST /chat](backend/AIService/routers/chat_router.py) and call [local Qwen](backend/AIService/services/chatbot.py). |
-| [requirements.txt](backend/AIService/requirements.txt) | Pin the FastAPI server dependencies for local inference. |
+| [main.py](backend/AIService/main.py) | Register [chat](backend/AIService/routers/chat_router.py) and [agent steps](backend/AIService/routers/agent_router.py). Both use [OpenRouter](backend/AIService/services/openrouter.py). |
+| [requirements.txt](backend/AIService/requirements.txt) | Pin the FastAPI and OpenAI SDK dependencies. |
 | [.gitignore](backend/AIService/.gitignore) | Keep Python environment and cache files out of version control. |
 
-### Chat API and remaining scaffolds
+### Chat and record APIs
 
 Folder · [backend/AndroidBackend/AndroidBackend](backend/AndroidBackend/AndroidBackend)
 
@@ -336,16 +336,16 @@ Folder · [backend/AndroidBackend/AndroidBackend](backend/AndroidBackend/Android
 | [Services/PromptService.cs](backend/AndroidBackend/AndroidBackend/Services/PromptService.cs) | Combine goals, measured totals and weekly statistics with instructions. |
 | [DTOs/ChatDtos.cs](backend/AndroidBackend/AndroidBackend/DTOs/ChatDtos.cs) | Validate goals, message, time offset and recent conversation turns. |
 | [Prompts/WellnessChat.txt](backend/AndroidBackend/AndroidBackend/Prompts/WellnessChat.txt) | Guide wellness replies and handling of missing data. |
-| [Controllers/DashboardController.cs](backend/AndroidBackend/AndroidBackend/Controllers/DashboardController.cs) | No dashboard endpoint. The phone currently adds the three lists. |
-| [Services/DashboardService.cs](backend/AndroidBackend/AndroidBackend/Services/DashboardService.cs) | No server-side aggregation yet. |
-| [Controllers/ProfileController.cs](backend/AndroidBackend/AndroidBackend/Controllers/ProfileController.cs) | No editable profile endpoint. Identity comes from JwtController. |
-| [Services/ProfileService.cs](backend/AndroidBackend/AndroidBackend/Services/ProfileService.cs) | No user profile persistence yet. |
+| [Controllers/DashboardController.cs](backend/AndroidBackend/AndroidBackend/Controllers/DashboardController.cs) | Read today's saved totals for the signed-in user. |
+| [Services/DailySummaryService.cs](backend/AndroidBackend/AndroidBackend/Services/DailySummaryService.cs) | Aggregate daily totals for Home, Chat and goal review. |
+| [Controllers/ProfileController.cs](backend/AndroidBackend/AndroidBackend/Controllers/ProfileController.cs) | Read and update the current user's profile. |
+| [Services/ProfileService.cs](backend/AndroidBackend/AndroidBackend/Services/ProfileService.cs) | Save measurements and goals in `user_profiles`. |
 | [Controllers/GoalsController.cs](backend/AndroidBackend/AndroidBackend/Controllers/GoalsController.cs) | No goals endpoint yet. |
-| [Services/GoalsService.cs](backend/AndroidBackend/AndroidBackend/Services/GoalsService.cs) | Goal changes currently stay in Android. |
-| [Controllers/SleepController.cs](backend/AndroidBackend/AndroidBackend/Controllers/SleepController.cs) | Reserved. The working routes use RecordsController and UpdateController. |
-| [Services/SleepService.cs](backend/AndroidBackend/AndroidBackend/Services/SleepService.cs) | No separate sleep service logic. |
+| [Services/GoalsService.cs](backend/AndroidBackend/AndroidBackend/Services/GoalsService.cs) | ProfileService handles goals. |
+| [Controllers/SleepController.cs](backend/AndroidBackend/AndroidBackend/Controllers/SleepController.cs) | Handles category-specific records for the signed-in user. |
+| [Services/SleepService.cs](backend/AndroidBackend/AndroidBackend/Services/SleepService.cs) | Checks the daily sleep limit and reads saved sleep. |
 | [Controllers/ExerciseController.cs](backend/AndroidBackend/AndroidBackend/Controllers/ExerciseController.cs) | Reserved. Exercise reads and edits use the shared record paths. |
-| [Services/ExerciseService.cs](backend/AndroidBackend/AndroidBackend/Services/ExerciseService.cs) | No separate exercise service logic. |
+| [Services/ExerciseService.cs](backend/AndroidBackend/AndroidBackend/Services/ExerciseService.cs) | Checks the daily exercise limit and reads saved exercise. |
 | [Controllers/NutritionController.cs](backend/AndroidBackend/AndroidBackend/Controllers/NutritionController.cs) | Reserved. The working routes use MealsController and UpdateController. |
 | [Services/NutritionService.cs](backend/AndroidBackend/AndroidBackend/Services/NutritionService.cs) | No separate nutrition service logic. |
 | [Services/RecordsService.cs](backend/AndroidBackend/AndroidBackend/Services/RecordsService.cs) | Reads use the controllers and shared context directly. |
