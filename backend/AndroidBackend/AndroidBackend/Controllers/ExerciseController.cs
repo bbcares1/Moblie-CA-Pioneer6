@@ -2,11 +2,13 @@ using AndroidBackend.DTOs;
 using AndroidBackend.Security;
 using AndroidBackend.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 // Author: f11620196-cell
 namespace AndroidBackend.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 [ResponseCache(NoStore = true)]
 public class ExerciseController : ControllerBase

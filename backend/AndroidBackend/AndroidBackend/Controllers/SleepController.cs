@@ -43,7 +43,7 @@ public class SleepController(SleepService service) : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, SleepRequest request)
     {
-        if (!service.IsConfigured) return DatabaseUnavailable();
+       if (!service.IsConfigured) return DatabaseUnavailable();
         var record = await service.UpdateAsync(User.ProfileId(), id, request);
         return record == null ? NotFound() : Ok(record);
     }

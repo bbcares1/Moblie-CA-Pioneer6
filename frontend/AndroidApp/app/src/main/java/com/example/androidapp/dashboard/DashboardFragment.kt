@@ -1,3 +1,4 @@
+
 package com.example.androidapp.dashboard
 
 import com.example.androidapp.repository.ProfileRepository
@@ -31,23 +32,66 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val binding = FragmentDashboardBinding.bind(view)
         val nav = findNavController()
-        binding.logRecord.setOnClickListener { nav.navigate(R.id.logRecordSheet) }
-        binding.profileCard.root.setOnClickListener { nav.navigate(R.id.profile) }
-        binding.sleepCard.root.setOnClickListener { showRecords(Category.Sleep) }
-        binding.exerciseCard.root.setOnClickListener { showRecords(Category.Exercise) }
-        binding.nutritionCard.root.setOnClickListener { showRecords(Category.Nutrition) }
-        binding.refreshToday.setOnClickListener { loadToday() }
-        parentFragmentManager.setFragmentResultListener(MEALS_CHANGED, viewLifecycleOwner) { _, _ -> loadToday() }
-        parentFragmentManager.setFragmentResultListener("sleepChanged", viewLifecycleOwner) { _, _ -> loadToday() }
+
+        binding.logRecord.setOnClickListener {
+            nav.navigate(R.id.logRecordSheet)
+        }
+
+        binding.profileCard.root.setOnClickListener {
+            nav.navigate(R.id.profile)
+        }
+
+        binding.sleepCard.root.setOnClickListener {
+            showRecords(Category.Sleep)
+        }
+
+        binding.exerciseCard.root.setOnClickListener {
+            showRecords(Category.Exercise)
+        }
+
+        binding.nutritionCard.root.setOnClickListener {
+            showRecords(Category.Nutrition)
+        }
+
+        binding.refreshToday.setOnClickListener {
+            loadToday()
+        }
+
+        parentFragmentManager.setFragmentResultListener(
+            MEALS_CHANGED,
+            viewLifecycleOwner
+        ) { _, _ ->
+            loadToday()
+        }
+
+        parentFragmentManager.setFragmentResultListener(
+            "sleepChanged",
+            viewLifecycleOwner
+        ) { _, _ ->
+            loadToday()
+        }
 
         dashboard.state.observe(viewLifecycleOwner) { state ->
             val profile = state.profile
             val totals = state.totals
+
             binding.dayStatus.setText(state.status)
             binding.profileCard.bindProfile(profile)
-            binding.sleepCard.bindMetric(Metric.Sleep, totals?.sleepHours, profile.goals)
-            binding.exerciseCard.bindMetric(Metric.Exercise, totals?.exerciseMinutes?.toDouble(), profile.goals)
-            binding.nutritionCard.bindMetric(Metric.Nutrition, totals?.calories?.toDouble(), profile.goals)
+            binding.sleepCard.bindMetric(
+                Metric.Sleep,
+                totals?.sleepHours,
+                profile.goals
+            )
+            binding.exerciseCard.bindMetric(
+                Metric.Exercise,
+                totals?.exerciseMinutes?.toDouble(),
+                profile.goals
+            )
+            binding.nutritionCard.bindMetric(
+                Metric.Nutrition,
+                totals?.calories?.toDouble(),
+                profile.goals
+            )
         }
     }
 
@@ -58,13 +102,20 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private fun showRecords(category: Category) {
         val nav = findNavController()
+
         val options = NavOptions.Builder()
             .setLaunchSingleTop(true)
             .setPopUpTo(R.id.home, inclusive = false, saveState = true)
             .build()
-        nav.navigate(R.id.records, Bundle().apply { putString("category", category.name) }, options)
-    }
 
+        nav.navigate(
+            R.id.records,
+            Bundle().apply {
+                putString("category", category.name)
+            },
+            options
+        )
+    }
 
     private fun loadToday() {
         refresh?.cancel()
@@ -133,8 +184,11 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         }
     }
 
-
     fun scrollToTop() {
-        view?.let { FragmentDashboardBinding.bind(it).root.smoothScrollTo(0, 0) }
+        view?.let {
+            FragmentDashboardBinding.bind(it)
+                .root
+                .smoothScrollTo(0, 0)
+        }
     }
 }

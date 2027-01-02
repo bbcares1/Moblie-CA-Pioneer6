@@ -15,11 +15,6 @@
         android:theme="@style/Theme.AndroidApp">
 
         <activity
-            android:name=".UpdateActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
             android:name=".MainActivity" android:exported="false" />
         <activity
             android:name=".AccountActivity"
