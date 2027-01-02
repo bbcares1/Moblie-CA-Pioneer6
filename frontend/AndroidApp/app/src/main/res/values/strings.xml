@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Wellness</string>
     <string name="greeting">Hi, %1$s!</string>
@@ -6,7 +7,6 @@
     <string name="bmi">BMI</string>
     <string name="edit_profile">Edit profile</string>
     <string name="sleep">Sleep</string>
-    <string name="exercise">Exercise</string>
     <string name="nutrition">Nutrition</string>
     <string name="metric_value">%1$s %2$s</string>
     <string name="metric_goal">Goal · %1$s %2$s</string>
@@ -22,7 +22,6 @@
     <string name="weight_kg">Weight (kg)</string>
     <string name="daily_goals">Daily goals</string>
     <string name="sleep_hours">Sleep (hours)</string>
-    <string name="exercise_minutes">Exercise (minutes)</string>
     <string name="nutrition_kcal">Nutrition (kcal)</string>
     <string name="record_hint">Adds to today’s records. Leave a field empty to skip it.</string>
     <string name="log_record_empty">Enter sleep, exercise or calories first.</string>
@@ -40,40 +39,26 @@
 
     <!-- History -->
     <string name="no_records_found">No records found</string>
+
+    <!-- Sleep -->
     <string name="sleep_label">Sleep</string>
-    <string name="exercise_label">Exercise</string>
-    <!-- Units -->
     <string name="hours_unit">%1$s h</string>
+
+    <!-- Units -->
     <string name="minutes_unit">%1$d min</string>
     <string name="kcal_unit">%1$d kcal</string>
+
     <!-- Sleep Goal -->
     <string name="daily_sleep_summary">Daily Sleep: %1$s / %2$s h\nGoal achieved: %3$d%%</string>
-    <!-- Exercise Goal -->
-    <string name="daily_exercise_summary">Daily Exercise: %1$d / %2$d min\nGoal achieved: %3$d%%</string>
+
     <!-- Nutrition Goal -->
     <string name="daily_meal_summary">Daily Nutrition: %1$d / %2$d kcal\nGoal achieved: %3$d%% · %4$s</string>
     <string name="remaining_calories">Remaining: %1$d kcal</string>
     <string name="exceeded_calories">Exceeded by: %1$d kcal</string>
+
     <string name="today_saved">Today · Tap a card for history</string>
     <string name="no_store">Demo · No record database connected</string>
     <string name="today_failed">Could not load today’s records</string>
     <string name="unset">—</string>
     <string name="refresh_today">Refresh</string>
-    <!-- Exercise Messages -->
-    <string name="exercise_added_successfully">Exercise added successfully</string>
-    <string name="exercise_updated_successfully">Exercise updated successfully</string>
-    <string name="exercise_deleted_successfully">Exercise deleted successfully</string>
-    <string name="add_exercise_title">Add Exercise</string>
-    <string name="exercise_add">Add</string>
-    <!-- Exercise Delete Confirmation -->
-    <string name="exercise_delete_title">Delete Exercise</string>
-    <string name="exercise_delete_message">Are you sure you want to delete this exercise record?</string>
-    <string name="exercise_cancel">Cancel</string>
-    <string name="exercise_delete">Delete</string>
-    <string name="exercise_daily_limit_error">Invalid exercise data or daily limit exceeded.</string>
-    <string name="exercise_service_unavailable">Exercise service is currently unavailable.</string>
-    <string name="exercise_save_error">Could not save exercise. Please try again.</string>
-    <string name="exercise_network_error">Network error. Please try again.</string>
-    <string name="exercise_type">Exercise Type</string>
-    <string name="exercise_notes_optional">Notes (Optional)</string>
 </resources>

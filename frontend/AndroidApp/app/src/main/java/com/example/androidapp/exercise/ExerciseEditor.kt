@@ -1,3 +1,4 @@
+
 package com.example.androidapp.exercise
 
 import android.app.DatePickerDialog
@@ -18,6 +19,7 @@ import com.example.androidapp.repository.ExerciseRepository
 import com.example.androidapp.repository.SessionExpiredException
 import com.example.androidapp.returnToLogin
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.gson.JsonParser
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -235,13 +237,30 @@ class ExerciseEditor : DialogFragment() {
                 } catch (e: Exception) {
                     enable(true)
 
-                    val message = when ((e as? HttpException)?.code()) {
-                        400, 422 -> R.string.exercise_daily_limit_error
-                        403 -> R.string.record_forbidden
-                        404 -> R.string.record_not_found
-                        409 -> R.string.record_conflict
-                        503 -> R.string.exercise_service_unavailable
-                        else -> R.string.exercise_save_error
+                    val httpException = e as? HttpException
+
+                    val errorCode = httpException?.response()
+                        ?.errorBody()
+                        ?.string()
+                        ?.let { body ->
+                            runCatching {
+                                JsonParser.parseString(body)
+                                    .asJsonObject["code"]?.asString
+                            }.getOrNull()
+                        }
+
+                    val message = when {
+                        errorCode == "daily_exercise_limit" ->
+                            R.string.exercise_daily_limit
+
+                        else -> when (httpException?.code()) {
+                            400, 422 -> R.string.exercise_daily_limit_error
+                            403 -> R.string.record_forbidden
+                            404 -> R.string.record_not_found
+                            409 -> R.string.record_conflict
+                            503 -> R.string.exercise_service_unavailable
+                            else -> R.string.exercise_save_error
+                        }
                     }
 
                     Toast.makeText(
