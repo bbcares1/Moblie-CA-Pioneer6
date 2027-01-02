@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -8,6 +9,15 @@
             android:id="@+id/title"
             style="@style/SheetTitle"
             android:text="@string/log_record" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/accountButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:visibility="gone"
+            android:text="@string/record_account" />
 
         <TextView
             android:id="@+id/hint"
@@ -103,9 +113,14 @@
                 android:inputType="number" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <TextView
+            android:id="@+id/status"
+            style="@style/FormStatus" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/save"
             style="@style/ActionButton"
             android:text="@string/save_record" />
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

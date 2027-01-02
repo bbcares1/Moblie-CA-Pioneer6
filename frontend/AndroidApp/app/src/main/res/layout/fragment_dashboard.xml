@@ -14,6 +14,28 @@
 
         <include android:id="@+id/profileCard" layout="@layout/card_profile" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/dayStatus"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:textColor="@color/secondary_text"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/refreshToday"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/refresh_today" />
+        </LinearLayout>
+
         <include android:id="@+id/sleepCard" layout="@layout/card_metric" />
 
         <include android:id="@+id/exerciseCard" layout="@layout/card_metric" />

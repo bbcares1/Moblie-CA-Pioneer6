@@ -20,3 +20,16 @@ __pycache__/
 # Environment variables and secrets
 .env
 .env.*
+!backend/AIService/.env.example
+*.log
+*.jks
+*.keystore
+*.pfx
+*.pem
+*.key
+*.apk
+*.aab
+.kotlin/
+appsettings.Local.json
+**/appsettings.Development.local.json
+*.p12

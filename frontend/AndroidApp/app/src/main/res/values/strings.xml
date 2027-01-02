@@ -1,12 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AndroidApp</string>
+    <string name="app_name">Wellness</string>
     <string name="greeting">Hi, %1$s!</string>
     <string name="height">Height</string>
     <string name="weight">Weight</string>
     <string name="bmi">BMI</string>
     <string name="edit_profile">Edit profile</string>
     <string name="sleep">Sleep</string>
-    <string name="exercise">Exercise</string>
     <string name="nutrition">Nutrition</string>
     <string name="metric_value">%1$s %2$s</string>
     <string name="metric_goal">Goal · %1$s %2$s</string>
@@ -14,23 +14,40 @@
     <string name="log_record">Log record</string>
     <string name="home">Home</string>
     <string name="records">Records</string>
-    <string name="meals">Meals</string>
-    <string name="profile">Profile</string>
-    <string name="your_profile">Your profile</string>
+    <string name="chat">AI</string>
+    <string name="information">Information</string>
     <string name="first_name">First name</string>
     <string name="height_cm">Height (cm)</string>
     <string name="weight_kg">Weight (kg)</string>
     <string name="daily_goals">Daily goals</string>
     <string name="sleep_hours">Sleep (hours)</string>
-    <string name="exercise_minutes">Exercise (minutes)</string>
     <string name="nutrition_kcal">Nutrition (kcal)</string>
-    <string name="record_hint">Update today’s totals for this session.</string>
-    <string name="save_profile">Save profile</string>
+    <string name="record_hint">Adds to today’s records. Leave a field empty to skip it.</string>
+    <string name="log_record_empty">Enter sleep, exercise or calories first.</string>
+    <string name="log_record_saved">Record saved.</string>
+    <string name="your_profile">Your Profile</string>
+    <string name="save_profile">Save Profile</string>
+    <string name="profile_loading">Loading profile…</string>
+    <string name="profile_load_failed">Could not load your profile.</string>
+    <string name="profile_save_failed">Could not save your profile. Please try again.</string>
     <string name="save_record">Save record</string>
-    <string name="calorie_totals">Daily calorie totals</string>
-    <string name="sleep_and_exercise">Sleep and exercise</string>
-    <string name="record_summary">%1$s h  ·  %2$d min</string>
-    <string name="edit_today">Edit today’s record</string>
     <string name="invalid_range">Enter a value from %1$s to %2$s</string>
     <string name="name_required">Enter a name</string>
+    <string name="loading_records">Loading records…</string>
+
+    <string name="no_records_found">No records found</string>
+
+    <!-- Sleep -->
+    <string name="sleep_label">Sleep</string>
+    <string name="hours_unit">%1$s h</string>
+
+    <!-- Units -->
+    <string name="minutes_unit">%1$d min</string>
+    <string name="kcal_unit">%1$d kcal</string>
+
+    <string name="today_saved">Today · Tap a card for history</string>
+    <string name="no_store">Demo · No record database connected</string>
+    <string name="today_failed">Could not load today’s records</string>
+    <string name="unset">—</string>
+    <string name="refresh_today">Refresh</string>
 </resources>

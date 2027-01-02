@@ -1,0 +1,39 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run Android backend",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "run",
+                "--project",
+                "backend/AndroidBackend/AndroidBackend",
+                "--launch-profile",
+                "Android"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": "$msCompile",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "Connect Android device",
+            "type": "process",
+            "command": "adb",
+            "windows": {
+                "command": "${env:LOCALAPPDATA}\\Android\\Sdk\\platform-tools\\adb.exe"
+            },
+            "args": [
+                "reverse",
+                "tcp:5288",
+                "tcp:5288"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}
