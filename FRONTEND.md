@@ -2,7 +2,7 @@
 
 **Pioneer6 · dv** &nbsp; / &nbsp; [Start here](README.md) · [Backend contracts](BACKEND.md) · [Source](frontend/AndroidApp/app/src/main)
 
-The first screen asks for an account number. After sign-in, Home shows today's saved totals from the API. Tap a card to see that category's history. **Preview daily totals** only changes the local view. To persist a correction, tap an existing history entry and choose **Save changes**.
+The first screen asks for an account number. After sign-in, Home shows today's saved totals from the API. Tap a card to see that category's history. **Log record** saves the supplied values for today. To persist a correction, tap an existing history entry and choose **Save changes**.
 
 ## Run the app
 
@@ -20,7 +20,7 @@ $adb = "$sdk\platform-tools\adb.exe"
 ```
 
 5. Run **app** in Android Studio. With no database, use the temporary student1, student2 or admin credentials printed at startup. With MySQL, use a database test account. Repeat port forwarding after reconnecting. For a phone, keep the USB connection active.
-6. To sign out, open **Profile → Account and sign out → Log out**. Android clears the task. Back should not reveal the account.
+6. To sign out, open **Information → Account and sign out → Log out**. Android clears the task. Back should not reveal the account.
 
 The debug API URL is `http://127.0.0.1:5288/` through ADB reverse. The release variant reads the Gradle property `wellnessApiUrl` and requires an accessible HTTPS server with a trailing slash. Its loopback default is a placeholder. Keep local SDK paths and credentials out of Git.
 
@@ -30,7 +30,7 @@ The debug API URL is `http://127.0.0.1:5288/` through ADB reverse. The release v
 
 ## AI tab
 
-The AI tab opens [ChatFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatFragment.kt). For [local chat](BACKEND.md#run-the-local-chatbot), tap a suggested question or type and send one. The activity-scoped ViewModel retains the transcript and draft when rotating or switching tabs. Closing the task, logout or process death clears them. Only completed turns enter the next request. Retry uses the current goals and re-queries the saved records. Previews never enter the request.
+The AI tab opens [ChatFragment](frontend/AndroidApp/app/src/main/java/com/example/androidapp/chat/ChatFragment.kt). After [setting up FastAPI and OpenRouter](BACKEND.md#run-the-wellness-agent), tap a suggested question or type and send one. The activity-scoped ViewModel retains the transcript and draft when rotating or switching tabs. Closing the task, logout or process death clears them. Only completed turns enter the next request. Retry uses the current goals and re-queries the saved records.
 
 For [goal review](BACKEND.md#run-the-wellness-agent), check the current goals above **Analyse my wellness**. Tap the button to see your averages, the records checked and any suggested action. Save or dismiss the suggestion. **View saved recommendations** reopens approved suggestions after a restart.
 
@@ -43,12 +43,12 @@ flowchart TD
     H -->|Metric card| R[RecordsFragment]
     M -->|Records tab| R
     M -->|AI tab| C[ChatFragment]
-    C -->|Review or saved recommendations| A[AgentFragment]
-    R -->|Select exercise| U[UpdateActivity]
+    C -->|Review or saved recommendations| G[AgentFragment]
+    R -->|Select exercise| U[ExerciseEditor]
     R -->|Select sleep| E[SleepEditor]
-    R -->|Select meal| N[MealDetailsFragment]
-    U -->|RESULT_OK| S[Reload originating list]
-    H -->|Preview daily totals| T[LogRecordFragment]
+    R -->|Select meal| N[MealFormFragment]
+    U -->|Saved| S[Reload originating list]
+    H -->|Log record| T[LogRecordFragment]
     M -->|Information tab| P[ProfileFragment]
     H -->|Profile card| P
     P --> A[AccountActivity]
@@ -63,8 +63,8 @@ flowchart TD
 | `Login/` and `model/` under that package | Existing account repository, login interface and request/response data classes. Preserve the existing uppercase Login folder on case-sensitive systems. |
 | `api/`, `repository/`, `jwt/` | One Retrofit client, feature interfaces, repositories, bearer and session handling |
 | `dashboard/DashboardFragment.kt` | Verifies the account and loads one saved summary via `GET /api/dashboard/today?offsetMinutes=…`. Chat uses the same backend aggregation for seven days. |
-| `dashboard/DashboardCards.kt` and `DashboardData.kt` | Render metrics, goals and local profile. An em dash means a value is unavailable. |
-| `dashboard/DashboardSheetFragments.kt` | Local profile and daily preview editors. |
+| `dashboard/DashboardCards.kt` and `DashboardData.kt` | Render metrics, goals and the saved profile. An em dash means a value is unavailable. |
+| `dashboard/DashboardSheetFragments.kt` | Load and save the profile and daily goals. |
 | `dashboard/DashboardSheets.kt` | Validates local inputs |
 | `res/layout`, `res/menu`, `res/navigation` | Screen XML, tabs and destinations |
 | `res/values`, `res/values-w360dp-h790dp` | Shared colour, text, style and size resources, including larger-screen overrides |
@@ -80,9 +80,9 @@ flowchart TD
 │ Sleep      amount · goal   ring │
 │ Exercise   amount · goal   ring │
 │ Nutrition  amount · goal   ring │
-│       Preview daily totals      │
+│       Log record      │
 ├─────────────────────────────────┤
-│ Home    Records  Chat   Info    │
+│ Home   Records  AI  Information    │
 └─────────────────────────────────┘
 ```
 
@@ -172,7 +172,7 @@ Open the installed app, sign in to the local test API, then use the same termina
 & $adb shell am instrument -w com.example.androidapp.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-Check small screens, keyboard, failed login, app restart, date/search filters, each edit, profile changes, Back and logout. Repeat the edit after refreshing to verify persistence. Preview values should never create history rows.
+Check small screens, keyboard, failed login, app restart, category tabs, each edit, profile changes, Back and logout. Repeat the edit after refreshing to verify persistence. Check that submitting one log creates only one entry for each supplied metric.
 
 ## Course references and remaining work
 
@@ -180,4 +180,4 @@ Check small screens, keyboard, failed login, app restart, date/search filters, e
 - Android/04 Activity and Intent plus `Android/Solutions/ExplicitIntent.zip` demonstrate extras and activity results. Compare [PhotoAdapter in the December 10 walkthrough](https://github.com/darryl1975/AndroidWalkthrough20261210) with the existing history row binding.
 - The [December 14 Android walkthrough](https://github.com/darryl1975/AndroidWalkthrough20261214) uses RetrofitClient and UserApiService. [SA63 PracticeDemo](https://github.com/darryl1975/SA63_PracticeDemo) shows repository separation. Android/02 Data Storage and Android/04 Threads relate to private preferences and background I/O.
 
-Confirm that an edit in Records appears on Home and in a new Chat question. A local preview should leave Chat unchanged.
+Confirm that an edit in Records appears on Home and in a new Chat question.

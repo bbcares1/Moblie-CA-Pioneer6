@@ -22,7 +22,6 @@ object RetrofitClient {
             .build()
     }
 
-    // Local model startup can take longer than regular record queries.
     val chatRetrofit: Retrofit by lazy {
         val chatClient = client.newBuilder().readTimeout(95, TimeUnit.SECONDS).build()
         retrofit.newBuilder().client(chatClient).build()
